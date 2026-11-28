@@ -7,10 +7,6 @@ Five-stage pipeline (proposal Section 4.6):
   3. Type-relevance filter   -> RULE always; GOAL on task queries; rest by score
   4. Priority ranking        -> CRITICAL > HIGH > MEDIUM > LOW
   5. Context assembly        -> (done by ContextBuilder)
-
-Uploaded document chunks (vector ids `doc:<chunk_id>`) are resolved from
-`document_chunks` and injected as `<document filename>` passages alongside
-memory atoms, so questions can be answered from file contents (RAG).
 """
 from __future__ import annotations
 
@@ -22,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
-from ..models import Document, DocumentChunk, MemoryAtom, RetrievalLog
+from ..models import MemoryAtom, RetrievalLog
 from ..vectorstore import VectorStore
 from .llm import LLMService
 
@@ -32,8 +28,6 @@ TASK_KEYWORDS = ("task", "goal", "objective", "todo", "plan", "finish", "complet
                  "deadline", "progress", "next")
 
 RECENCY_HALF_LIFE_DAYS = 30.0
-
-MAX_DOC_CHUNKS = 3
 
 
 def _recency(atom: MemoryAtom, now: datetime) -> float:
@@ -47,6 +41,7 @@ class RetrievalEngine:
         self.db = db
         self.vector_store = vector_store
         self.llm = llm
+        self.last_log: RetrievalLog | None = None
 
     def retrieve(
         self,
@@ -57,17 +52,13 @@ class RetrievalEngine:
         session_id: uuid.UUID | None = None,
         message_id: uuid.UUID | None = None,
     ) -> list[dict]:
-        """Return list of {"atom": MemoryAtom, "score": float} and/or
-        {"kind": "document", "document": Document, "chunk": DocumentChunk,
-        "score": float}."""
+        """Return list of {"atom": MemoryAtom, "score": float}."""
         # 1. Semantic pre-retrieval
         try:
             qv = self.llm.embed([query])[0]
         except Exception:
             qv = None
-        if qv is None:
-            return []
-        candidates = self.vector_store.query(qv, top_k=top_k)
+        candidates = self.vector_store.query(qv, top_k=top_k) if qv is not None else []
 
         # Optional cosine threshold: drop clearly irrelevant candidates so the
         # model's context is not wasted (R.4.4).
@@ -76,16 +67,14 @@ class RetrievalEngine:
             candidates = [c for c in candidates if c.get("score", 0.0) >= min_score]
 
         atom_ids: list[uuid.UUID] = []
-        doc_ids: list[str] = []
         for c in candidates:
             cid = c.get("memory_id")
             if isinstance(cid, str) and cid.startswith("doc:"):
-                doc_ids.append(cid[4:])
-            else:
-                try:
-                    atom_ids.append(uuid.UUID(str(cid)))
-                except (TypeError, ValueError):
-                    continue
+                continue
+            try:
+                atom_ids.append(uuid.UUID(str(cid)))
+            except (TypeError, ValueError):
+                continue
 
         # 2. Active-status filter for memory atoms (R.4.2 / R.4.3)
         active: dict[str, MemoryAtom] = {}
@@ -106,30 +95,22 @@ class RetrievalEngine:
         for c in candidates:
             cid = c.get("memory_id")
             if isinstance(cid, str) and cid.startswith("doc:"):
-                if cid[4:] in doc_ids:
-                    chunk = self.db.get(DocumentChunk, uuid.UUID(cid[4:]))
-                    if chunk is not None:
-                        document = self.db.get(Document, chunk.doc_id)
-                        results.append(
-                            {
-                                "kind": "document",
-                                "document": document,
-                                "chunk": chunk,
-                                "score": c.get("score", 0.0),
-                            }
-                        )
-            else:
-                atom = active.get(str(cid))
-                if atom is not None:
-                    results.append({"atom": atom, "score": c.get("score", 0.0)})
+                continue
+            atom = active.get(str(cid))
+            if atom is not None:
+                results.append({"atom": atom, "score": c.get("score", 0.0)})
 
-        # 3. Type-relevance filter (R.4.4) — atoms only; docs always kept.
+        candidate_ids = {r["atom"].memory_id for r in results}
+        rules = self.db.scalars(select(MemoryAtom).where(
+            MemoryAtom.user_id == user_id, MemoryAtom.memory_type == "RULE",
+            MemoryAtom.is_active.is_(True), MemoryAtom.valid_until.is_(None),
+        ))
+        results.extend({"atom": rule, "score": 0.0} for rule in rules if rule.memory_id not in candidate_ids)
+
+        # 3. Type-relevance filter (R.4.4)
         is_task = any(k in query.lower() for k in TASK_KEYWORDS)
         kept: list[dict] = []
         for r in results:
-            if "atom" not in r:
-                kept.append(r)
-                continue
             t = r["atom"].memory_type
             if t == "RULE":
                 kept.append(r)                       # always included
@@ -139,42 +120,32 @@ class RetrievalEngine:
                 kept.append(r)                        # decided by semantic score
             # GOAL on non-task queries -> dropped
 
-        # 4. Priority + recency + score ranking (R.4.4); doc chunks after
-        #    atoms, ranked by similarity, capped.
+        # 4. Priority + recency + score ranking (R.4.4)
         now = datetime.now(timezone.utc)
-        atoms = [r for r in kept if "atom" in r]
-        docs = sorted(
-            (r for r in kept if "atom" not in r),
-            key=lambda r: -r["score"],
-        )[:MAX_DOC_CHUNKS]
-        atoms.sort(
+        kept.sort(
             key=lambda r: (
+                r["atom"].memory_type != "RULE",
                 PRIORITY_RANK.get(r["atom"].priority, 9),
                 -_recency(r["atom"], now),
                 -r["score"],
             )
         )
-        kept = atoms + docs
 
         # Track access frequency for retention scoring.
         retrieved_ids: list[str] = []
         for r in kept:
-            if "atom" in r:
-                r["atom"].access_count += 1
-                self.db.add(r["atom"])
-                retrieved_ids.append(str(r["atom"].memory_id))
-            else:
-                retrieved_ids.append(f"doc:{r['chunk'].chunk_id}")
+            r["atom"].access_count += 1
+            self.db.add(r["atom"])
+            retrieved_ids.append(str(r["atom"].memory_id))
 
         # 5. Log the retrieval event (R.6.2).
-        self.db.add(
-            RetrievalLog(
-                session_id=session_id,
-                message_id=message_id,
-                query_text=query,
-                retrieved_memory_ids=retrieved_ids,
-                retrieval_reason="semantic + active-filter + priority-rank",
-            )
+        self.last_log = RetrievalLog(
+            session_id=session_id,
+            message_id=message_id,
+            query_text=query,
+            retrieved_memory_ids=retrieved_ids,
+            retrieval_reason="semantic + standing rules + active filter + priority rank",
         )
+        self.db.add(self.last_log)
         self.db.flush()
         return kept

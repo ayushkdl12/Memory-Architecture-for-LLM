@@ -81,14 +81,14 @@ class LLMService:
         return stream
 
     # -- one-shot generation (used for memory extraction) -----------------------
-    def complete_json(self, prompt: str) -> Any:
+    def complete_json(self, prompt: str, *, schema: dict | None = None) -> Any:
         """Ask the model to return JSON; returns the parsed object/list."""
         self.require_client()
         response = self.client.models.generate_content(
             model=self.chat_model,
             contents=prompt,
             config=types.GenerateContentConfig(
-                response_mime_type="application/json"
+                response_mime_type="application/json", response_json_schema=schema
             ),
         )
         text = response.text or ""

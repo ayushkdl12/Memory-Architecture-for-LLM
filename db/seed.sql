@@ -2,8 +2,8 @@
 -- Demo seed data for memory_db  (personal knowledge graph of "Aarav Thapa")
 -- One user, 3 chat sessions, 11 dialogue turns, 9 extracted memory atoms
 -- (with one temporal update: employer Fusemachines -> LeapFrog Technology),
--- plus retention/retrieval audit rows, one media item, one document + chunks,
--- and one web-search log. Run AFTER db/schema.sql.
+-- plus retention/retrieval audit rows, and one web-search log. Run AFTER
+-- db/schema.sql.
 -- Source: seed_data.json (same directory).
 -- ============================================================================
 
@@ -12,10 +12,10 @@ BEGIN;
 INSERT INTO users (user_id, name, created_at) VALUES
 ('00000000-0000-0000-0000-000000000001', 'Aarav Thapa', '2026-07-01T09:00:00Z');
 
-INSERT INTO chat_sessions (session_id, user_id, title, created_at) VALUES
-('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Onboarding chat',       '2026-07-01T09:02:00Z'),
-('22222222-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Trip planning',         '2026-07-14T18:20:00Z'),
-('22222222-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'Follow-up: job change', '2026-08-05T11:10:00Z');
+INSERT INTO chat_sessions (session_id, user_id, title, created_at, updated_at) VALUES
+('22222222-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000001', 'Onboarding chat',       '2026-07-01T09:02:00Z', '2026-08-01T09:02:00Z'),
+('22222222-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000001', 'Trip planning',         '2026-07-14T18:20:00Z', '2026-07-20T18:20:00Z'),
+('22222222-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000001', 'Follow-up: job change', '2026-08-05T11:10:00Z', now());
 
 INSERT INTO messages (message_id, session_id, role, content, created_at) VALUES
 ('33333333-0000-0000-0000-000000000001', '22222222-0000-0000-0000-000000000001', 'user',      'Hi, I''m Aarav. I work as a backend engineer at Fusemachines in Kathmandu.', '2026-07-01T09:02:10Z'),
@@ -39,7 +39,7 @@ INSERT INTO memory_atoms
 ('44444444-0000-0000-0000-000000000105','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000001','33333333-0000-0000-0000-000000000003','PREFERENCE','diet','user','diet','vegetarian','User is vegetarian.','HIGH',0.95,true,true,true,'ACTIVE','2026-07-01T09:03:40Z',NULL,NULL),
 ('44444444-0000-0000-0000-000000000110','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000010','GOAL','travel','user','trip_to_pokhara','complete by 2026-08-31','User wants to complete a trip to Pokhara by end of August 2026.','MEDIUM',0.9,true,false,true,'ACTIVE','2026-07-14T18:20:30Z',NULL,'2026-08-31T23:59:59Z'),
 ('44444444-0000-0000-0000-000000000111','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000012','RULE','travel','user','seat_preference','never window seat','Never book a window seat for the user -- causes motion sickness.','CRITICAL',0.98,true,true,true,'ACTIVE','2026-07-14T18:22:00Z',NULL,NULL),
-('44444444-0000-0000-0000-000000000112','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000014','EVENT','travel','user','attended_event','Nepal AI Summit 2026, Pokhara','User attended the Nepal AI Summit 2026 in Pokhara.','LOW',0.9,false,false,true,'ACTIVE','2026-07-14T18:25:00Z',NULL,NULL),
+('44444444-0000-0000-0000-000000000112','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000014','EVENT','travel','user','attended_event','Nepal AI Summit 2026, Pokhara','User attended the Nepal AI Summit 2026 in Pokhara.','LOW',0.9,true,false,true,'ACTIVE','2026-07-14T18:25:00Z',NULL,NULL),
 ('44444444-0000-0000-0000-000000000120','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000003','33333333-0000-0000-0000-000000000020','FACT','employment','user','employer','LeapFrog Technology','User now works at LeapFrog Technology as a backend engineer.','HIGH',0.95,true,false,true,'ACTIVE','2026-08-05T11:10:20Z',NULL,NULL);
 
 INSERT INTO fact_versions (version_id, user_id, subject, attribute, old_memory_id, new_memory_id, changed_at, change_reason) VALUES
@@ -52,16 +52,6 @@ INSERT INTO retention_logs (retention_id, memory_id, action, reason, score, crea
 INSERT INTO retrieval_logs (retrieval_id, session_id, message_id, query_text, retrieved_memory_ids, retrieval_reason, created_at) VALUES
 ('77777777-0000-0000-0000-000000000401','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000010','user travel preferences and constraints','["44444444-0000-0000-0000-000000000111","44444444-0000-0000-0000-000000000110"]','Trip-planning context needed seat rule and active travel goal.','2026-07-14T18:20:31Z'),
 ('77777777-0000-0000-0000-000000000402','22222222-0000-0000-0000-000000000003','33333333-0000-0000-0000-000000000020','user employer','["44444444-0000-0000-0000-000000000101"]','Detecting possible fact update before writing new atom.','2026-08-05T11:10:21Z');
-
-INSERT INTO media (media_id, user_id, session_id, source_message_id, memory_id, filename, url, mime_type, description, created_at) VALUES
-('88888888-0000-0000-0000-000000000501','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000014','44444444-0000-0000-0000-000000000112','summit_badge.jpg','https://cdn.example.com/u-1001/summit_badge.jpg','image/jpeg','Conference badge photo, Nepal AI Summit 2026','2026-07-14T18:26:00Z');
-
-INSERT INTO documents (doc_id, user_id, session_id, filename, mime_type, char_count, preview, created_at) VALUES
-('99999999-0000-0000-0000-000000000601','00000000-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000001','resume_aarav.pdf','application/pdf',118,'Aarav Thapa -- Backend Engineer. 4 years experience with Python, PostgreSQL, distributed systems...','2026-07-01T09:05:00Z');
-
-INSERT INTO document_chunks (chunk_id, doc_id, chunk_index, text, created_at) VALUES
-('aaaaaaaa-0000-0000-0000-000000000701','99999999-0000-0000-0000-000000000601',0,'Aarav Thapa -- Backend Engineer. 4 years experience with Python, PostgreSQL, distributed systems.','2026-07-01T09:05:01Z'),
-('aaaaaaaa-0000-0000-0000-000000000702','99999999-0000-0000-0000-000000000601',1,'Previously at Fusemachines (2023-2026); currently transitioning to LeapFrog Technology.','2026-07-01T09:05:01Z');
 
 INSERT INTO search_logs (search_id, session_id, message_id, query_text, provider, results, created_at) VALUES
 ('bbbbbbbb-0000-0000-0000-000000000801','22222222-0000-0000-0000-000000000002','33333333-0000-0000-0000-000000000010','best time to visit Pokhara Nepal','web_search','[{"title":"Pokhara travel guide","url":"https://example.com/pokhara-guide"}]','2026-07-14T18:20:40Z');

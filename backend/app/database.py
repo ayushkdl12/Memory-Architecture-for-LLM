@@ -1,6 +1,6 @@
 from collections.abc import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import Session, sessionmaker
 
 from .config import settings
@@ -10,7 +10,12 @@ engine = create_engine(settings.database_url, pool_pre_ping=True)
 
 # Make sure the schema/objects exist. checkfirst=True skips anything already
 # created by db/schema.sql, so this also works on a fresh database.
-models.Base.metadata.create_all(bind=engine, checkfirst=True)
+with engine.begin() as connection:
+    models.Base.metadata.create_all(bind=connection, checkfirst=True)
+    # Older audit entries have unknown prompt membership. Preserve that as NULL.
+    columns = inspect(connection).get_columns("retrieval_logs")
+    if not any(c["name"] == "injected_memory_ids" for c in columns):
+        connection.exec_driver_sql("ALTER TABLE retrieval_logs ADD COLUMN IF NOT EXISTS injected_memory_ids JSONB")
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

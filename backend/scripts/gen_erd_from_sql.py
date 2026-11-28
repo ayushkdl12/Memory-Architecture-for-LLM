@@ -33,6 +33,8 @@ GROUPS = {
 }
 
 TABLE_GROUPS = {
+    "documents": "feature",
+    "document_chunks": "feature",
     "users": "core",
     "chat_sessions": "conversation",
     "messages": "conversation",
@@ -41,14 +43,13 @@ TABLE_GROUPS = {
     "retrieval_logs": "audit",
     "retention_logs": "audit",
     "search_logs": "audit",
-    "media": "feature",
     "user_settings": "feature",
-    "documents": "feature",
-    "document_chunks": "feature",
 }
 
 # deterministic hand-placed layout: [x, y]
 POSITIONS = {
+    "documents": [330, 530],
+    "document_chunks": [660, 530],
     "users": [0, 0],
     "chat_sessions": [330, -170],
     "messages": [330, 170],
@@ -57,9 +58,6 @@ POSITIONS = {
     "retrieval_logs": [1010, -110],
     "retention_logs": [1010, 110],
     "search_logs": [1010, 330],
-    "media": [1330, -290],
-    "documents": [1330, -70],
-    "document_chunks": [1330, 150],
     "user_settings": [1330, 380],
 }
 

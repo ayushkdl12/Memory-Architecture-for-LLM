@@ -1,9 +1,4 @@
-"""Prompt building and context assembly.
-
-Highest-priority atoms are placed at the START of the injected memory block
-(the report notes models attend most to the beginning and end of context), and
-the single most relevant atom is re-emphasized at the END.
-"""
+"""Construct the system prompt and track memories included in its character budget."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -37,48 +32,30 @@ def build_system_prompt(custom_instructions: str | None = None) -> str:
 
 
 def build_memory_context(atoms: list[dict], max_atoms: int | None = None) -> str:
-    """Format the top-ranked atoms (and document passages) into a structured,
-    budget-limited block."""
-    if not atoms:
-        return ""
-    max_atoms = max_atoms or settings.context_max_atoms
-    budget = settings.context_char_budget
+    return assemble_memory_context(atoms, max_atoms)[0]
 
-    lines = ["<memory context>"]
-    used = 0
-    for i, r in enumerate(atoms[:max_atoms]):
-        if used >= budget:
+
+def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> tuple[str, list[dict]]:
+    limit = settings.context_max_atoms if max_atoms is None else max_atoms
+    opening, closing = "<memory context>", "</memory context>"
+    remaining = settings.context_char_budget - len(opening) - len(closing) - 1
+    lines = [opening]
+    included = []
+    for item in atoms[:max(0, limit)]:
+        atom = item["atom"]
+        flag = "" if atom.is_confirmed else " (unconfirmed)"
+        prefix = f"[{atom.memory_type.title()}|{atom.priority}]{flag} (since {_date(atom.valid_from)}): "
+        space = remaining - len(prefix) - 1
+        if space < 2:
             break
-        if "atom" in r:
-            a: MemoryAtom = r["atom"]
-            label = a.memory_type.title()
-            since = _date(a.valid_from)
-            flag = "" if a.is_confirmed else " (unconfirmed)"
-            line = (
-                f"{i + 1}. [{label}|{a.priority}] {a.content}{flag} "
-                f"(since {since}; {a.subject}/{a.attribute})"
-            )
-        else:
-            doc = r["document"]
-            chunk = r["chunk"]
-            line = (
-                f"{i + 1}. [Document '{doc.filename}' chunk {chunk.chunk_index + 1}] "
-                f"{chunk.text}"
-            )
-        if len(line) > budget - used:
-            line = line[: budget - used].rstrip() + "…"
+        content = atom.content
+        if len(content) > space:
+            content = content[:space-1] + "…"
+        line = prefix + content
         lines.append(line)
-        used += len(line)
-
-    # End-of-block emphasis: re-state the single most relevant item.
-    top = atoms[0]
-    if "atom" in top:
-        top_txt = top["atom"].content
-    else:
-        top_txt = f"[{top['document'].filename}] {top['chunk'].text}"
-    lines.append(f"<most relevant> {top_txt} </most relevant>")
-    lines.append("</memory context>")
-    return "\n".join(lines)
+        remaining -= len(line) + 1
+        included.append(item)
+    return ("\n".join([*lines, closing]) if included else ""), included
 
 
 def _date(dt: datetime) -> str:

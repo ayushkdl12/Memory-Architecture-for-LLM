@@ -5,19 +5,25 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 
 from app.demo import get_or_create_demo_user
-from app.models import MemoryAtom, RetentionLog
-from app.services.retention import RetentionManager
+from app.models import ChatSession, MemoryAtom, RetentionLog
+from app.services.retention import (
+    RetentionManager,
+    archive_idle_sessions,
+    reactivate_session_atoms,
+)
 
 NOW = datetime.now(timezone.utc)
 
 
-def _atom(db, user_id, *, mtype, priority, valid_from, value="v", access_count=0):
+def _atom(db, user_id, *, mtype, priority, valid_from, value="v", access_count=0,
+          session_id=None, attribute="x"):
     row = MemoryAtom(
         user_id=user_id,
+        session_id=session_id,
         memory_type=mtype,
         category="c",
         subject="user",
-        attribute="x",
+        attribute=attribute,
         value=value,
         content="some memory content",
         priority=priority,
@@ -85,3 +91,130 @@ def test_sweep_archives_and_logs(db):
 
     log_rows = db.scalars(select(RetentionLog)).all()
     assert any(l.memory_id == arch.memory_id and l.action == "ARCHIVE" for l in log_rows)
+
+
+def _idle_session(db, user_id, days_idle, title="Old trip"):
+    session = ChatSession(
+        user_id=user_id,
+        title=title,
+        created_at=NOW - timedelta(days=days_idle + 1),
+        updated_at=NOW - timedelta(days=days_idle),
+    )
+    db.add(session)
+    db.flush()
+    return session
+
+
+def test_idle_session_atoms_archived_and_current_session_excluded(db):
+    user = get_or_create_demo_user(db)
+    idle = _idle_session(db, user.user_id, days_idle=3)
+    fresh = _idle_session(db, user.user_id, days_idle=0, title="Active now")
+    idle_atom = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                      valid_from=NOW - timedelta(days=3), session_id=idle.session_id,
+                      attribute="pref")
+    fresh_atom = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                       valid_from=NOW, session_id=fresh.session_id,
+                       attribute="note")
+    rule_atom = _atom(db, user.user_id, mtype="RULE", priority="MEDIUM",
+                      valid_from=NOW - timedelta(days=90),
+                      session_id=idle.session_id, value="never window seat",
+                      attribute="seat")
+
+    archived = archive_idle_sessions(db, now=NOW, idle_hours=24,
+                                     exclude_session_id=fresh.session_id)
+
+    assert idle_atom.memory_id in [a.memory_id for a in archived]
+    assert idle_atom.retention_status == "ARCHIVED"
+    assert idle_atom.is_active is False
+    assert fresh_atom.retention_status == "ACTIVE"
+    assert rule_atom.retention_status == "ACTIVE", "RULE memories stay active"
+
+    log_rows = db.scalars(select(RetentionLog)).all()
+    assert any(
+        l.memory_id == idle_atom.memory_id
+        and l.action == "ARCHIVE"
+        and l.reason.startswith("session idle")
+        for l in log_rows
+    )
+
+
+def test_reactivate_resumes_idle_archived_atoms(db):
+    user = get_or_create_demo_user(db)
+    idle = _idle_session(db, user.user_id, days_idle=3)
+    atom = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                 valid_from=NOW - timedelta(days=3), session_id=idle.session_id)
+    archive_idle_sessions(db, now=NOW, idle_hours=24)
+    db.flush()
+    assert atom.retention_status == "ARCHIVED"
+
+    reactivated = reactivate_session_atoms(db, idle.session_id)
+    assert atom.memory_id in [a.memory_id for a in reactivated]
+    assert atom.retention_status == "ACTIVE"
+    assert atom.is_active is True
+
+
+def test_reactivate_ignores_expiry_archives(db):
+    user = get_or_create_demo_user(db)
+    idle = _idle_session(db, user.user_id, days_idle=3)
+    expired = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                    valid_from=NOW - timedelta(days=3),
+                    session_id=idle.session_id, value="expired one")
+    expired.retention_status = "ARCHIVED"
+    expired.is_active = False
+    db.add(RetentionLog(
+        memory_id=expired.memory_id,
+        action="ARCHIVE",
+        reason="expired on 2026-01-01 per user request",
+        score=0.0,
+    ))
+    db.flush()
+
+    reactivated = reactivate_session_atoms(db, idle.session_id)
+    assert reactivated == []
+    assert expired.retention_status == "ARCHIVED"
+
+
+def test_locomo_sessions_archive_after_two_days(db):
+    user = get_or_create_demo_user(db)
+    locomo = _idle_session(db, user.user_id, days_idle=3, title="LoCoMo conv-26 · Session 1")
+    aarav_fresh = _idle_session(db, user.user_id, days_idle=3, title="Onboarding chat")
+    l_atom = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                   valid_from=NOW - timedelta(days=3), session_id=locomo.session_id,
+                   attribute="pref", value="lo como one")
+    o_atom = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                   valid_from=NOW - timedelta(days=3), session_id=aarav_fresh.session_id,
+                   attribute="seat", value="window")
+
+    archived = archive_idle_sessions(db, now=NOW)
+
+    assert l_atom.memory_id in [a.memory_id for a in archived], "LoCoMo idle 3d > 48h"
+    assert o_atom.memory_id not in [a.memory_id for a in archived], "Aarav idle 3d < 1 week"
+    assert o_atom.retention_status == "ACTIVE"
+    log_rows = db.scalars(select(RetentionLog)).all()
+    assert any(l.memory_id == l_atom.memory_id and "48 hours" in l.reason for l in log_rows)
+
+def test_idle_fact_remains_available_across_sessions(db):
+    user = get_or_create_demo_user(db)
+    session = _idle_session(db, user.user_id, days_idle=10)
+    fact = _atom(db, user.user_id, mtype="FACT", priority="MEDIUM",
+                 valid_from=NOW, session_id=session.session_id)
+    archive_idle_sessions(db, now=NOW)
+    assert fact.is_active
+
+
+def test_legacy_idle_repair_skips_newer_and_expired_facts(db):
+    from app.services.retention import restore_legacy_idle_facts
+    user = get_or_create_demo_user(db)
+    def old(key):
+        row = _atom(db,user.user_id,mtype="FACT",priority="HIGH",valid_from=NOW-timedelta(days=3),attribute=key)
+        row.is_active = False
+        row.retention_status = "ARCHIVED"
+        db.add(RetentionLog(memory_id=row.memory_id,action="ARCHIVE",reason="session idle for > 48 hours",score=0))
+        db.flush()
+        return row
+    valid = old("name")
+    old("job")
+    old("expired").expires_at = NOW-timedelta(hours=1)
+    _atom(db,user.user_id,mtype="FACT",priority="HIGH",valid_from=NOW,attribute="job")
+    assert [a.memory_id for a in restore_legacy_idle_facts(db)] == [valid.memory_id]
+    assert restore_legacy_idle_facts(db) == []

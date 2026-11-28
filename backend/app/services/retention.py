@@ -22,6 +22,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import settings
+from ..demo import demo_user_id
 from ..models import MemoryAtom, RetentionLog
 from ..schemas import AtomOut
 
@@ -196,6 +198,169 @@ def _age_days(dt: datetime, now: datetime) -> float:
     return max(0.0, (now - dt).total_seconds() / 86400.0)
 
 
+def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
+    """Lightweight per-turn retention pass.
+
+    Archives atoms the policy no longer wants kept (stale EVENT atoms past the
+    threshold period, and non-exempt atoms whose retention score fell below the
+    threshold). Unlike ``run_sweep`` it does *not* emit KEEP logs, so the
+    retention log only reflects real archiving actions and does not spam a log
+    row per active memory on every chat turn.
+    """
+    now = now or datetime.now(timezone.utc)
+    manager = RetentionManager(db)
+    archivable = db.scalars(
+        select(MemoryAtom).where(
+            MemoryAtom.is_active.is_(True),
+            MemoryAtom.retention_status == "ACTIVE",
+            MemoryAtom.is_pinned.is_(False),
+        )
+    ).all()
+
+    archived: list[MemoryAtom] = []
+    for atom in archivable:
+        action, reason = manager.decision(atom, now)
+        if action != "ARCHIVE":
+            continue
+        atom.retention_status = "ARCHIVED"
+        atom.is_active = False
+        db.add(
+            RetentionLog(
+                memory_id=atom.memory_id,
+                action="ARCHIVE",
+                reason=reason,
+                score=round(manager.score(atom, now), 3),
+            )
+        )
+        archived.append(atom)
+
+    if archived:
+        db.flush()
+    return archived
+
+
 def _frequency(access_count: int) -> float:
     # sigmoid squashed into (0, 1): ~frequent access -> utility
     return 1.0 / (1.0 + math.exp(-0.5 * (access_count - 3)))
+
+
+def _session_idle_hours(title: str, explicit: int | None = None) -> int:
+    """Idle threshold for a session: LoCoMo conversations archive after 2 days,
+    everything else after the default (1 week). An explicit value (used by
+    tests) wins."""
+    if explicit is not None:
+        return explicit
+    if title.startswith("LoCoMo"):
+        return settings.retention_idle_locomo_hours
+    return settings.retention_idle_hours
+
+
+def archive_idle_sessions(
+    db: Session,
+    now: datetime | None = None,
+    idle_hours: int | None = None,
+    exclude_session_id=None,
+) -> list[MemoryAtom]:
+    """Archive unpinned, noncritical events after their session goes idle.
+
+    Durable facts, preferences, goals and rules still participate in cross-session
+    recall. Explicit expiry and score-based archiving are handled separately.
+    """
+    from ..models import ChatSession
+
+    now = now or datetime.now(timezone.utc)
+
+    sessions = db.execute(
+        select(ChatSession.session_id, ChatSession.title, ChatSession.updated_at).where(
+            ChatSession.user_id == demo_user_id(),
+        )
+    ).all()
+    idle_ids: list[tuple] = []
+    for session_id, title, updated_at in sessions:
+        if exclude_session_id is not None and session_id == exclude_session_id:
+            continue
+        if updated_at < now - timedelta(
+            hours=_session_idle_hours(title, idle_hours)
+        ):
+            idle_ids.append((session_id, _session_idle_hours(title, idle_hours)))
+    if not idle_ids:
+        return []
+
+    archivable: list[MemoryAtom] = []
+    idle_hours_by_session = dict(idle_ids)
+    session_order = {sid: i for i, (sid, _h) in enumerate(idle_ids)}
+    for atom in db.scalars(
+        select(MemoryAtom).where(
+            MemoryAtom.session_id.in_(idle_hours_by_session.keys()),
+            MemoryAtom.memory_type == "EVENT",
+            MemoryAtom.is_active.is_(True),
+            MemoryAtom.retention_status == "ACTIVE",
+            MemoryAtom.is_pinned.is_(False),
+        )
+    ).all():
+        if RetentionManager(db).is_exempt(atom):
+            continue
+        atom.retention_status = "ARCHIVED"
+        atom.is_active = False
+        db.add(
+            RetentionLog(
+                memory_id=atom.memory_id,
+                action="ARCHIVE",
+                reason=f"session idle for > {idle_hours_by_session[atom.session_id]} hours",
+                score=round(0.0, 3),
+            )
+        )
+        archivable.append(atom)
+
+    archivable.sort(key=lambda a: session_order.get(a.session_id, 0))
+    if archivable:
+        db.flush()
+    return archivable
+
+
+def reactivate_session_atoms(db: Session, session_id) -> list[MemoryAtom]:
+    """Make a session's atoms active again when that session is resumed.
+
+    Reverses ``archive_idle_sessions`` for one session: atoms that were
+    archived purely because the session went idle are set back to ACTIVE so
+    they participate in retrieval again. Atoms archived by other policies
+    (user-set expiry, stale EVENT, low score) stay archived.
+    """
+    return _restore_idle_atoms(db, MemoryAtom.session_id == session_id)
+
+
+def restore_legacy_idle_facts(db: Session) -> list[MemoryAtom]:
+    """Reconcile durable facts archived by the former session-idle policy."""
+    return _restore_idle_atoms(db, MemoryAtom.memory_type.in_(["FACT", "PREFERENCE", "GOAL"]))
+
+
+def _restore_idle_atoms(db: Session, scope) -> list[MemoryAtom]:
+    now = datetime.now(timezone.utc)
+    manager = RetentionManager(db)
+    candidates = db.scalars(select(MemoryAtom).where(
+        scope, MemoryAtom.user_id == demo_user_id(), MemoryAtom.retention_status == "ARCHIVED",
+        MemoryAtom.is_active.is_(False), MemoryAtom.valid_until.is_(None),
+    ).order_by(MemoryAtom.valid_from.desc(), MemoryAtom.memory_id.desc())).all()
+    restored = []
+    for atom in candidates:
+        last = db.scalar(select(RetentionLog.reason).where(
+            RetentionLog.memory_id == atom.memory_id, RetentionLog.action == "ARCHIVE",
+        ).order_by(RetentionLog.created_at.desc()).limit(1))
+        if not (last or "").startswith("session idle") or manager.decision(atom, now)[0] != "KEEP":
+            continue
+        if atom.memory_type != "EVENT":
+            siblings = select(MemoryAtom.memory_id).where(
+                MemoryAtom.user_id == atom.user_id, MemoryAtom.subject == atom.subject,
+                MemoryAtom.attribute == atom.attribute, MemoryAtom.memory_type != "EVENT",
+                MemoryAtom.memory_id != atom.memory_id,
+                (MemoryAtom.is_active.is_(True)) | (MemoryAtom.valid_from >= atom.valid_from),
+            ).limit(1)
+            if db.scalar(siblings) is not None:
+                continue
+        atom.retention_status = "ACTIVE"
+        atom.is_active = True
+        db.add(RetentionLog(memory_id=atom.memory_id, action="KEEP",
+                            reason="restored eligible idle memory", score=round(manager.score(atom,now),3)))
+        db.flush()
+        restored.append(atom)
+    return restored

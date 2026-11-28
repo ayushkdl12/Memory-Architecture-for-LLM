@@ -16,7 +16,7 @@
         "label": "data(label)",
         "text-valign": "center",
         "text-halign": "center",
-        "color": "#ffffff",
+        "color": "#1f2430",
         "font-size": "12px",
         "font-weight": "bold",
         "text-wrap": "wrap",
@@ -25,7 +25,12 @@
         "height": "80px",
         "border-width": 2,
         "border-color": "#ffffff",
-        "shape": "ellipse"
+        "shape": "ellipse",
+        "shadow-blur": 12,
+        "shadow-color": "#1f2937",
+        "shadow-opacity": 0.25,
+        "shadow-offset-x": 0,
+        "shadow-offset-y": 2
       }
     },
 
@@ -35,7 +40,8 @@
       style: {
         "border-width": 2,
         "border-style": "dashed",
-        "border-color": "#475569",
+        "border-color": "#94a3b8",
+        "background-opacity": 0.55,
         "opacity": 0.55,
         "text-opacity": 0.55
       }
@@ -97,13 +103,13 @@
       style: {
         "label": "data(label)",
         "width": 2,
-        "line-color": "#64748b",
-        "target-arrow-color": "#64748b",
+        "line-color": "#94a3b8",
+        "target-arrow-color": "#94a3b8",
         "target-arrow-shape": "triangle",
         "curve-style": "bezier",
         "font-size": "9px",
-        "color": "#cbd5e1",
-        "text-background-color": "#020617",
+        "color": "#475467",
+        "text-background-color": "#ffffff",
         "text-background-opacity": 1,
         "text-background-padding": "3px"
       }
@@ -114,7 +120,7 @@
       selector: "edge[style = 'archived']",
       style: {
         "line-style": "dashed",
-        "line-color": "#64748b",
+        "line-color": "#94a3b8",
         "opacity": 0.7
       }
     },
@@ -136,13 +142,13 @@
       selector: "node.highlighted",
       style: {
         "border-width": 5,
-        "border-color": "#ffffff"
+        "border-color": "#6d5ef3"
       }
     },
     {
       selector: "edge.highlighted",
       style: {
-        "line-color": "#60a5fa",
+        "line-color": "#6d5ef3",
         "opacity": 1,
         "width": 3
       }
@@ -151,7 +157,7 @@
       selector: ":selected",
       style: {
         "border-width": 5,
-        "border-color": "#ffffff"
+        "border-color": "#6d5ef3"
       }
     }
   ];

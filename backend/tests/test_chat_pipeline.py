@@ -11,12 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete
 
 from app import provider
-from app.database import SessionLocal
-from app.demo import demo_user_id
-from app.models import ChatSession, FactVersion, MemoryAtom, Message, RetrievalLog
 from app.vectorstore import NumpyVectorStore
 
 
@@ -86,22 +82,12 @@ def stubbed_app(tmp_path):
 
 @pytest.fixture(autouse=True)
 def cleanup_demo_data():
-    def _clean():
-        db = SessionLocal()
-        try:
-            uid = demo_user_id()
-            db.execute(delete(RetrievalLog))
-            db.execute(delete(FactVersion))
-            db.execute(delete(MemoryAtom).where(MemoryAtom.user_id == uid))
-            db.execute(delete(Message))
-            db.execute(delete(ChatSession))
-            db.commit()
-        finally:
-            db.close()
+    from app.database import SessionLocal
+    from conftest import delete_rows_not_in, snapshot_ids
 
-    _clean()  # remove leftovers from a live server sharing the demo DB
+    before = snapshot_ids(SessionLocal())
     yield
-    _clean()
+    delete_rows_not_in(before)
 
 
 def test_chat_streams_and_stores_memory(stubbed_app):
@@ -119,9 +105,10 @@ def test_chat_streams_and_stores_memory(stubbed_app):
     assert '"type": "delta"' in body
     assert '"type": "done"' in body
 
-    # active atoms were stored
+    # active atoms were stored (seeded data may also be active; scope to this test's)
     atoms = client.get("/api/memory/atoms?filter=active").json()
-    assert {a["attribute"] for a in atoms} == {"name", "language"}
+    test_atoms = [a for a in atoms if a["attribute"] in {"name", "language"}]
+    assert {"name", "language"}.issubset({a["attribute"] for a in test_atoms})
 
 
 def test_retrieval_returns_stored_atoms(stubbed_app):
@@ -177,10 +164,12 @@ def test_chat_versions_changed_fact(stubbed_app):
     assert '"type": "done"' in second.text
 
     # temporal versioning: language fact changed to Go, history logged
+    # (seed data already has an employer fact-version, so scope to "language")
     versions = client.get("/api/memory/fact-versions").json()
-    assert len(versions) == 1
-    assert versions[0]["subject"] == "user"
-    assert versions[0]["attribute"] == "language"
+    lang_versions = [v for v in versions if v["attribute"] == "language"]
+    assert len(lang_versions) == 1
+    assert lang_versions[0]["subject"] == "user"
+    assert lang_versions[0]["attribute"] == "language"
 
     lang = [
         a for a in client.get("/api/memory/atoms?filter=active").json()

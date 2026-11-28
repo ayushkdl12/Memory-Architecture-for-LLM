@@ -26,6 +26,15 @@ logger = logging.getLogger(__name__)
 ALLOWED_TYPES = {"FACT", "PREFERENCE", "GOAL", "RULE", "EVENT"}
 ALLOWED_PRIORITY = {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
 
+# Priority -> default confidence. Used only when the LLM omits or mangles
+# confidence_score, so priorities are never all equal.
+PRIORITY_CONFIDENCE = {
+    "CRITICAL": 0.98,
+    "HIGH": 0.9,
+    "MEDIUM": 0.75,
+    "LOW": 0.5,
+}
+
 MAX_PASSES = 3
 
 # Canonicalize attribute synonyms so the same fact always maps to the same
@@ -172,7 +181,14 @@ def _normalize_atom(raw: Any) -> dict | None:
         "value": value,
         "content": content,
         "priority": _prio(raw.get("priority")) or "MEDIUM",
-        "confidence_score": _confidence(raw.get("confidence_score")) or 0.5,
+        # LLM-supplied confidence is honored when present and within [0,1];
+        # otherwise derive it from priority so HIGH/MEDIUM/LOW tiers differ
+        # instead of all defaulting to the same value.
+        "confidence_score": (
+            _confidence(raw.get("confidence_score"))
+            if _confidence(raw.get("confidence_score")) is not None
+            else PRIORITY_CONFIDENCE[_prio(raw.get("priority")) or "MEDIUM"]
+        ),
         "expires_at": _expiry(raw.get("expires_at")),
     }
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import SchemaView from "./SchemaView";
 import KnowledgeGraphView from "./KnowledgeGraphView";
 import {
   getSummary,
@@ -24,6 +25,7 @@ const TABS = [
   { key: "versions", label: "Fact History" },
   { key: "retrieval", label: "Retrieval Logs" },
   { key: "retention", label: "Retention Logs" },
+  { key: "schema", label: "Database schema" },
   { key: "graph", label: "Knowledge Graph" },
 ];
 
@@ -236,7 +238,7 @@ function AtomTable({ atoms, onEdit, onTogglePin }) {
                   {a.is_active ? "ACTIVE" : a.retention_status}
                 </span>
                 {a.is_active && !a.is_confirmed && (
-                  <span className="chip unconfirmed" title="Low-confidence memory">unconfirmed</span>
+                  <span className="chip unconfirmed" title={`Confidence ${(a.confidence_score ?? 0).toFixed(2)} is below the 0.60 auto-confirm threshold`}>unconfirmed</span>
                 )}
               </td>
               <td className="muted">
@@ -452,18 +454,19 @@ export default function DashboardPage() {
           <div className="scroll">
             <table>
               <thead>
-                <tr><th>Time</th><th>Query</th><th>Retrieved atoms</th></tr>
+                <tr><th>Time</th><th>Query</th><th>Retrieved</th><th>In prompt</th></tr>
               </thead>
               <tbody>
                 {retrieval.map((r) => (
                   <tr key={r.retrieval_id}>
                     <td>{fmt(r.created_at)}</td>
                     <td>{r.query_text}</td>
-                    <td className="muted">{(r.retrieved_memory_ids || []).length} atom(s)</td>
+                    <td className="muted">{(r.retrieved_memory_ids || []).length}</td>
+                    <td>{r.injected_memory_ids?.length ?? "Unknown"}</td>
                   </tr>
                 ))}
                 {retrieval.length === 0 && (
-                  <tr><td colSpan={3} className="muted">No retrieval events yet.</td></tr>
+                  <tr><td colSpan={4} className="muted">No retrieval events yet.</td></tr>
                 )}
               </tbody>
             </table>
@@ -494,6 +497,7 @@ export default function DashboardPage() {
           </div>
         )}
 
+        {tab === "schema" && <SchemaView />}
         {tab === "graph" && <KnowledgeGraphView />}
       </main>
 

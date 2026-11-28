@@ -5,9 +5,10 @@ Steps:
 1. pg_dump a data-only backup to /tmp/memory_db_backup_<timestamp>.sql
 2. TRUNCATE every table (clean slate; this is a demo database)
 3. execute db/seed.sql verbatim
-4. rebuild the local vector store (cleared files, then embed every active
+4. reconcile confirmation flags (is_confirmed == confidence >= threshold)
+5. rebuild the local vector store (cleared files, then embed every active
    atom and document chunk)
-5. print a summary of what was loaded
+6. print a summary of what was loaded
 
 Run from backend/ with the server stopped OR while the server is running
 (the server re-reads data per request; the vector store is rebuilt here so
@@ -39,9 +40,12 @@ SEED_PATH = (
 )
 TABLES = (
     "users", "chat_sessions", "messages", "memory_atoms", "fact_versions",
-    "retrieval_logs", "retention_logs", "media", "user_settings",
-    "search_logs", "documents", "document_chunks",
+    "retrieval_logs", "retention_logs", "user_settings",
+    "search_logs",
 )
+# Tables that used to exist (photo/media + document RAG) are dropped so the
+# rebuilt schema stays consistent after the features were removed.
+DROPPED_LEGACY = ("media", "documents", "document_chunks")
 
 
 def _libpq_url() -> str:
@@ -56,15 +60,18 @@ def backup():
         check=True,
         capture_output=True,
     )
-    print(f"[1/4] backup written to {dest}")
+    print(f"[1/5] backup written to {dest}")
     return dest
 
 
 def wipe():
     with db_engine.connect() as conn:
+        drops = ", ".join(DROPPED_LEGACY)
+        conn.execute(text(
+            "DROP TABLE IF EXISTS " + drops + " CASCADE;"))
         conn.execute(text("TRUNCATE " + ", ".join(TABLES) + " CASCADE;"))
         conn.commit()
-    print("[2/4] truncated all tables")
+    print("[2/5] truncated all tables")
 
 
 def load_seed():
@@ -80,7 +87,27 @@ def load_seed():
             cur.execute(sql)
     finally:
         conn.close()
-    print("[3/4] executed db/seed.sql")
+    print("[3/5] executed db/seed.sql")
+
+
+def reconcile_confirmation():
+    """Derive is_confirmed from the stored confidence score (R.2 rule).
+
+    Idempotent: no-op on a correctly-seeded DB; flips any stale rows that
+    were seeded or updated before the rule was applied.
+    """
+    with db_engine.connect() as conn:
+        n = conn.execute(
+            text(
+                "UPDATE memory_atoms SET is_confirmed = true "
+                "WHERE user_id = :uid AND confidence_score >= :thresh "
+                "AND is_confirmed = false"
+            ),
+            {"uid": str(demo_user_id()),
+             "thresh": settings.confidence_auto_commit},
+        ).rowcount
+        conn.commit()
+    print(f"[4/5] reconciled confirmation flags: {n} atoms flipped")
 
 
 def rebuild_vector_store():
@@ -98,9 +125,6 @@ def rebuild_vector_store():
             ),
             {"uid": str(demo_user_id())},
         ).mappings().all()
-        chunks = conn.execute(
-            text("SELECT chunk_id::text, text FROM document_chunks")
-        ).mappings().all()
 
     for row in atoms:
         store.upsert(
@@ -114,13 +138,7 @@ def rebuild_vector_store():
                 "is_active": row["is_active"],
             },
         )
-    for row in chunks:
-        store.upsert(
-            f"doc:{row['chunk_id']}",
-            row["text"],
-            {"kind": "document", "is_active": True},
-        )
-    print(f"[4/4] vector store rebuilt: {len(atoms)} atoms, {len(chunks)} chunks")
+    print(f"[5/5] vector store rebuilt: {len(atoms)} atoms")
 
 
 def report():
@@ -133,8 +151,6 @@ def report():
         "fact_versions": "SELECT count(*) FROM fact_versions",
         "retention_logs": "SELECT count(*) FROM retention_logs",
         "retrieval_logs": "SELECT count(*) FROM retrieval_logs",
-        "documents": "SELECT count(*) FROM documents",
-        "doc chunks": "SELECT count(*) FROM document_chunks",
     }
     with db_engine.connect() as conn:
         for label, q in checks.items():
@@ -148,5 +164,6 @@ if __name__ == "__main__":
     backup()
     wipe()
     load_seed()
+    reconcile_confirmation()
     rebuild_vector_store()
     report()

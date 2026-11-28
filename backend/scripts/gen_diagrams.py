@@ -2,7 +2,7 @@
 """Generate docs/diagrams.html: interactive Knowledge Graph + ER Diagram.
 
 Knowledge graph (vis-network):
-  - live atoms (colored by memory type), sessions, messages, documents/chunks
+  - live atoms (colored by memory type), sessions, messages
   - provenance edges (source message -> atom), fact-version transitions
     (old -> new), retrieval edges, session clustering (clusterByConnection)
 ER diagram: same vis-network widget as gen_erd_from_sql.py, from db/schema.sql.
@@ -49,15 +49,15 @@ ERD_GROUPS = {
 ERD_TABLE_GROUPS = {
     "users": "core", "chat_sessions": "conversation", "messages": "conversation",
     "memory_atoms": "hub", "fact_versions": "audit", "retrieval_logs": "audit",
-    "retention_logs": "audit", "search_logs": "audit", "media": "feature",
+    "retention_logs": "audit", "search_logs": "audit",
     "user_settings": "feature", "documents": "feature", "document_chunks": "feature",
 }
 ERD_POSITIONS = {
     "users": [0, 0], "chat_sessions": [330, -170], "messages": [330, 170],
     "memory_atoms": [660, 0], "fact_versions": [1010, -330],
     "retrieval_logs": [1010, -110], "retention_logs": [1010, 110],
-    "search_logs": [1010, 330], "media": [1330, -290], "documents": [1330, -70],
-    "document_chunks": [1330, 150], "user_settings": [1330, 380],
+    "documents": [330, 530], "document_chunks": [660, 530],
+    "search_logs": [1010, 330], "user_settings": [1330, 380],
 }
 
 
@@ -84,13 +84,6 @@ def fetch_knowledge_graph() -> dict:
         retrievals = conn.execute(text("""
             SELECT retrieval_id::text, query_text, retrieved_memory_ids,
                    message_id::text FROM retrieval_logs
-        """)).mappings().all()
-        docs = conn.execute(text("""
-            SELECT doc_id::text, filename, session_id::text FROM documents
-        """)).mappings().all()
-        chunks = conn.execute(text("""
-            SELECT chunk_id::text, doc_id::text, left(text, 90) AS preview
-            FROM document_chunks ORDER BY chunk_index
         """)).mappings().all()
 
     now = datetime.now(timezone.utc)
@@ -121,8 +114,6 @@ def fetch_knowledge_graph() -> dict:
              "atom_ids": r["retrieved_memory_ids"], "message_id": r["message_id"]}
             for r in retrievals
         ],
-        "documents": [dict(d) for d in docs],
-        "chunks": [dict(c) for c in chunks],
     }
 
 
@@ -202,7 +193,7 @@ _TEMPLATE = """<!DOCTYPE html>
 </header>
 <div class="tabs">
   <div class="tab active" data-tab="kg" onclick="switchTab('kg')">Knowledge Graph (__N_ATOMS__ atoms)</div>
-  <div class="tab" data-tab="erd" onclick="switchTab('erd')">ER Diagram (12 tables)</div>
+  <div class="tab" data-tab="erd" onclick="switchTab('erd')">ER Diagram (__TABLE_COUNT__ tables)</div>
 </div>
 
 <div class="panel active" id="pane-kg">
@@ -298,25 +289,6 @@ for (const a of json.atoms) {{
       from: src, to: a.id, color: {{ color: "#ffffff", opacity: 0.25 }},
       dashes: [3, 3], width: 1, physics: false
     }});
-}}
-for (const d of json.documents) {{
-  nodes.push({{
-    id: d.doc_id, label: "📄 " + d.filename, shape: "box",
-    color: {{ background: "#241540", border: "#a855f7" }},
-    font: {{ color: "#e9d5ff", size: 11 }}, borderRadius: 6, mass: 5,
-    title: "document\\n" + d.filename
-  }});
-  if (d.session_id)
-    edges.push({{ from: d.session_id, to: d.doc_id, color: {{ color: "#4b5563" }}, width: 1, physics: false }});
-}}
-for (const c of json.chunks) {{
-  nodes.push({{
-    id: c.chunk_id, label: c.preview, shape: "box",
-    color: {{ background: "#241540", border: "#c084fc" }},
-    font: {{ color: "#c4b5fd", size: 9 }}, borderRadius: 4, mass: 2,
-    title: "chunk of " + c.doc_id.slice(0, 8) + "\\n" + c.preview
-  }});
-  edges.push({{ from: c.doc_id, to: c.chunk_id, color: {{ color: "#a855f7", opacity: 0.5 }}, width: 1.2, physics: false }});
 }}
 for (const v of json.versions) {{
   edges.push({{
@@ -442,6 +414,7 @@ def build_html(kg: dict, erd: dict) -> str:
     out = out.replace("__GENERATED__", html.escape(kg["generated"]))
     out = out.replace("__N_ATOMS__", str(len(kg["atoms"])))
     out = out.replace("__KG_JSON__", json.dumps(kg))
+    out = out.replace("__TABLE_COUNT__", str(len(erd["tables"])))
     out = out.replace("__ERD_JSON__", json.dumps(erd))
     out = out.replace("__TYPE_COLORS__", json.dumps(TYPE_COLORS))
     return out
@@ -453,8 +426,7 @@ def main() -> int:
     doc = build_html(kg, erd)
     with open(OUT_PATH, "w") as f:
         f.write(doc)
-    print(f"wrote {OUT_PATH} ({kg['generated']}, {len(kg['atoms'])} atoms, "
-          f"{len(kg['documents'])} docs)")
+    print(f"wrote {OUT_PATH} ({kg['generated']}, {len(kg['atoms'])} atoms)")
     subprocess.run(["open", OUT_PATH], check=False)
     return 0
 

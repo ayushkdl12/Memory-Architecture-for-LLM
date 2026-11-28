@@ -3,8 +3,8 @@
 -- PostgreSQL Schema (v1.1)
 --
 -- Implements: structured memory atoms, temporal fact versioning, selective
--- retention, retrieval/retention audit, media, custom instructions, web
--- search logging, document RAG, and user-set atom expiry. 12 relational
+-- retention, retrieval/retention audit, custom instructions, web
+-- search logging, document RAG, and user-set atom expiry. 11 relational
 -- tables + enums + indexes.
 --
 -- Source: "A Memory Architecture for LLM with Temporal Fact Tracking and
@@ -172,6 +172,7 @@ CREATE TABLE retrieval_logs (
     message_id          UUID REFERENCES messages(message_id) ON DELETE SET NULL,
     query_text          TEXT NOT NULL,
     retrieved_memory_ids JSONB NOT NULL DEFAULT '[]',
+    injected_memory_ids JSONB,
     retrieval_reason    TEXT,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -196,28 +197,6 @@ CREATE INDEX idx_retention_logs_memory ON retention_logs(memory_id);
 CREATE INDEX idx_retention_logs_created ON retention_logs(created_at);
 
 COMMENT ON TABLE retention_logs IS 'Audit trail of every retention decision.';
-
--- ----------------------------------------------------------------------------
--- Table: media (photo uploads)
--- ----------------------------------------------------------------------------
-CREATE TABLE media (
-    media_id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id          UUID REFERENCES users(user_id) ON DELETE CASCADE NOT NULL,
-    session_id       UUID REFERENCES chat_sessions(session_id) ON DELETE SET NULL,
-    source_message_id UUID REFERENCES messages(message_id) ON DELETE SET NULL,
-    memory_id        UUID REFERENCES memory_atoms(memory_id) ON DELETE SET NULL,
-    filename         TEXT NOT NULL,               -- on-disk name under uploads/
-    url              TEXT NOT NULL,               -- /media/<filename>
-    mime_type        TEXT NOT NULL,
-    description      TEXT NOT NULL DEFAULT '',    -- vision caption (also the atom value)
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_media_user ON media(user_id);
-CREATE INDEX idx_media_session ON media(session_id);
-CREATE INDEX idx_media_memory ON media(memory_id);
-
-COMMENT ON TABLE media IS 'Uploaded photos with their vision captions.';
 
 -- ----------------------------------------------------------------------------
 -- Table: user_settings
@@ -247,41 +226,6 @@ CREATE TABLE search_logs (
 CREATE INDEX idx_search_logs_session ON search_logs(session_id, created_at);
 
 COMMENT ON TABLE search_logs IS 'Audit trail of every web search the agent runs.';
-
--- ----------------------------------------------------------------------------
--- Table: documents
--- ----------------------------------------------------------------------------
-CREATE TABLE documents (
-    doc_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id         UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-    session_id      UUID REFERENCES chat_sessions(session_id) ON DELETE SET NULL,
-    filename        TEXT NOT NULL,
-    mime_type       TEXT NOT NULL,
-    char_count      BIGINT NOT NULL DEFAULT 0,
-    preview         TEXT NOT NULL DEFAULT '',
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_documents_user ON documents(user_id);
-CREATE INDEX idx_documents_session ON documents(session_id);
-
-COMMENT ON TABLE documents IS 'Uploaded documents, stored as text for RAG.';
-
--- ----------------------------------------------------------------------------
--- Table: document_chunks
--- ----------------------------------------------------------------------------
-CREATE TABLE document_chunks (
-    chunk_id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    doc_id          UUID NOT NULL REFERENCES documents(doc_id) ON DELETE CASCADE,
-    chunk_index     BIGINT NOT NULL,
-    text            TEXT NOT NULL,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE UNIQUE INDEX uq_document_chunk_idx ON document_chunks(doc_id, chunk_index);
-
-COMMENT ON TABLE document_chunks IS
-    'Text chunks of uploaded documents; each is embedded in the vector store as "doc:<chunk_id>".';
 
 -- ----------------------------------------------------------------------------
 -- Triggers
@@ -315,5 +259,36 @@ CREATE TRIGGER trg_user_settings_updated
 CREATE OR REPLACE VIEW active_memory_atoms AS
 SELECT * FROM memory_atoms
 WHERE is_active = TRUE AND valid_until IS NULL;
+
+-- Table: documents
+-- ----------------------------------------------------------------------------
+CREATE TABLE documents (
+    doc_id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    session_id      UUID REFERENCES chat_sessions(session_id) ON DELETE SET NULL,
+    filename        TEXT NOT NULL,
+    mime_type       TEXT NOT NULL,
+    char_count      BIGINT NOT NULL DEFAULT 0,
+    preview         TEXT NOT NULL DEFAULT '',
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_documents_user ON documents(user_id);
+CREATE INDEX idx_documents_session ON documents(session_id);
+
+COMMENT ON TABLE documents IS 'Uploaded documents, stored as text for RAG.';
+
+-- ----------------------------------------------------------------------------
+-- Table: document_chunks
+-- ----------------------------------------------------------------------------
+CREATE TABLE document_chunks (
+    chunk_id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    doc_id          UUID NOT NULL REFERENCES documents(doc_id) ON DELETE CASCADE,
+    chunk_index     BIGINT NOT NULL,
+    text            TEXT NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX uq_document_chunk_idx ON document_chunks(doc_id, chunk_index);
 
 COMMIT;

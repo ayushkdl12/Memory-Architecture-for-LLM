@@ -152,6 +152,15 @@ def update_atom(
     data = body.model_dump(exclude_unset=True)
     for key, value in data.items():
         setattr(row, key, value)
+    # Keep the confirmation flag in sync with the confidence rule (R.2):
+    # an atom is "confirmed" iff its confidence is at/above the auto-commit
+    # threshold. A manual confidence edit must not leave a stale flag.
+    if "confidence_score" in data:
+        from ..config import settings
+
+        row.is_confirmed = (
+            row.confidence_score >= settings.confidence_auto_commit
+        )
     try:
         db.flush()
     except IntegrityError:

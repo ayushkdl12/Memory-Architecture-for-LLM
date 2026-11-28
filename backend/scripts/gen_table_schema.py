@@ -26,8 +26,7 @@ SECTIONS = [
     ("Memory hub", ["memory_atoms"], "#6366f1"),
     ("Audit & Logs", ["fact_versions", "retrieval_logs", "retention_logs",
                       "search_logs"], "#64748b"),
-    ("Feature", ["media", "user_settings", "documents", "document_chunks"],
-     "#a855f7"),
+    ("Feature", ["user_settings", "documents", "document_chunks"], "#a855f7"),
 ]
 
 PAGE = """<!DOCTYPE html>
@@ -100,7 +99,7 @@ PAGE = """<!DOCTYPE html>
   <span>compiled from <code>db/schema.sql</code></span>
 </div>
 __SECTIONS__
-<footer>Generated from <code>db/schema.sql</code> — 12 tables. Re-run
+<footer>Generated from <code>db/schema.sql</code> — __TABLE_COUNT__ tables. Re-run
 <b>scripts/gen_table_schema.py</b> after any schema change.</footer>
 <script>
 (function () {
@@ -185,7 +184,7 @@ def main() -> int:
             f'style="color:{color}">{title}</div>'
             f'<div class="grid" data-section="{title}">{cards}</div></section>'
         )
-    doc = PAGE.replace("__SECTIONS__", "\n".join(sections))
+    doc = PAGE.replace("__TABLE_COUNT__", str(len(tables))).replace("__SECTIONS__", "\n".join(sections))
     with open(OUT_PATH, "w") as f:
         f.write(doc)
     total_cols = sum(len(c) for c in tables.values())

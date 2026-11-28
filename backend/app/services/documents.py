@@ -1,10 +1,3 @@
-"""Document parsing + chunking for file upload & analysis (RAG).
-
-Supported: PDF (pypdf), plain text, Markdown, CSV, JSON.
-Text is split into overlapping chunks sized to the embedding model; each chunk
-is embedded into the vector store so `RetrievalEngine` can find the passages a
-question needs (Claude Projects / ChatGPT file-analysis style).
-"""
 from __future__ import annotations
 
 import csv
@@ -60,9 +53,8 @@ def extract_text(filename: str, mime: str, data: bytes) -> str:
 
 def chunk_text(text: str) -> list[str]:
     """Split into ~CHUNK_SIZE-char chunks with overlap (paragraph-friendly)."""
-    size = settings.document_chunk_size
-    overlap = settings.document_chunk_overlap
-    step = max(1, size - overlap)
+    size = max(1, settings.document_chunk_size)
+    overlap = max(0, min(settings.document_chunk_overlap, size - 1))
     chunks: list[str] = []
     start = 0
     while start < len(text):

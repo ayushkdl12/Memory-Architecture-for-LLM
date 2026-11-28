@@ -34,10 +34,6 @@ class Settings(BaseSettings):
     ollama_embed_model: str = "all-minilm"
     ollama_vision_model: str = ""         # e.g. "qwen2.5vl:3b"; empty -> no vision on ollama
 
-    # --- Media / photo uploads ---
-    media_dir: str = str(BASE_DIR / "uploads")
-    media_max_bytes: int = 8 * 1024 * 1024   # 8 MB per image
-
     # --- Web search (ChatGPT-search / Claude-web-search analogue) ---
     search_provider: str = "duckduckgo"   # "duckduckgo" (no key) | "tavily" (key)
     tavily_api_key: str = ""
@@ -45,8 +41,7 @@ class Settings(BaseSettings):
     web_search_max_results: int = 5
     web_search_char_budget: int = 1200
 
-    # --- Documents (file upload & analysis) ---
-    document_max_bytes: int = 16 * 1024 * 1024   # 16 MB per file
+    document_max_bytes: int = 16 * 1024 * 1024
     document_chunk_size: int = 800
     document_chunk_overlap: int = 80
 
@@ -67,6 +62,8 @@ class Settings(BaseSettings):
     context_max_atoms: int = 6                   # atoms injected into the prompt
     context_char_budget: int = 1200              # max chars for the memory block
     retention_event_threshold_days: int = 30     # EVENT atoms older than this are archived
+    retention_idle_hours: int = 168              # default: session idle > 1 week -> atoms archive
+    retention_idle_locomo_hours: int = 48        # "LoCoMo …" sessions: idle > 2 days -> atoms archive
     confidence_auto_commit: float = 0.6          # atoms >= this confidence are auto-confirmed
     importance_weights: dict = {                 # Score = a*I + b*R + g*F + d*U
         "alpha": 0.4,

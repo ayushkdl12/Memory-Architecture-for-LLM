@@ -240,6 +240,7 @@ class RetrievalLog(Base):
     retrieved_memory_ids: Mapped[list] = mapped_column(
         JSONB, default=list, nullable=False
     )
+    injected_memory_ids: Mapped[list | None] = mapped_column(JSONB, nullable=True)
     retrieval_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -267,39 +268,6 @@ class RetentionLog(Base):
     __table_args__ = (
         Index("idx_retention_logs_memory", "memory_id"),
         Index("idx_retention_logs_created", "created_at"),
-    )
-
-
-class Media(Base):
-    __tablename__ = "media"
-
-    media_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, primary_key=True, default=new_uuid
-    )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False
-    )
-    session_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("chat_sessions.session_id", ondelete="SET NULL")
-    )
-    source_message_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("messages.message_id", ondelete="SET NULL")
-    )
-    memory_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("memory_atoms.memory_id", ondelete="SET NULL")
-    )
-    filename: Mapped[str] = mapped_column(Text, nullable=False)
-    url: Mapped[str] = mapped_column(Text, nullable=False)
-    mime_type: Mapped[str] = mapped_column(Text, nullable=False)
-    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
-    )
-
-    __table_args__ = (
-        Index("idx_media_user", "user_id"),
-        Index("idx_media_session", "session_id"),
-        Index("idx_media_memory", "memory_id"),
     )
 
 

@@ -88,14 +88,14 @@ class OllamaLLM:
                     yield SimpleNamespace(text=content)
 
     # -- one-shot JSON generation (memory extraction) ------------------------------
-    def complete_json(self, prompt: str) -> Any:
+    def complete_json(self, prompt: str, *, schema: dict | None = None) -> Any:
         resp = self.http.post(
             "/api/chat",
             json={
                 "model": self.chat_model,
                 "messages": [{"role": "user", "content": prompt}],
                 "stream": False,
-                "format": "json",
+                "format": schema or "json",
             },
         )
         resp.raise_for_status()

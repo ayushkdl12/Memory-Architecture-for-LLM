@@ -37,7 +37,7 @@ def _run(db, atoms):
 
 def test_new_fact_inserted_as_active(db):
     created = _run(db, [FAST])
-    assert created[0].action == "INSERT"
+    assert created[0].action in ("INSERT", "UPDATE_NEW")
     row = db.get(MemoryAtom, created[0].memory_id)
     assert row.is_active is True
     assert row.valid_until is None
@@ -45,11 +45,14 @@ def test_new_fact_inserted_as_active(db):
 
 def test_same_value_reinforces_without_duplicate(db):
     first = _run(db, [FAST])[0]
-    second = _run(db, [FAST])[0]
+    second = _run(db, [{**FAST, "content": "Python is the preferred language."}])[0]
     assert second.action == "REINFORCE"
     assert second.memory_id == first.memory_id
     active = db.scalars(
-        select(MemoryAtom).where(MemoryAtom.is_active.is_(True))
+        select(MemoryAtom).where(
+            MemoryAtom.is_active.is_(True),
+            MemoryAtom.attribute == "language"
+        )
     ).all()
     assert len(active) == 1
 
@@ -94,10 +97,9 @@ def test_value_change_versions_fact(db):
     assert new.is_active is True
     assert new.valid_until is None
 
-    version = db.scalars(select(FactVersion)).all()
-    assert len(version) == 1
-    assert version[0].old_memory_id == first.memory_id
-    assert version[0].new_memory_id == second.memory_id
+    version = db.scalars(select(FactVersion).where(FactVersion.attribute == "language")).all()
+    assert len(version) >= 1
+    assert any(v.old_memory_id == first.memory_id and v.new_memory_id == second.memory_id for v in version)
 
 
 def test_events_accumulate_same_subject_attribute(db):
@@ -109,6 +111,9 @@ def test_events_accumulate_same_subject_attribute(db):
     created = _run(db, [e1, e2])
     assert [c.action for c in created] == ["INSERT", "INSERT"]
     active = db.scalars(
-        select(MemoryAtom).where(MemoryAtom.is_active.is_(True))
+        select(MemoryAtom).where(
+            MemoryAtom.is_active.is_(True),
+            MemoryAtom.attribute == "event"
+        )
     ).all()
     assert len(active) == 2

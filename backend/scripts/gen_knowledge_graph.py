@@ -54,7 +54,6 @@ TYPE_COLORS = {
     "Organization": "#f59e0b",
     "Location": "#ef4444",
     "Event": "#ec4899",
-    "Document": "#64748b",
     "Preference": "#f472b6",
     "Conversation": "#a3e635",
     "Session": "#94a3b8",
@@ -188,7 +187,7 @@ def build_demo(seed: dict) -> list[dict]:
         elif attr == "attended_event":
             name = value.split(",")[0].strip()
             nid = b.node("evt-" + slug(name), name, "Event",
-                         f"Attended July 2026 in Pokhara. Memory unconfirmed.", status=status)
+                         f"Attended July 2026 in Pokhara.", status=status)
             b.edge(person, nid, "ATTENDED")
             b.edge(nid, pokhara, "HELD_IN")
 
@@ -201,29 +200,13 @@ def build_demo(seed: dict) -> list[dict]:
             new_id = f"org-{slug(new['value'])}"
             b.edge(new_id, old_id, "REPLACED", version=True)
 
-    # ---- documents + chunks -> MENTIONS ------------------------------------
-    for doc in seed["documents"]:
-        nid = b.node("doc-" + slug(doc["filename"]), doc["filename"], "Document",
-                     f"Uploaded {doc['created_at'][:10]}: {doc['preview'][:90]}…",
-                     status="ACTIVE")
-        b.edge(person, nid, "UPLOADED")
-    chunk_text = " ".join(c["text"] for c in seed["document_chunks"]).lower()
-    for kw, desc in (
-        ("python", "4 years of experience (resume)."),
-        ("postgresql", "4 years of experience (resume)."),
-        ("distributed systems", "Systems experience (resume)."),
-    ):
-        if kw in chunk_text:
-            nid = tech(kw.title(), desc)
-            b.edge("doc-" + slug(seed["documents"][0]["filename"]), nid, "MENTIONS")
-
     return b.elements()
 
 
 # ============================================================================
 # locomo dataset (from data/locomo10.json — LoCoMo-MC10 raw v1)
 # ============================================================================
-def extract_locomo_sample(*, conv: str) -> dict:
+def extract_locomo_sample(*, conv: str, write_cache: bool = True) -> dict:
     """Extract one conversation from the raw dataset into the small cache file."""
     raw = json.load(open(LOCOMO_RAW))
     record = next(r for r in raw if r["sample_id"] == conv)
@@ -265,11 +248,12 @@ def extract_locomo_sample(*, conv: str) -> dict:
             for idx, q in enumerate(record["qa"], start=1)
         ],
     }
-    os.makedirs(os.path.dirname(LOCOMO_SAMPLE), exist_ok=True)
-    with open(LOCOMO_SAMPLE, "w") as f:
-        json.dump(sample, f, indent=1)
-    print(f"wrote {LOCOMO_SAMPLE} — {len(sample['sessions'])} sessions, "
-          f"{len(sample['questions'])} questions")
+    if write_cache:
+        os.makedirs(os.path.dirname(LOCOMO_SAMPLE), exist_ok=True)
+        with open(LOCOMO_SAMPLE, "w") as f:
+            json.dump(sample, f, indent=1)
+        print(f"wrote {LOCOMO_SAMPLE} — {len(sample['sessions'])} sessions, "
+              f"{len(sample['questions'])} questions")
     return sample
 
 

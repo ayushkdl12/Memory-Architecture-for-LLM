@@ -1,5 +1,5 @@
 // Client-side API helpers. All /api calls are proxied by Next.js rewrites to
-// the FastAPI backend on :8000.
+// the FastAPI backend on :8001.
 
 export async function api(path, options = {}) {
   const { json = true, ...rest } = options;
@@ -45,26 +45,6 @@ export const deleteAtom = (id) =>
 export const restoreAtom = (id) =>
   api(`/memory/atoms/${id}/restore`, { method: "POST" });
 
-// --- photo / voice -----------------------------------------------------------
-export const uploadImage = (file, sessionId = null) => {
-  const fd = new FormData();
-  fd.append("file", file);
-  if (sessionId) fd.append("session_id", sessionId);
-  return api("/media/upload", { method: "POST", body: fd, json: false });
-};
-export const listMedia = () => api("/media");
-
-// --- documents (file upload & analysis) --------------------------------------
-export const uploadDocument = (file, sessionId = null) => {
-  const fd = new FormData();
-  fd.append("file", file);
-  if (sessionId) fd.append("session_id", sessionId);
-  return api("/documents/upload", { method: "POST", body: fd, json: false });
-};
-export const listDocuments = () => api("/documents");
-export const deleteDocument = (id) =>
-  api(`/documents/${id}`, { method: "DELETE" });
-
 // --- settings / custom instructions ------------------------------------------
 export const getSettings = () => api("/settings");
 export const updateSettings = (custom_instructions) =>
@@ -74,7 +54,7 @@ export const updateSettings = (custom_instructions) =>
   });
 
 // Stream a chat completion. Calls onEvent for each SSE event.
-export async function streamChat({ sessionId, text, history, attachment, expiresAt }, onEvent) {
+export async function streamChat({ sessionId, text, history, expiresAt }, onEvent) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -82,7 +62,6 @@ export async function streamChat({ sessionId, text, history, attachment, expires
       session_id: sessionId || null,
       text,
       history: history || [],
-      attachment: attachment || null,
       expires_at: expiresAt || null,
     }),
   });

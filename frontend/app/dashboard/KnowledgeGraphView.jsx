@@ -9,9 +9,10 @@ export default function KnowledgeGraphView() {
         style={{
           width: "100%",
           height: "100%",
-          border: "1px solid #1e293b",
-          borderRadius: 10,
-          background: "#0f1220",
+          border: "1px solid #e4e8f0",
+          borderRadius: 12,
+          background: "#ffffff",
+          boxShadow: "0 1px 3px rgba(16,24,40,.06)",
         }}
       />
     </div>

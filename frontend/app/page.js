@@ -13,8 +13,6 @@ import {
   getSession,
   deleteSession,
   streamChat,
-  uploadImage,
-  uploadDocument,
   getSettings,
   updateSettings,
 } from "./lib/api";
@@ -191,6 +189,7 @@ function Nav({ sessions, currentId, onSelect, onNew, onDelete }) {
           Chat
         </Link>
         <Link href="/dashboard">Memory</Link>
+        <Link href="/documents">Documents</Link>
       </div>
       <div className="sessions">
         {sessions.length === 0 && (
@@ -238,16 +237,12 @@ export default function ChatPage() {
   const [expiresAt, setExpiresAt] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState(null);
-  const [attachment, setAttachment] = useState(null); // {kind, url?, filename?, description?}
-  const [uploading, setUploading] = useState(false);
   const [listening, setListening] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [artifact, setArtifact] = useState(null);
   const bottomRef = useRef(null);
   const historyRef = useRef([]);
-  const fileRef = useRef(null);
-  const docRef = useRef(null);
   const expiryRef = useRef(null);
   const recRef = useRef(null);
   const searchedRef = useRef(0);
@@ -272,7 +267,6 @@ export default function ChatPage() {
 
   async function selectSession(id) {
     setCurrentId(id);
-    setAttachment(null);
     const data = await getSession(id);
     setMessages(data.messages);
     historyRef.current = data.messages.map((m) => ({
@@ -288,7 +282,6 @@ export default function ChatPage() {
     setCurrentId(s.session_id);
     setMessages([]);
     historyRef.current = [];
-    setAttachment(null);
     setError(null);
   }
 
@@ -302,40 +295,6 @@ export default function ChatPage() {
       historyRef.current = [];
       if (rest.length) selectSession(rest[0].session_id);
     }
-  }
-
-  async function handleFile(e) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    setError(null);
-    try {
-      const res = await uploadImage(file, currentId);
-      setAttachment({
-        kind: "photo",
-        url: res.url,
-        description: res.description,
-      });
-    } catch (err) {
-      setError(err.message);
-    }
-    setUploading(false);
-  }
-
-  async function handleDoc(e) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploading(true);
-    setError(null);
-    try {
-      const res = await uploadDocument(file, currentId);
-      setAttachment({ kind: "doc", filename: res.filename });
-    } catch (err) {
-      setError(err.message);
-    }
-    setUploading(false);
   }
 
   function toggleMic() {
@@ -370,18 +329,9 @@ export default function ChatPage() {
 
   async function send() {
     const raw = input.trim();
-    if ((!raw && !attachment) || streaming) return;
+    if (!raw || streaming) return;
 
     let text = raw;
-    if (attachment) {
-      if (attachment.kind === "photo") {
-        const desc = `[Attached photo: ${attachment.description}]`;
-        text = raw ? `${raw}\n\n${desc}` : desc;
-      } else {
-        const ref = `[Attached document: ${attachment.filename}]`;
-        text = raw ? `${raw}\n\n${ref}` : ref;
-      }
-    }
 
     setInput("");
     setError(null);
@@ -391,13 +341,10 @@ export default function ChatPage() {
     const localHistory = historyRef.current;
     const userMsg = {
       role: "user",
-      content: raw || (attachment ? `📎 Sent ${attachment.kind === "photo" ? "a photo" : attachment.filename}` : ""),
-      image: attachment?.kind === "photo" ? attachment.url : null,
+      content: raw,
     };
     const asstMsg = { role: "assistant", content: "", chips: [], searched: 0 };
     setMessages((prev) => [...prev, userMsg, asstMsg]);
-    const sentAttachment = attachment?.kind === "photo" ? attachment : null;
-    setAttachment(null);
     scrollBottom();
 
     let sessionId = currentId;
@@ -411,7 +358,6 @@ export default function ChatPage() {
           sessionId,
           text,
           history: localHistory,
-          attachment: sentAttachment,
           expiresAt: sentExpiry || undefined,
         },
         (evt) => {
@@ -420,7 +366,7 @@ export default function ChatPage() {
             if (!currentId) {
               setCurrentId(evt.session_id);
               setSessions((prev) => [
-                { session_id: evt.session_id, title: raw.slice(0, 40) || "Attachment chat" },
+                { session_id: evt.session_id, title: raw.slice(0, 40) },
                 ...prev,
               ]);
             }
@@ -501,8 +447,7 @@ export default function ChatPage() {
               <h2>Memory-aware assistant</h2>
               <p>
                 Facts, preferences, goals and events are stored and versioned
-                automatically. Attach a photo or document, talk with the mic, or
-                search the web.
+                automatically. Talk with the mic or search the web.
               </p>
             </div>
           )}
@@ -512,14 +457,6 @@ export default function ChatPage() {
                 {m.role === "user" ? "U" : "AI"}
               </div>
               <div className="bubble">
-                {m.image && (
-                  <img
-                    src={m.image}
-                    alt="attached"
-                    className="msg-image"
-                    onClick={() => window.open(m.image, "_blank")}
-                  />
-                )}
                 {m.searched > 0 && (
                   <div className="chips">
                     <span className="chip chip-search">🔎 searched the web ({m.searched} sources)</span>
@@ -528,10 +465,8 @@ export default function ChatPage() {
                 {m.chips?.length > 0 && (
                   <div className="chips">
                     {m.chips.map((c, ci) => (
-                      <span key={ci} className={`chip ${c.kind === "document" ? "chip-doc" : "chip-memory"}`}>
-                        {c.kind === "document"
-                          ? `📄 ${c.filename}`
-                          : `🧠 ${c.subject}/${c.attribute}`}
+                      <span key={ci} className="chip chip-memory">
+                        🧠 {c.subject}/{c.attribute}
                         {c.expires_at ? ` · ⏳ until ${fmtDate(c.expires_at)}` : ""}
                       </span>
                     ))}
@@ -557,28 +492,6 @@ export default function ChatPage() {
         </div>
 
         <div className="composer">
-          {attachment && (
-            <div className="attachment">
-              {attachment.kind === "photo" ? (
-                <img src={attachment.url} alt="attachment" />
-              ) : (
-                <div className="attachment-icon">📄</div>
-              )}
-              <div className="attachment-meta">
-                <strong>
-                  {attachment.kind === "photo" ? "Photo attached" : attachment.filename}
-                </strong>
-                {attachment.kind === "photo" && <span>{attachment.description}</span>}
-              </div>
-              <button
-                className="icon-btn"
-                onClick={() => setAttachment(null)}
-                title="Remove"
-              >
-                ✕
-              </button>
-            </div>
-          )}
           {expiresAt && (
             <div className="expiry-chip-row">
               <button className="chip chip-expiry" onClick={() => setExpiresAt("")} title="Remove expiry">
@@ -588,20 +501,6 @@ export default function ChatPage() {
           )}
           <div className="composer-row">
             <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleFile}
-            />
-            <input
-              ref={docRef}
-              type="file"
-              accept=".pdf,.txt,.md,.csv,.json,.py,.js,.sql"
-              style={{ display: "none" }}
-              onChange={handleDoc}
-            />
-            <input
               ref={expiryRef}
               type="date"
               style={{ display: "none" }}
@@ -610,22 +509,6 @@ export default function ChatPage() {
                 e.target.value = "";
               }}
             />
-            <button
-              className="icon-btn"
-              onClick={() => fileRef.current?.click()}
-              title="Attach photo"
-              disabled={streaming}
-            >
-              📷
-            </button>
-            <button
-              className="icon-btn"
-              onClick={() => docRef.current?.click()}
-              title="Attach document (PDF/TXT/MD/CSV/JSON)"
-              disabled={streaming}
-            >
-              📄
-            </button>
             <button
               className={`icon-btn ${expiresAt ? "expiry-on" : ""}`}
               onClick={() => expiryRef.current?.showPicker?.() || expiryRef.current?.click()}
@@ -645,11 +528,7 @@ export default function ChatPage() {
             <textarea
               rows={1}
               value={input}
-              placeholder={
-                uploading
-                  ? "Analyzing…"
-                  : "Ask anything… attach a file, or use the mic"
-              }
+              placeholder="Ask anything… or use the mic"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -658,7 +537,7 @@ export default function ChatPage() {
                 }
               }}
             />
-            <button onClick={send} disabled={streaming || (!input.trim() && !attachment)}>
+            <button onClick={send} disabled={streaming || !input.trim()}>
               {streaming ? "…" : "Send"}
             </button>
           </div>

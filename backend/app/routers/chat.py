@@ -12,7 +12,7 @@ from ..demo import get_or_create_demo_user
 from ..models import ChatSession, MemoryAtom, Message, UserSettings
 from ..schemas import ChatRequest
 from .. import provider
-from ..services.context import build_memory_context, build_system_prompt
+from ..services.context import assemble_memory_context, build_system_prompt
 from ..services.extractor import MemoryExtractor
 from ..services.retrieval import RetrievalEngine
 from ..services.temporal import TemporalManager
@@ -51,22 +51,44 @@ def chat(body: ChatRequest) -> StreamingResponse:
             )
             db.add(user_msg)
             db.flush()
-
-            # If a photo was attached, let the description inform retrieval and
-            # the reply (without polluting the stored message content).
             user_text = body.text
-            if body.attachment and body.attachment.description:
-                user_text = (
-                    f"{body.text}\n\n"
-                    f"[Attached photo: {body.attachment.description}]"
-                )
 
-            # Stale user-set expiries take effect at the start of every turn.
-            from ..services.retention import expire_due_atoms
+            # Stale user-set expiries take effect at the start of every turn, then the
+            # lightweight retention pass archives stale EVENTs, low-scoring
+            # atoms, and atoms of conversations that have gone idle. Resuming
+            # this session reactivates its idle-archived atoms first.
+            from ..services.retention import (
+                archive_idle_sessions,
+                auto_archive,
+                expire_due_atoms,
+                reactivate_session_atoms,
+            )
             from ..provider import get_vector_store as _get_vs
 
-            for expired in expire_due_atoms(db):
-                _get_vs().delete(str(expired.memory_id))
+            vs_ = _get_vs()
+            reactivated = reactivate_session_atoms(db, session.session_id)
+            for row in db.scalars(
+                select(MemoryAtom).where(MemoryAtom.memory_id.in_(
+                    [a.memory_id for a in reactivated]))
+            ).all():
+                vs_.upsert(
+                    str(row.memory_id),
+                    row.content,
+                    {
+                        "memory_type": row.memory_type,
+                        "subject": row.subject,
+                        "attribute": row.attribute,
+                        "priority": row.priority,
+                        "is_active": row.is_active,
+                    },
+                )
+            expired = expire_due_atoms(db)
+            archived = auto_archive(db)
+            idle_archived = archive_idle_sessions(
+                db, exclude_session_id=session.session_id
+            )
+            for gone in [*expired, *archived, *idle_archived]:
+                vs_.delete(str(gone.memory_id))
 
             # 1. memory extraction ------------------------------------------------
             turn_context = "\n".join(
@@ -116,6 +138,8 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 session_id=session.session_id,
                 message_id=user_msg.message_id,
             )
+            memory_block, included = assemble_memory_context(retrieved)
+            engine.last_log.injected_memory_ids = [str(r["atom"].memory_id) for r in included]
             db.commit()
 
             # 6. web search (optional live context, with citations) ---------------
@@ -145,7 +169,6 @@ def chat(body: ChatRequest) -> StreamingResponse:
                         search_results
                     )
 
-            memory_block = build_memory_context(retrieved)
             settings_row = db.get(UserSettings, user.user_id)
             instructions = settings_row.custom_instructions if settings_row else ""
             system = build_system_prompt(instructions)
@@ -181,7 +204,9 @@ def chat(body: ChatRequest) -> StreamingResponse:
                     "message_id": str(asst.message_id),
                     "atoms_created": sum(1 for c in created if c.action.startswith(("INSERT","UPDATE"))),
                     "atoms_reinforced": sum(1 for c in created if c.action == "REINFORCE"),
-                    "memory_context_count": len(retrieved),
+                    "memory_context_count": len(included),
+                    "candidate_ids": [str(r["atom"].memory_id) for r in retrieved],
+                    "injected_ids": [str(r["atom"].memory_id) for r in included],
                     "retrieved": [
                         {
                             "kind": "memory",
@@ -193,16 +218,8 @@ def chat(body: ChatRequest) -> StreamingResponse:
                                 if r["atom"].expires_at else None
                             ),
                         }
-                        for r in retrieved
+                        for r in included
                         if "atom" in r
-                    ]
-                    + [
-                        {
-                            "kind": "document",
-                            "filename": r["document"].filename,
-                        }
-                        for r in retrieved
-                        if "atom" not in r
                     ],
                 }
             )

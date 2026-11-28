@@ -37,16 +37,10 @@ class ChatTurn(BaseModel):
     content: str
 
 
-class ChatAttachment(BaseModel):
-    url: str
-    description: str
-
-
 class ChatRequest(BaseModel):
     session_id: uuid.UUID | None = None
     text: str = Field(min_length=1)
     history: list[ChatTurn] = Field(default_factory=list)
-    attachment: ChatAttachment | None = None
     # Optional explicit expiry (calendar picker): applied to every atom
     # extracted from this turn.
     expires_at: datetime | None = None
@@ -137,6 +131,7 @@ class RetrievalLogOut(BaseModel):
     retrieval_id: uuid.UUID
     query_text: str
     retrieved_memory_ids: list[uuid.UUID]
+    injected_memory_ids: list[uuid.UUID] | None = None
     retrieval_reason: str | None
     created_at: datetime
 
@@ -173,25 +168,6 @@ class DashboardSummary(BaseModel):
     expiring_soon: int = 0
 
 
-# ---- media / photo uploads -------------------------------------------------
-class MediaOut(BaseModel):
-    media_id: uuid.UUID
-    url: str
-    mime_type: str
-    description: str
-    memory_id: uuid.UUID | None = None
-    created_at: datetime
-
-    model_config = {"from_attributes": True}
-
-
-class MediaUploadResult(BaseModel):
-    media_id: uuid.UUID
-    url: str
-    description: str
-    memory_id: uuid.UUID | None = None
-
-
 # ---- user settings / custom instructions -----------------------------------
 class UserSettingsOut(BaseModel):
     custom_instructions: str = ""
@@ -212,8 +188,6 @@ class SearchLogOut(BaseModel):
 
     model_config = {"from_attributes": True}
 
-
-# ---- documents --------------------------------------------------------------
 class DocumentOut(BaseModel):
     doc_id: uuid.UUID
     filename: str

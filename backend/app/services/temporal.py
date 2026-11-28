@@ -15,6 +15,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..config import settings
 from ..models import FactVersion, MemoryAtom
 from ..schemas import AtomCreated
 
@@ -66,7 +67,6 @@ class TemporalManager:
     def _insert_new(self, user_id, session_id, source_message_id, atom) -> MemoryAtom:
         from datetime import datetime, timezone
 
-        from ..config import settings
 
         row = MemoryAtom(
             user_id=user_id,
@@ -117,13 +117,17 @@ class TemporalManager:
             row = self._insert_new(user_id, session_id, source_message_id, atom)
             return AtomCreated(memory_id=row.memory_id, action="INSERT")
 
-        if existing.value == value and existing.content == atom["content"]:
+        same_value = existing.value.strip() == value.strip()
+        if existing.memory_type == mtype and same_value and (
+            mtype in VERSIONED_TYPES or existing.content == atom["content"]
+        ):
             # Same fact restated -> reinforcement: raise confidence, no duplicate
             # (R.3 "same value"). Repeated confirmation makes the fact stronger.
             existing.confidence_score = min(
                 1.0, existing.confidence_score + 0.1
             )
-            if existing.confidence_score >= 0.6:
+
+            if existing.confidence_score >= settings.confidence_auto_commit:
                 existing.is_confirmed = True
             if atom.get("expires_at"):
                 existing.expires_at = atom["expires_at"]
