@@ -354,3 +354,11 @@ class DocumentChunk(Base):
     __table_args__ = (
         Index("idx_doc_chunks_doc", "doc_id", "chunk_index"),
     )
+
+
+class ChatMemoryTrace(Base):
+    __tablename__ = "chat_memory_traces"
+    message_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("messages.message_id", ondelete="CASCADE"), primary_key=True)
+    mode: Mapped[str] = mapped_column(Text, nullable=False)
+    candidates: Mapped[list] = mapped_column(JSONB, nullable=False)
+    context: Mapped[str] = mapped_column(Text, nullable=False)

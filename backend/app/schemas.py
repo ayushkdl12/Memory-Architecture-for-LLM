@@ -38,6 +38,7 @@ class ChatTurn(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    memory_mode: Literal["none", "vector", "architecture"] = "architecture"
     session_id: uuid.UUID | None = None
     text: str = Field(min_length=1)
     history: list[ChatTurn] = Field(default_factory=list)

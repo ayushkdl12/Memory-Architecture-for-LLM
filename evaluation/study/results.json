@@ -1,0 +1,149 @@
+[
+  {
+    "mode": "ask",
+    "question": "How many sealed containers does Station Kestrel hold?",
+    "format": "short answer",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": [
+        {
+          "question": "",
+          "answer": "17",
+          "choices": [],
+          "passage": "1",
+          "quote": "Station Kestrel holds 17 sealed containers."
+        }
+      ]
+    }
+  },
+  {
+    "mode": "ask",
+    "question": "What is the station's telephone number?",
+    "format": "short answer",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": []
+    }
+  },
+  {
+    "mode": "notes",
+    "question": "",
+    "format": "short answer",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": [
+        {
+          "question": "",
+          "answer": "Station Kestrel holds 17 sealed containers.",
+          "choices": [],
+          "passage": "1",
+          "quote": "Station Kestrel holds 17 sealed containers."
+        },
+        {
+          "question": "",
+          "answer": "Each container has a blue label.",
+          "choices": [],
+          "passage": "1",
+          "quote": "Each container has a blue label."
+        },
+        {
+          "question": "",
+          "answer": "The sample inspection takes place every Thursday.",
+          "choices": [],
+          "passage": "1",
+          "quote": "The sample inspection takes place every Thursday."
+        }
+      ]
+    }
+  },
+  {
+    "mode": "quiz",
+    "question": "",
+    "format": "short answer",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": [
+        {
+          "question": "What holds 17 sealed containers?",
+          "answer": "Station Kestrel",
+          "choices": [],
+          "passage": "1",
+          "quote": "Station Kestrel holds 17 sealed containers."
+        },
+        {
+          "question": "What color are the labels on the containers?",
+          "answer": "blue labels are on the containers but the answer to this question was not found in the source sentences.",
+          "choices": [],
+          "passage": "1",
+          "quote": "Each container has a blue label."
+        },
+        {
+          "question": "When does the sample inspection take place?",
+          "answer": "Thursday",
+          "choices": [],
+          "passage": "1",
+          "quote": "The sample inspection takes place every Thursday."
+        }
+      ]
+    }
+  },
+  {
+    "mode": "quiz",
+    "question": "",
+    "format": "multiple choice",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": [
+        {
+          "question": "How many sealed containers does Station Kestrel hold?",
+          "answer": "17",
+          "choices": [
+            "20",
+            "15",
+            "17",
+            "22"
+          ],
+          "passage": "1",
+          "quote": "Station Kestrel holds 17 sealed containers."
+        }
+      ]
+    }
+  },
+  {
+    "mode": "quiz",
+    "question": "",
+    "format": "true or false",
+    "status": 200,
+    "response": {
+      "filename": "station-manual.txt",
+      "items": [
+        {
+          "question": "Station Kestrel holds 18 sealed containers.",
+          "answer": "False",
+          "choices": [],
+          "passage": "1",
+          "quote": "Station Kestrel holds 17 sealed containers."
+        },
+        {
+          "question": "Each container has a blue label.",
+          "answer": "True",
+          "choices": [],
+          "passage": "1",
+          "quote": "Each container has a blue label."
+        },
+        {
+          "question": "The sample inspection takes place every Thursday.",
+          "answer": "True",
+          "choices": [],
+          "passage": "1",
+          "quote": "The sample inspection takes place every Thursday."
+        }
+      ]
+    }
+  }
+]

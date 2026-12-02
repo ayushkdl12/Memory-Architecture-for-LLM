@@ -13,7 +13,7 @@ LLM agent (e.g. the bundled ChatGPT-style agent).
 
 ## 1. Overview
 
-The database is a single PostgreSQL database (`memory_db`) containing **7 tables**,
+The database is a single PostgreSQL database (`memory_db`) containing **11 tables**,
 each with one distinct concern in the memory lifecycle:
 
 | # | Table             | Concern                                                        |
@@ -25,8 +25,12 @@ each with one distinct concern in the memory lifecycle:
 | 5 | `fact_versions`   | Temporal change history (old → new atom transitions)           |
 | 6 | `retrieval_logs`  | Audit of every retrieval event                                 |
 | 7 | `retention_logs`  | Audit of every retention decision                              |
+| 8 | `user_settings` | Per-user instructions |
+| 9 | `search_logs` | Web search queries and results |
+| 10 | `documents` | Uploaded file metadata and preview |
+| 11 | `document_chunks` | Ordered passages belonging to each document |
 
-Supporting objects: 5 ENUM types, 12+ indexes, 2 triggers, 1 view, 2 extensions.
+The live Database schema tab shows column types, keys, and relationships. The SQL schema installs three timestamp triggers, the active-memory view, and two extensions.
 
 ---
 

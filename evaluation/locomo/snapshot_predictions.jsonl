@@ -1,0 +1,199 @@
+{"id": "conv-26_q0", "type": "multi_hop", "gold": 5, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q1", "type": "multi_hop", "gold": 8, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q2", "type": "temporal_reasoning", "gold": 8, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q3", "type": "single_hop", "gold": 7, "prediction": 7, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q4", "type": "single_hop", "gold": 0, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q5", "type": "multi_hop", "gold": 5, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q6", "type": "multi_hop", "gold": 3, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q7", "type": "single_hop", "gold": 0, "prediction": 0, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q8", "type": "multi_hop", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q9", "type": "multi_hop", "gold": 3, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q10", "type": "multi_hop", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q11", "type": "single_hop", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q12", "type": "multi_hop", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q13", "type": "single_hop", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q14", "type": "temporal_reasoning", "gold": 6, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q15", "type": "single_hop", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q16", "type": "multi_hop", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q17", "type": "multi_hop", "gold": 2, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q18", "type": "single_hop", "gold": 0, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q19", "type": "single_hop", "gold": 2, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q20", "type": "multi_hop", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q21", "type": "multi_hop", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q22", "type": "temporal_reasoning", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q23", "type": "single_hop", "gold": 5, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q24", "type": "single_hop", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q25", "type": "multi_hop", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q26", "type": "multi_hop", "gold": 3, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q27", "type": "temporal_reasoning", "gold": 5, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q28", "type": "multi_hop", "gold": 2, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q29", "type": "multi_hop", "gold": 4, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q30", "type": "temporal_reasoning", "gold": 7, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q31", "type": "multi_hop", "gold": 4, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q32", "type": "single_hop", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q33", "type": "multi_hop", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q34", "type": "single_hop", "gold": 7, "prediction": 0, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q35", "type": "multi_hop", "gold": 6, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q36", "type": "multi_hop", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q37", "type": "single_hop", "gold": 6, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q38", "type": "single_hop", "gold": 0, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q39", "type": "single_hop", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q40", "type": "single_hop", "gold": 8, "prediction": 4, "selected": null, "session": null}
+{"id": "conv-26_q41", "type": "multi_hop", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q42", "type": "temporal_reasoning", "gold": 1, "prediction": 1, "selected": null, "session": null}
+{"id": "conv-26_q43", "type": "single_hop", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q44", "type": "multi_hop", "gold": 5, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q45", "type": "multi_hop", "gold": 5, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q46", "type": "temporal_reasoning", "gold": 3, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q47", "type": "single_hop", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q48", "type": "single_hop", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q49", "type": "multi_hop", "gold": 2, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q50", "type": "temporal_reasoning", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q51", "type": "single_hop", "gold": 1, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q52", "type": "single_hop", "gold": 2, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q53", "type": "multi_hop", "gold": 5, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q54", "type": "multi_hop", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q55", "type": "single_hop", "gold": 5, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q56", "type": "single_hop", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q57", "type": "multi_hop", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q58", "type": "multi_hop", "gold": 1, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q59", "type": "temporal_reasoning", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q60", "type": "single_hop", "gold": 7, "prediction": 8, "selected": null, "session": null}
+{"id": "conv-26_q61", "type": "single_hop", "gold": 5, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q62", "type": "multi_hop", "gold": 9, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q63", "type": "multi_hop", "gold": 5, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q64", "type": "temporal_reasoning", "gold": 6, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q65", "type": "single_hop", "gold": 8, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q66", "type": "single_hop", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q67", "type": "multi_hop", "gold": 2, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q68", "type": "multi_hop", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q69", "type": "temporal_reasoning", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q70", "type": "single_hop", "gold": 4, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q71", "type": "single_hop", "gold": 5, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q72", "type": "multi_hop", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q73", "type": "multi_hop", "gold": 6, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q74", "type": "multi_hop", "gold": 2, "prediction": 4, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q75", "type": "single_hop", "gold": 8, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q76", "type": "single_hop", "gold": 8, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q77", "type": "temporal_reasoning", "gold": 1, "prediction": 2, "selected": null, "session": null}
+{"id": "conv-26_q78", "type": "single_hop", "gold": 2, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q79", "type": "multi_hop", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q80", "type": "multi_hop", "gold": 3, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q81", "type": "temporal_reasoning", "gold": 4, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q82", "type": "open_domain", "gold": 1, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q83", "type": "open_domain", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q84", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q85", "type": "open_domain", "gold": 2, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q86", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q87", "type": "open_domain", "gold": 5, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q88", "type": "open_domain", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q89", "type": "open_domain", "gold": 1, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q90", "type": "open_domain", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q91", "type": "open_domain", "gold": 3, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q92", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q93", "type": "open_domain", "gold": 8, "prediction": 4, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q94", "type": "open_domain", "gold": 1, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q95", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q96", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q97", "type": "open_domain", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q98", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q99", "type": "open_domain", "gold": 1, "prediction": 1, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q100", "type": "open_domain", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q101", "type": "open_domain", "gold": 6, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q102", "type": "open_domain", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q103", "type": "open_domain", "gold": 8, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q104", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q105", "type": "open_domain", "gold": 0, "prediction": 0, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q106", "type": "open_domain", "gold": 5, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q107", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q108", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q109", "type": "open_domain", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q110", "type": "open_domain", "gold": 7, "prediction": 0, "selected": null, "session": null}
+{"id": "conv-26_q111", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q112", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q113", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q114", "type": "open_domain", "gold": 2, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q115", "type": "open_domain", "gold": 2, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q116", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q117", "type": "open_domain", "gold": 7, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q118", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q119", "type": "open_domain", "gold": 7, "prediction": 0, "selected": null, "session": null}
+{"id": "conv-26_q120", "type": "open_domain", "gold": 7, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q121", "type": "open_domain", "gold": 3, "prediction": 8, "selected": null, "session": null}
+{"id": "conv-26_q122", "type": "open_domain", "gold": 0, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q123", "type": "open_domain", "gold": 5, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q124", "type": "open_domain", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q125", "type": "open_domain", "gold": 2, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q126", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q127", "type": "open_domain", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q128", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q129", "type": "open_domain", "gold": 4, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q130", "type": "open_domain", "gold": 5, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q131", "type": "open_domain", "gold": 5, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q132", "type": "open_domain", "gold": 4, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q133", "type": "open_domain", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q134", "type": "open_domain", "gold": 7, "prediction": 0, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q135", "type": "open_domain", "gold": 0, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q136", "type": "open_domain", "gold": 9, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q137", "type": "open_domain", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q138", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q139", "type": "open_domain", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q140", "type": "open_domain", "gold": 0, "prediction": 0, "selected": null, "session": null}
+{"id": "conv-26_q141", "type": "open_domain", "gold": 1, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q142", "type": "open_domain", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q143", "type": "open_domain", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q144", "type": "open_domain", "gold": 9, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q145", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q146", "type": "open_domain", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q147", "type": "open_domain", "gold": 3, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q148", "type": "open_domain", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q149", "type": "open_domain", "gold": 7, "prediction": 1, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q150", "type": "open_domain", "gold": 5, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q151", "type": "open_domain", "gold": 8, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q152", "type": "adversarial", "gold": 1, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q153", "type": "adversarial", "gold": 8, "prediction": 7, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q154", "type": "adversarial", "gold": 9, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q155", "type": "adversarial", "gold": 2, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q156", "type": "adversarial", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q157", "type": "adversarial", "gold": 3, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q158", "type": "adversarial", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q159", "type": "adversarial", "gold": 2, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q160", "type": "adversarial", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q161", "type": "adversarial", "gold": 2, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q162", "type": "adversarial", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q163", "type": "adversarial", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q164", "type": "adversarial", "gold": 9, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q165", "type": "adversarial", "gold": 3, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q166", "type": "adversarial", "gold": 1, "prediction": 4, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q167", "type": "adversarial", "gold": 1, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q168", "type": "adversarial", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q169", "type": "adversarial", "gold": 4, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q170", "type": "adversarial", "gold": 6, "prediction": 7, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q171", "type": "adversarial", "gold": 1, "prediction": 7, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q172", "type": "adversarial", "gold": 7, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q173", "type": "adversarial", "gold": 4, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q174", "type": "adversarial", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q175", "type": "adversarial", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q176", "type": "adversarial", "gold": 7, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q177", "type": "adversarial", "gold": 7, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q178", "type": "adversarial", "gold": 2, "prediction": 3, "selected": null, "session": null}
+{"id": "conv-26_q179", "type": "adversarial", "gold": 8, "prediction": 6, "selected": null, "session": null}
+{"id": "conv-26_q180", "type": "adversarial", "gold": 0, "prediction": 4, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q181", "type": "adversarial", "gold": 7, "prediction": 1, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q182", "type": "adversarial", "gold": 5, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q183", "type": "adversarial", "gold": 0, "prediction": 5, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q184", "type": "adversarial", "gold": 8, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q185", "type": "adversarial", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q186", "type": "adversarial", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q187", "type": "adversarial", "gold": 0, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q188", "type": "adversarial", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q189", "type": "adversarial", "gold": 8, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q190", "type": "adversarial", "gold": 7, "prediction": 8, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q191", "type": "adversarial", "gold": 2, "prediction": 2, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q192", "type": "adversarial", "gold": 4, "prediction": 4, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q193", "type": "adversarial", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q194", "type": "adversarial", "gold": 9, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q195", "type": "adversarial", "gold": 3, "prediction": 3, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q196", "type": "adversarial", "gold": 1, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q197", "type": "adversarial", "gold": 6, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}
+{"id": "conv-26_q198", "type": "adversarial", "gold": 8, "prediction": 6, "selected": "3a49598e-d7bf-4869-9928-651f0341a2c1", "session": "LoCoMo conv-26 \u00b7 Session 2"}

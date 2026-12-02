@@ -291,4 +291,11 @@ CREATE TABLE document_chunks (
 
 CREATE UNIQUE INDEX uq_document_chunk_idx ON document_chunks(doc_id, chunk_index);
 
+CREATE TABLE IF NOT EXISTS chat_memory_traces (
+    message_id UUID PRIMARY KEY REFERENCES messages(message_id) ON DELETE CASCADE,
+    mode TEXT NOT NULL,
+    candidates JSONB NOT NULL,
+    context TEXT NOT NULL
+);
+
 COMMIT;

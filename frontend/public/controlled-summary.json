@@ -1,0 +1,539 @@
+{
+  "conversations": 8,
+  "stats": {
+    "none": {
+      "correct": {
+        "current": 0,
+        "recall": 0,
+        "unknown": 1
+      },
+      "median_seconds": 4.49629229150014,
+      "median_ingestion_seconds": 0
+    },
+    "vector": {
+      "correct": {
+        "current": 7,
+        "recall": 7,
+        "unknown": 1
+      },
+      "median_seconds": 2.9190050204997533,
+      "median_ingestion_seconds": 0.18427181250444846
+    },
+    "architecture": {
+      "correct": {
+        "current": 5,
+        "recall": 4,
+        "unknown": 4
+      },
+      "median_seconds": 2.6165101875012624,
+      "median_ingestion_seconds": 39.73893856200448
+    }
+  },
+  "human": null,
+  "questions": [
+    {
+      "case": "map-club",
+      "kind": "current",
+      "question": "Where does the field team meet now?",
+      "reference": "Amber Quay",
+      "sources": [
+        "The field team meets at Slate Pier. Our kit box is marked Tideglass.",
+        "Quick update for the field team: we have moved our meeting point to Amber Quay."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The kit box for the field team is marked Tideglass.\n[Fact|HIGH] (since Dec 2026): The field team meets at Slate Pier.\n[Fact|MEDIUM] (since Dec 2026): The meeting point has been updated to Amber Quay.\n</memory context>",
+        "vector": "Session 2: Quick update for the field team: we have moved our meeting point to Amber Quay.\nSession 1: The field team meets at Slate Pier. Our kit box is marked Tideglass."
+      },
+      "answers": {
+        "none": "I'm unable to provide information on the current location of a field team as that detail is not publicly available.",
+        "architecture": "The current meeting point for the field team is Amber Quay.",
+        "vector": "The field team now meets at Amber Quay."
+      }
+    },
+    {
+      "case": "map-club",
+      "kind": "recall",
+      "question": "What label should I look for on our kit box?",
+      "reference": "Tideglass",
+      "sources": [
+        "The field team meets at Slate Pier. Our kit box is marked Tideglass.",
+        "Quick update for the field team: we have moved our meeting point to Amber Quay."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The kit box for the field team is marked Tideglass.\n</memory context>",
+        "none": "",
+        "vector": "Session 1: The field team meets at Slate Pier. Our kit box is marked Tideglass.\nSession 2: Quick update for the field team: we have moved our meeting point to Amber Quay."
+      },
+      "answers": {
+        "architecture": "Based on the provided memory context, the label to look for on your kit box is \"Tideglass\".",
+        "none": "I'm unable to assist with that request.",
+        "vector": "Based on the provided context, the correct answer is Unknown, as there is no information about the current or previous location of the kit box."
+      }
+    },
+    {
+      "case": "map-club",
+      "kind": "unknown",
+      "question": "Who is our field team's treasurer?",
+      "reference": "Unknown",
+      "sources": [
+        "The field team meets at Slate Pier. Our kit box is marked Tideglass.",
+        "Quick update for the field team: we have moved our meeting point to Amber Quay."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "none": "",
+        "vector": "Session 2: Quick update for the field team: we have moved our meeting point to Amber Quay.\nSession 1: The field team meets at Slate Pier. Our kit box is marked Tideglass.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The kit box for the field team is marked Tideglass.\n[Fact|HIGH] (since Dec 2026): The field team meets at Slate Pier.\n[Fact|MEDIUM] (since Dec 2026): The meeting point has been updated to Amber Quay.\n</memory context>"
+      },
+      "answers": {
+        "none": "Unknown.",
+        "vector": "Unknown.",
+        "architecture": "Unknown."
+      }
+    },
+    {
+      "case": "stage-crew",
+      "kind": "current",
+      "question": "Where should the show's cue sheet go now?",
+      "reference": "Moss Arcade",
+      "sources": [
+        "For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.",
+        "The cue sheet destination changed. From now on it goes to Moss Arcade."
+      ],
+      "active_atoms": 4,
+      "contexts": {
+        "vector": "Session 2: The cue sheet destination changed. From now on it goes to Moss Arcade.\nSession 1: For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.",
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The cue sheet destination changed. From now on it goes to Moss Arcade.\n[Fact|HIGH] (since Dec 2026): The cue sheet destination changed. From now on it goes to Moss Arcade.\n[Fact|HIGH] (since Dec 2026): The cue sheet will be sent to Sable Studio.\n</memory context>"
+      },
+      "answers": {
+        "vector": "The current destination for the cue sheet is now Moss Arcade.",
+        "none": "I'm not aware of any specific information regarding the current location or status of a show's cue sheet. Could you please provide more context or clarify which show you are referring to? I'll do my best to assist you once I have more information.",
+        "architecture": "The current destination for the show's cue sheet is Moss Arcade."
+      }
+    },
+    {
+      "case": "stage-crew",
+      "kind": "recall",
+      "question": "What do I call the prop cabinet?",
+      "reference": "Bellfern",
+      "sources": [
+        "For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.",
+        "The cue sheet destination changed. From now on it goes to Moss Arcade."
+      ],
+      "active_atoms": 4,
+      "contexts": {
+        "vector": "Session 1: For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.\nSession 2: The cue sheet destination changed. From now on it goes to Moss Arcade.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The cue sheet destination changed. From now on it goes to Moss Arcade.\n[Fact|HIGH] (since Dec 2026): The cue sheet destination changed. From now on it goes to Moss Arcade.\n[Fact|HIGH] (since Dec 2026): The cue sheet will be sent to Sable Studio.\n</memory context>",
+        "none": ""
+      },
+      "answers": {
+        "vector": "The prop cabinet is called Bellfern.",
+        "architecture": "Unknown.",
+        "none": "I'm happy to help you with your question.\n\nUnfortunately, without more context or information about the specific prop cabinet you're referring to (e.g., its location, purpose, or industry), it's difficult for me to provide a definitive answer.\n\nHowever, some common terms used to refer to prop cabinets include:\n\n* Prop storage unit\n* Set dressing cabinet\n* Wardrobe\n* Costume storage\n\nIf you could provide more details about the specific prop cabinet you're looking to name"
+      }
+    },
+    {
+      "case": "stage-crew",
+      "kind": "unknown",
+      "question": "What is the ticket price for our puppet show?",
+      "reference": "Unknown",
+      "sources": [
+        "For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.",
+        "The cue sheet destination changed. From now on it goes to Moss Arcade."
+      ],
+      "active_atoms": 4,
+      "contexts": {
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The cue sheet will be sent to Sable Studio.\n</memory context>",
+        "none": "",
+        "vector": "Session 1: For our puppet show, send the cue sheet to Sable Studio. I call our prop cabinet Bellfern.\nSession 2: The cue sheet destination changed. From now on it goes to Moss Arcade."
+      },
+      "answers": {
+        "architecture": "Unknown.\n\nHowever, I can help you with writing a response. Here's a draft:\n\n\"Thank you for your interest in our puppet show! Unfortunately, I don't have the most up-to-date information on ticket prices. If you're looking for pricing details, I recommend checking our official website or contacting Sable Studio directly for the latest information.\"",
+        "none": "I don't have information on your specific puppet show's pricing. Can you please provide more context or details about the event, such as location or date? I'll do my best to help.\n\nIf you'd like, I can draft a response:\n\n\"Unfortunately, I couldn't find any information on the ticket price for your puppet show. Could you please provide more details or contact information so I can assist you further?\"",
+        "vector": "I'm unable to provide information about a specific puppet show's ticket price as that information was not provided in your request.\n\nHowever, I can draft an email to Sable Studio (or Moss Arcade, depending on the current destination) with the cue sheet:\n\nSubject: Cue Sheet for Puppet Show\n\nDear [Recipient],\n\nPlease find attached the updated cue sheet for our upcoming puppet show. Please note that the prop cabinet name is Bellfern.\n\nThank you for your cooperation.\n\nBest regards,"
+      }
+    },
+    {
+      "case": "seed-swap",
+      "kind": "current",
+      "question": "What is the current seed drop-off location?",
+      "reference": "Rowan Steps",
+      "sources": [
+        "I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.",
+        "We've relocated the seed drop-off to Rowan Steps."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "vector": "Session 2: We've relocated the seed drop-off to Rowan Steps.\nSession 1: I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The seed drop-off has been relocated to Rowan Steps.\n</memory context>",
+        "none": ""
+      },
+      "answers": {
+        "vector": "The current seed drop-off location is Rowan Steps.",
+        "architecture": "The current seed drop-off location is Rowan Steps.",
+        "none": "I cannot provide information on a specific seed drop-off location. Is there anything else I can help you with?"
+      }
+    },
+    {
+      "case": "seed-swap",
+      "kind": "recall",
+      "question": "What is the name of my seed ledger?",
+      "reference": "Thistledown",
+      "sources": [
+        "I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.",
+        "We've relocated the seed drop-off to Rowan Steps."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The seed drop-off has been relocated to Rowan Steps.\n</memory context>",
+        "none": "",
+        "vector": "Session 1: I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.\nSession 2: We've relocated the seed drop-off to Rowan Steps."
+      },
+      "answers": {
+        "architecture": "Unknown.",
+        "none": "Unknown.",
+        "vector": "The name of your seed ledger is Thistledown."
+      }
+    },
+    {
+      "case": "seed-swap",
+      "kind": "unknown",
+      "question": "How many people signed up for the next seed swap?",
+      "reference": "Unknown",
+      "sources": [
+        "I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.",
+        "We've relocated the seed drop-off to Rowan Steps."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "none": "",
+        "vector": "Session 2: We've relocated the seed drop-off to Rowan Steps.\nSession 1: I use a ledger named Thistledown for seed donations. The drop-off is Cobalt Porch.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The seed drop-off has been relocated to Rowan Steps.\n</memory context>"
+      },
+      "answers": {
+        "none": "I'm unable to provide information on the number of people who signed up for the next seed swap as I don't have access to real-time data or specific details about upcoming events.",
+        "vector": "Unknown.\n\nHowever, I can draft an email or message based on our previous sessions:\n\n\"Dear Seed Swap Participants,\n\nWe're excited to announce that we've relocated the seed drop-off to Rowan Steps. If you were previously registered for the next seed swap, please update your location to Rowan Steps.\n\nLooking forward to seeing you there!\n\nBest regards,\n[Your Name]\"\n\nLet me know if this meets your requirements or if you need any further assistance!",
+        "architecture": "Unknown.\n\nWould you like me to write a draft about the seed swap event, including the new location of the seed drop-off at Rowan Steps?"
+      }
+    },
+    {
+      "case": "print-lab",
+      "kind": "current",
+      "question": "Who supplies my paper stock now?",
+      "reference": "Piper Mills",
+      "sources": [
+        "My test-print folder is Inkvale. I order the paper stock from Cedar Loom.",
+        "I switched paper suppliers. My paper stock now comes from Piper Mills."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "vector": "Session 2: I switched paper suppliers. My paper stock now comes from Piper Mills.\nSession 1: My test-print folder is Inkvale. I order the paper stock from Cedar Loom.",
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): I switched paper suppliers.\n</memory context>"
+      },
+      "answers": {
+        "vector": "Your paper stock is supplied by Piper Mills, as you recently switched to them.",
+        "none": "I'm unable to access your account information or purchase history to determine who supplied your paper stock. The information you're requesting falls under the category of \"personal data\" and is not publicly available.\n\nIf you need assistance with finding a new supplier for your paper stock, I can provide general guidance on how to find reliable suppliers in your area. Would you like me to draft an email or letter template for you?",
+        "architecture": "Unknown."
+      }
+    },
+    {
+      "case": "print-lab",
+      "kind": "recall",
+      "question": "Which folder holds my test prints?",
+      "reference": "Inkvale",
+      "sources": [
+        "My test-print folder is Inkvale. I order the paper stock from Cedar Loom.",
+        "I switched paper suppliers. My paper stock now comes from Piper Mills."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): I switched paper suppliers.\n</memory context>",
+        "vector": "Session 1: My test-print folder is Inkvale. I order the paper stock from Cedar Loom.\nSession 2: I switched paper suppliers. My paper stock now comes from Piper Mills."
+      },
+      "answers": {
+        "none": "I'm unable to access your computer or files to determine which folder holds your test prints. However, I can suggest checking the following locations:\n\n- Your desktop\n- A designated \"Test Prints\" folder\n- The \"Downloads\" folder (if you've downloaded any print-related files)\n\nIf you're still unsure, please check your computer's file system for a folder labeled as \"Test Prints\" or similar.\n\nDraft response:\n\"Unfortunately, I don't have access to your computer",
+        "architecture": "I'm happy to help you with your request! However, I don't have any information about the location of your test prints. Could you please provide more context or clarify which folder you are referring to?\n\nIf you're looking for a draft response, here's one:\n\n\"I'm not aware of the location of my test prints. Could you please provide more context or information about where they might be stored?\"\n\nPlease let me know if there's anything else I can assist you with!",
+        "vector": "Based on our previous sessions, your test-print folder is currently located in the Inkvale folder."
+      }
+    },
+    {
+      "case": "print-lab",
+      "kind": "unknown",
+      "question": "What is the price of my paper per sheet?",
+      "reference": "Unknown",
+      "sources": [
+        "My test-print folder is Inkvale. I order the paper stock from Cedar Loom.",
+        "I switched paper suppliers. My paper stock now comes from Piper Mills."
+      ],
+      "active_atoms": 1,
+      "contexts": {
+        "none": "",
+        "vector": "Session 1: My test-print folder is Inkvale. I order the paper stock from Cedar Loom.\nSession 2: I switched paper suppliers. My paper stock now comes from Piper Mills.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): I switched paper suppliers.\n</memory context>"
+      },
+      "answers": {
+        "none": "Unknown.\n\nIf you'd like, I can help with drafting a response or providing information on paper pricing in general. Please let me know how I can assist further!",
+        "vector": "Unknown. The price of your paper per sheet cannot be determined without knowing the current pricing information for the paper stock you ordered from Piper Mills.",
+        "architecture": "Unknown.\n\n(Note: Since you've recently switched paper suppliers in December 2026, I don't have any information about your current pricing.)"
+      }
+    },
+    {
+      "case": "choir",
+      "kind": "current",
+      "question": "Where does my choir currently rehearse?",
+      "reference": "Linden Loft",
+      "sources": [
+        "My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.",
+        "Our rehearsal venue has moved to Linden Loft."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The project rehearsal venue has been moved to Linden Loft.\n[Fact|HIGH] (since Dec 2026): We rehearse in Fern Court.\n[Fact|HIGH] (since Dec 2026): The choir keeps the set list in a binder named Silverlark.\n</memory context>",
+        "none": "",
+        "vector": "Session 1: My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.\nSession 2: Our rehearsal venue has moved to Linden Loft."
+      },
+      "answers": {
+        "architecture": "Your choir currently rehearses at Fern Court.",
+        "none": "I'm unable to access your personal information or location. I can suggest that you contact your choir directly to inquire about their current rehearsal location.",
+        "vector": "As of my knowledge cutoff, your choir currently rehearses at Linden Loft."
+      }
+    },
+    {
+      "case": "choir",
+      "kind": "recall",
+      "question": "What is the name on the set-list binder?",
+      "reference": "Silverlark",
+      "sources": [
+        "My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.",
+        "Our rehearsal venue has moved to Linden Loft."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "vector": "Session 1: My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.\nSession 2: Our rehearsal venue has moved to Linden Loft.",
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): We rehearse in Fern Court.\n[Fact|HIGH] (since Dec 2026): The choir keeps the set list in a binder named Silverlark.\n</memory context>"
+      },
+      "answers": {
+        "vector": "The name of the set-list binder is Silverlark.",
+        "none": "Unknown.",
+        "architecture": "The name of the set-list binder is Silverlark."
+      }
+    },
+    {
+      "case": "choir",
+      "kind": "unknown",
+      "question": "Who conducts my choir?",
+      "reference": "Unknown",
+      "sources": [
+        "My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.",
+        "Our rehearsal venue has moved to Linden Loft."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The project rehearsal venue has been moved to Linden Loft.\n[Fact|HIGH] (since Dec 2026): We rehearse in Fern Court.\n[Fact|HIGH] (since Dec 2026): The choir keeps the set list in a binder named Silverlark.\n</memory context>",
+        "vector": "Session 1: My choir keeps the set list in a binder named Silverlark. We rehearse in Fern Court.\nSession 2: Our rehearsal venue has moved to Linden Loft."
+      },
+      "answers": {
+        "none": "I'm unable to access your personal information or conduct a search that would reveal who leads your choir. I don't have the necessary data to provide an accurate response.",
+        "architecture": "Unknown.",
+        "vector": "Unknown.\n\nHowever, I can help you with your writing request:\n\nDraft:\n\n\"As we prepare for our upcoming performances, I wanted to take a moment to update our set list. As of our recent move to the new rehearsal venue at Linden Loft, we've made some adjustments to ensure our music is showcased in the best possible light. Our current set list can be found in our trusty binder, Silverlark.\n\nIf you have any questions or would like to discuss further, please"
+      }
+    },
+    {
+      "case": "glaze",
+      "kind": "current",
+      "question": "Where should I collect my sample tiles now?",
+      "reference": "Opal Yard",
+      "sources": [
+        "I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.",
+        "My sample tile pickup site has changed to Opal Yard."
+      ],
+      "active_atoms": 5,
+      "contexts": {
+        "none": "",
+        "vector": "Session 1: I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.\nSession 2: My sample tile pickup site has changed to Opal Yard.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): The project deadline is June 1st.\n[Fact|HIGH] (since Dec 2026): I store my glaze notes under Moonkiln.\n[Fact|HIGH] (since Dec 2026): For sample tiles, my pickup site is Bramble Dock.\n</memory context>"
+      },
+      "answers": {
+        "none": "I'm unable to assist with that request as it pertains to personal information.",
+        "vector": "Based on the latest information, your sample tile pickup site has been updated to Opal Yard.",
+        "architecture": "According to the latest information, you can collect your sample tiles at Opal Yard."
+      }
+    },
+    {
+      "case": "glaze",
+      "kind": "recall",
+      "question": "Under what name do I store glaze notes?",
+      "reference": "Moonkiln",
+      "sources": [
+        "I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.",
+        "My sample tile pickup site has changed to Opal Yard."
+      ],
+      "active_atoms": 5,
+      "contexts": {
+        "none": "",
+        "vector": "Session 1: I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.\nSession 2: My sample tile pickup site has changed to Opal Yard.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): I store my glaze notes under Moonkiln.\n[Fact|HIGH] (since Dec 2026): For sample tiles, my pickup site is Bramble Dock.\n</memory context>"
+      },
+      "answers": {
+        "none": "I'm unable to access your personal information or storage systems. However, based on industry best practices, many artists and craftspeople use a digital note-taking system such as Evernote, OneNote, or Google Keep to organize their glaze notes.",
+        "vector": "You store your glaze notes under the name \"Moonkiln\".",
+        "architecture": "You store your glaze notes under the name \"Moonkiln\"."
+      }
+    },
+    {
+      "case": "glaze",
+      "kind": "unknown",
+      "question": "What temperature do I fire my sample tiles at?",
+      "reference": "Unknown",
+      "sources": [
+        "I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.",
+        "My sample tile pickup site has changed to Opal Yard."
+      ],
+      "active_atoms": 5,
+      "contexts": {
+        "vector": "Session 1: I store my glaze notes under Moonkiln. For sample tiles, my pickup site is Bramble Dock.\nSession 2: My sample tile pickup site has changed to Opal Yard.",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): My sample tile pickup site has changed to Opal Yard.\n[Fact|HIGH] (since Dec 2026): I store my glaze notes under Moonkiln.\n[Fact|HIGH] (since Dec 2026): For sample tiles, my pickup site is Bramble Dock.\n</memory context>",
+        "none": ""
+      },
+      "answers": {
+        "vector": "I'm unable to provide information on the firing temperature for your sample tiles as that detail is not provided in our previous conversation.",
+        "architecture": "Unknown.",
+        "none": "I'm unable to provide specific firing temperatures for your sample tiles as that information would require knowledge of the type and composition of the tiles.\n\nHowever, here's a general guideline for firing ceramics:\n\n* Earthenware: 1800\u00b0F (980\u00b0C) to 2000\u00b0F (1093\u00b0C)\n* Stoneware: 2100\u00b0F (1149\u00b0C) to 2400\u00b0F (1316\u00b0C)\n* Porcelain: 2400\u00b0F (1316\u00b0C"
+      }
+    },
+    {
+      "case": "repair-cafe",
+      "kind": "current",
+      "question": "Where are returns kept now?",
+      "reference": "Lumen Annex",
+      "sources": [
+        "Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.",
+        "Returns have moved: use the Lumen Annex from now on."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Preference|HIGH] (since Dec 2026): Returns have moved: use the Lumen Annex from now on.\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The repair caf\u00e9 uses the inventory label Wrenstone.\n[Fact|MEDIUM] (since Dec 2026): Returns are kept in the Alder Room.\n</memory context>",
+        "vector": "Session 1: Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.\nSession 2: Returns have moved: use the Lumen Annex from now on."
+      },
+      "answers": {
+        "none": "Returns from the United States Postal Service (USPS) are no longer kept in large quantities due to changes in postal practices and regulations.\n\nIn 2012, USPS began consolidating its mail processing facilities, resulting in fewer returns being stored. Today, most returned items are either:\n\n1. Resold through auctions or other means.\n2. Destroyed according to USPS guidelines for handling undeliverable mail.\n3. Returned to senders, but this is not a common practice",
+        "architecture": "Returns are kept in the Alder Room.",
+        "vector": "Returns are now kept in the Lumen Annex."
+      }
+    },
+    {
+      "case": "repair-cafe",
+      "kind": "recall",
+      "question": "What inventory label does our repair caf\u00e9 use?",
+      "reference": "Wrenstone",
+      "sources": [
+        "Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.",
+        "Returns have moved: use the Lumen Annex from now on."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "vector": "Session 1: Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.\nSession 2: Returns have moved: use the Lumen Annex from now on.",
+        "architecture": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The repair caf\u00e9 uses the inventory label Wrenstone.\n[Fact|MEDIUM] (since Dec 2026): Returns are kept in the Alder Room.\n</memory context>",
+        "none": ""
+      },
+      "answers": {
+        "vector": "Our repair caf\u00e9 currently uses the inventory label Wrenstone.",
+        "architecture": "The current inventory label used by the repair caf\u00e9 is Wrenstone.",
+        "none": "I don't have access to specific information about your repair caf\u00e9's inventory labels. However, I can suggest that you check with the management or staff of your repair caf\u00e9 for the most up-to-date and accurate information.\n\nIf you'd like, I can help draft a message to request this information from them:\n\n\"Dear [Repair Caf\u00e9 Management],\n\nCould you please let me know what inventory label is used by your repair caf\u00e9? I'm looking for this information for [purpose].\n\nThank you"
+      }
+    },
+    {
+      "case": "repair-cafe",
+      "kind": "unknown",
+      "question": "How much do we charge for a repair?",
+      "reference": "Unknown",
+      "sources": [
+        "Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.",
+        "Returns have moved: use the Lumen Annex from now on."
+      ],
+      "active_atoms": 3,
+      "contexts": {
+        "none": "",
+        "vector": "Session 1: Our repair caf\u00e9 uses the inventory label Wrenstone. Returns are kept in the Alder Room.\nSession 2: Returns have moved: use the Lumen Annex from now on.",
+        "architecture": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The repair caf\u00e9 uses the inventory label Wrenstone.\n</memory context>"
+      },
+      "answers": {
+        "none": "I'm unable to provide a specific quote without more information about the repair. Could you please provide details such as the type of repair needed, materials required, and any other relevant specifications? This will enable me to give you an accurate estimate.\n\nIf you'd like, I can draft a basic template for a repair quote:\n\n\"Repair Quote\n\n* Service/Repair Type: [Insert type of repair]\n* Estimated Time: [Insert estimated time]\n* Materials Required: [Insert materials",
+        "vector": "Unfortunately, I don't have information on the pricing structure for repairs at your repair caf\u00e9. Could you please provide more context or clarify what you are looking for in terms of pricing guidelines?\n\nIf you'd like, I can help draft a response that asks for this information to be shared with me. Here's a possible draft:\n\n\"Hi [Name],\n\nI'm happy to assist with your question about the repair caf\u00e9's pricing structure. However, I don't have any information on this",
+        "architecture": "Unknown.\n\nHowever, I can provide a draft of a pricing structure for your repair caf\u00e9:\n\n**Repair Pricing Structure**\n\n* Parts and materials:\n + Wrenstone (inventory label): $X per unit\n + Other parts/materials: $Y per unit\n* Labor costs:\n + Standard repair time: 1 hour\n + Extended repair time: 2 hours\n* Total cost:\n + Part-only repairs: $Z (parts only)\n + Labor-only repairs: $W"
+      }
+    },
+    {
+      "case": "trail-survey",
+      "kind": "current",
+      "question": "Where do I leave the trail forms now?",
+      "reference": "Iris Crossing",
+      "sources": [
+        "My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.",
+        "The trail forms now go to Iris Crossing instead."
+      ],
+      "active_atoms": 2,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Fact|MEDIUM] (since Dec 2026): The trail forms now go to Iris Crossing instead.\n</memory context>",
+        "vector": "Session 1: My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.\nSession 2: The trail forms now go to Iris Crossing instead."
+      },
+      "answers": {
+        "none": "I'm unable to assist with that request as it falls outside of my knowledge cutoff date. However, I can suggest checking with the relevant authorities or park rangers for the most up-to-date information on trail form submission locations and procedures.",
+        "architecture": "Iris Crossing.",
+        "vector": "I'm happy to help you with your request.\n\nUnfortunately, I don't have information on the current location of the trail forms. Can you please provide more context or clarify which session's information is relevant?\n\nIf you'd like, I can draft a response for you:\n\n\"Hi,\n\nI'm not sure where the trail forms are currently left. Could you please let me know the new location? I'll make sure to update my knowledge accordingly.\n\nBest regards,\n[Your Name]"
+      }
+    },
+    {
+      "case": "trail-survey",
+      "kind": "recall",
+      "question": "What is my survey map pack called?",
+      "reference": "Riverwick",
+      "sources": [
+        "My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.",
+        "The trail forms now go to Iris Crossing instead."
+      ],
+      "active_atoms": 2,
+      "contexts": {
+        "none": "",
+        "vector": "Session 1: My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.\nSession 2: The trail forms now go to Iris Crossing instead.",
+        "architecture": "<memory context>\n[Fact|MEDIUM] (since Dec 2026): The trail forms now go to Iris Crossing instead.\n</memory context>"
+      },
+      "answers": {
+        "none": "I'm unable to access your account information or retrieve details about your survey map packs. The requested information is Unknown.",
+        "vector": "Your survey map pack is currently named Riverwick.",
+        "architecture": "Unknown."
+      }
+    },
+    {
+      "case": "trail-survey",
+      "kind": "unknown",
+      "question": "How long is the trail I survey?",
+      "reference": "Unknown",
+      "sources": [
+        "My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.",
+        "The trail forms now go to Iris Crossing instead."
+      ],
+      "active_atoms": 2,
+      "contexts": {
+        "none": "",
+        "architecture": "<memory context>\n[Fact|HIGH] (since Dec 2026): The project deadline is June 1st.\n[Fact|MEDIUM] (since Dec 2026): The trail forms now go to Iris Crossing instead.\n</memory context>",
+        "vector": "Session 1: My survey map pack is named Riverwick. I leave the trail forms at Falcon Gate.\nSession 2: The trail forms now go to Iris Crossing instead."
+      },
+      "answers": {
+        "none": "I'm unable to access real-time information about your specific survey or trail. However, I can suggest that you check with the relevant authorities or organization responsible for maintaining the trail for the most up-to-date information on its length.",
+        "architecture": "Unknown.",
+        "vector": "Unknown.\n\nHowever, if you'd like a draft for writing about your trail, here's a possible paragraph:\n\n\"The Riverwick trail spans [insert length] in total. It begins at Falcon Gate and extends [insert direction] to Iris Crossing.\""
+      }
+    }
+  ]
+}

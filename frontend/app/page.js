@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import MemoryInspector, {ModePicker, modes} from "./MemoryInspector";
+import WorkspaceNav from "./WorkspaceNav";
+import MemoryPrint from "./MemoryPrint";
+
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import hljs from "highlight.js";
 import "highlight.js/styles/github-dark.css";
 import {
+  api,
   listSessions,
   createSession,
   getSession,
@@ -16,10 +19,6 @@ import {
   getSettings,
   updateSettings,
 } from "./lib/api";
-
-const SPEECH_SUPPORTED =
-  typeof window !== "undefined" &&
-  Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 const PRESETS = [
   { name: "Concise", text: "Be concise. Prefer short answers over long ones." },
@@ -137,15 +136,22 @@ function ArtifactPanel({ artifact, onClose }) {
   );
 }
 
-function SettingsModal({ value, onClose, onSave }) {
+function SettingsModal({ value, onClose, onSave, compact, setCompact }) {
   const [text, setText] = useState(value);
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <dialog ref={dialogRef} className="modal settings-dialog" aria-label="Chat settings" onCancel={onClose}>
         <div className="modal-head">
-          <h3>Custom instructions</h3>
+          <h3>Chat settings</h3>
+          <label className="density-setting"><input type="checkbox" checked={compact} onChange={e=>setCompact(e.target.checked)}/>Compact message spacing</label>
+          <h4>Custom instructions</h4>
           <p className="muted">
-            Always-on instructions (ChatGPT/Claude style). Start with a preset:
+            Choose a response style or write your own instructions.
           </p>
         </div>
         <div className="presets">
@@ -170,66 +176,48 @@ function SettingsModal({ value, onClose, onSave }) {
             Save
           </button>
         </div>
-      </div>
-    </div>
+    </dialog>
   );
 }
 
-function Nav({ sessions, currentId, onSelect, onNew, onDelete }) {
+function Nav({ sessions, currentId, onSelect, onNew, onDelete, search, setSearch }) {
   return (
-    <aside className="sidebar">
-      <div className="brand">
-        <span className="dot" /> Memory Agent
-      </div>
-      <button className="new-chat" onClick={onNew}>
-        + New chat
-      </button>
-      <div className="nav">
-        <Link href="/" className="active">
-          Chat
-        </Link>
-        <Link href="/dashboard">Memory</Link>
-        <Link href="/documents">Documents</Link>
-      </div>
+    <WorkspaceNav onNew={onNew}>
+      <input className="chat-search" aria-label="Search conversations" placeholder="Search conversations" value={search} onChange={e=>setSearch(e.target.value)} />
+      <h2 className="history-label">Conversations</h2>
       <div className="sessions">
         {sessions.length === 0 && (
           <div className="muted" style={{ padding: 12, fontSize: 13 }}>
             No conversations yet.
           </div>
         )}
-        {sessions.map((s) => (
+        {sessions.filter(s=>s.title.toLowerCase().includes(search.toLowerCase())).map((s) => (
           <div
             key={s.session_id}
             className={`session-item ${s.session_id === currentId ? "active" : ""}`}
-            onClick={() => onSelect(s.session_id)}
-            title={s.title}
           >
-            {s.title}
-            <button
-              style={{
-                float: "right",
-                background: "none",
-                border: "none",
-                color: "var(--muted)",
-                padding: 0,
-                fontSize: 13,
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(s.session_id);
-              }}
-            >
-              ✕
-            </button>
+            <button className="session-select" title={s.title} onClick={() => onSelect(s.session_id)}>{s.title}</button>
+            <button className="session-delete" aria-label={`Delete ${s.title}`} onClick={() => onDelete(s.session_id)}>×</button>
           </div>
         ))}
       </div>
-    </aside>
+    </WorkspaceNav>
   );
 }
 
 export default function ChatPage() {
-  const pathname = usePathname();
+
+  const [railHidden,setRailHidden] = useState(false);
+  const [compact,setCompact] = useState(false);
+  useEffect(()=>{setCompact(localStorage.getItem("chat-compact")==="true");},[]);
+  function changeDensity(value) {
+    setCompact(value);
+    localStorage.setItem("chat-compact", String(value));
+  }
+  const [mode, setMode] = useState("architecture");
+  const [inspect, setInspect] = useState(false);
+  const [view, setView] = useState(null);
+  const [sessionSearch, setSessionSearch] = useState("");
   const [sessions, setSessions] = useState([]);
   const [currentId, setCurrentId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -237,14 +225,13 @@ export default function ChatPage() {
   const [expiresAt, setExpiresAt] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState(null);
-  const [listening, setListening] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [artifact, setArtifact] = useState(null);
   const bottomRef = useRef(null);
   const historyRef = useRef([]);
+  const inputRef = useRef(null);
   const expiryRef = useRef(null);
-  const recRef = useRef(null);
   const searchedRef = useRef(0);
 
   useEffect(() => {
@@ -259,11 +246,23 @@ export default function ChatPage() {
   }, []);
 
   useEffect(() => {
-    return () => recRef.current?.stop();
+    if (!inspect) return;
+    let cancelled = false;
+    setView(null);
+    if (currentId) {
+      api(`/sessions/${currentId}/memory-view?mode=${mode}`)
+        .then(data => { if (!cancelled) setView(data); })
+        .catch(e => { if (!cancelled) setView({error:e.message}); });
+    } else setView({stored:[], candidates:[], query:null, context:null});
+    return () => { cancelled = true; };
+  }, [inspect, currentId, mode, streaming]);
+  useEffect(() => {
+    const close = e => { if (e.key === "Escape") { setShowSettings(false); setInspect(false); } };
+    window.addEventListener("keydown",close);
+    return () => window.removeEventListener("keydown",close);
   }, []);
-
   const scrollBottom = () =>
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 
   async function selectSession(id) {
     setCurrentId(id);
@@ -297,36 +296,6 @@ export default function ChatPage() {
     }
   }
 
-  function toggleMic() {
-    if (listening) {
-      recRef.current?.stop();
-      setListening(false);
-      return;
-    }
-    if (!SPEECH_SUPPORTED) {
-      setError("Voice input isn't supported in this browser (try Chrome or Edge).");
-      return;
-    }
-    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new Rec();
-    rec.lang = "en-US";
-    rec.interimResults = true;
-    rec.onresult = (ev) => {
-      let t = "";
-      for (let i = ev.resultIndex; i < ev.results.length; i++)
-        t += ev.results[i][0].transcript;
-      setInput((prev) => (prev ? prev + " " : "") + t);
-    };
-    rec.onend = () => setListening(false);
-    rec.onerror = (ev) => {
-      setListening(false);
-      setError(`Microphone error: ${ev.error}`);
-    };
-    recRef.current = rec;
-    setListening(true);
-    rec.start();
-  }
-
   async function send() {
     const raw = input.trim();
     if (!raw || streaming) return;
@@ -358,7 +327,8 @@ export default function ChatPage() {
           sessionId,
           text,
           history: localHistory,
-          expiresAt: sentExpiry || undefined,
+          expiresAt: mode === "architecture" ? sentExpiry || undefined : undefined,
+          memoryMode: mode,
         },
         (evt) => {
           if (evt.type === "session" && evt.session_id) {
@@ -420,8 +390,9 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="app">
+    <div className={"app chat-workspace"+(compact ? " compact-chat" : "")+(railHidden ? " rail-hidden" : "")}>
       <Nav
+        search={sessionSearch} setSearch={setSessionSearch}
         sessions={sessions}
         currentId={currentId}
         onSelect={selectSession}
@@ -430,25 +401,32 @@ export default function ChatPage() {
       />
       <main className="main">
         <div className="chat-header">
-          <span>Chat</span>
+          <button className="sidebar-toggle" aria-label={railHidden ? "Open sidebar" : "Close sidebar"} aria-expanded={!railHidden} onClick={()=>setRailHidden(!railHidden)}>☰</button>
+          <span className="chat-title">{sessions.find(s => s.session_id === currentId)?.title || "New conversation"}</span>
           <span className="header-actions">
-            <button className="header-btn" title="Custom instructions" onClick={() => setShowSettings(true)}>
-              ⚙️
+            <button className="header-btn" aria-expanded={inspect} onClick={()=>setInspect(!inspect)}>
+              {modes.find(([id])=>id===mode)[1]} ▾
             </button>
-            <span className="hint">
-              {currentId ? "Memory-aware session" : "Start a conversation"}
-            </span>
+            <button className="header-btn" onClick={() => setShowSettings(true)}>Settings</button>
           </span>
         </div>
 
+        {inspect && <section className="chat-inspector" aria-label="Chat memory settings">
+          <ModePicker mode={mode} onChange={setMode} disabled={streaming}/>
+          <p className="inspector-note">Applies to your next message. Stored items are scoped to this chat. Retrieval shows the latest recorded request in this mode.</p>
+          {view?.error ? <p role="alert">{view.error}</p> : view ? <MemoryInspector mode={mode} {...view}/> : <p>Loading memory…</p>}
+        </section>}
         <div className="messages">
           {messages.length === 0 && (
             <div className="empty">
-              <h2>Memory-aware assistant</h2>
-              <p>
-                Facts, preferences, goals and events are stored and versioned
-                automatically. Talk with the mic or search the web.
-              </p>
+              <MemoryPrint />
+              <h1>What’s on your mind?</h1>
+              <p>Start with a question, or tell me something to remember.</p>
+              <div className="prompt-options">{[
+                ["Recall a memory", "What do you remember about me?"],
+                ["Set a goal", "My next goal is "],
+                ["Save a preference", "I prefer "]
+              ].map(([label, draft]) => <button key={label} onClick={() => {setInput(draft); inputRef.current?.focus();}}>{label}</button>)}</div>
             </div>
           )}
           {messages.map((m, i) => (
@@ -480,9 +458,10 @@ export default function ChatPage() {
                   )}
                 </div>
                 {m.role === "assistant" && m.content && (
+                  <div className="reply-actions"><button title="Copy response" onClick={()=>navigator.clipboard?.writeText(m.content)}>Copy</button>
                   <button className="speak-btn" title="Read aloud" onClick={() => speak(m.content)}>
-                    🔊
-                  </button>
+                    Read aloud
+                  </button></div>
                 )}
               </div>
             </div>
@@ -512,23 +491,16 @@ export default function ChatPage() {
             <button
               className={`icon-btn ${expiresAt ? "expiry-on" : ""}`}
               onClick={() => expiryRef.current?.showPicker?.() || expiryRef.current?.click()}
-              title="Make this memory expire on a date (calendar)"
-              disabled={streaming}
+              title="Choose an expiry for an architecture memory"
+              disabled={streaming || mode !== "architecture"}
             >
-              📅
-            </button>
-            <button
-              className={`icon-btn ${listening ? "mic-live" : ""}`}
-              onClick={toggleMic}
-              title={listening ? "Stop voice input" : "Voice input"}
-              disabled={streaming}
-            >
-              {listening ? "⏹" : "🎤"}
+              ◷
             </button>
             <textarea
+              ref={inputRef} aria-label="Message"
               rows={1}
               value={input}
-              placeholder="Ask anything… or use the mic"
+              placeholder="Ask anything…"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -537,8 +509,8 @@ export default function ChatPage() {
                 }
               }}
             />
-            <button onClick={send} disabled={streaming || !input.trim()}>
-              {streaming ? "…" : "Send"}
+            <button aria-label="Send message" onClick={send} disabled={streaming || !input.trim()}>
+              {streaming ? "…" : "↑"}
             </button>
           </div>
         </div>
@@ -546,6 +518,7 @@ export default function ChatPage() {
 
       {showSettings && (
         <SettingsModal
+          compact={compact} setCompact={changeDensity}
           value={instructions}
           onClose={() => setShowSettings(false)}
           onSave={saveInstructions}

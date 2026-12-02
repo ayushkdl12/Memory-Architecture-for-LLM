@@ -112,11 +112,11 @@
   </table>
 </article><article class="card">
   <div class="card-head" style="background:#64748b">
-    <code>retrieval_logs</code><span class="n">7 columns</span>
+    <code>retrieval_logs</code><span class="n">8 columns</span>
   </div>
   <table>
     <thead><tr><th>Column</th><th>Type</th><th>Key</th></tr></thead>
-    <tbody><tr><td>retrieval_id</td><td>UUID</td><td><span class="pk">PK</span></td></tr><tr><td>session_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → chat_sessions(session_id) <span class="dash">· CASCADE</span></span></td></tr><tr><td>message_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → messages(message_id) <span class="dash">· SET</span></span></td></tr><tr><td>query_text</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>retrieved_memory_ids</td><td>JSONB</td><td><span class="dash">—</span></td></tr><tr><td>retrieval_reason</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td><td><span class="dash">—</span></td></tr></tbody>
+    <tbody><tr><td>retrieval_id</td><td>UUID</td><td><span class="pk">PK</span></td></tr><tr><td>session_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → chat_sessions(session_id) <span class="dash">· CASCADE</span></span></td></tr><tr><td>message_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → messages(message_id) <span class="dash">· SET</span></span></td></tr><tr><td>query_text</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>retrieved_memory_ids</td><td>JSONB</td><td><span class="dash">—</span></td></tr><tr><td>injected_memory_ids</td><td>JSONB</td><td><span class="dash">—</span></td></tr><tr><td>retrieval_reason</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td><td><span class="dash">—</span></td></tr></tbody>
   </table>
 </article><article class="card">
   <div class="card-head" style="background:#64748b">
@@ -136,14 +136,6 @@
   </table>
 </article></div></section>
 <section><div class="section-head" style="color:#a855f7">Feature</div><div class="grid" data-section="Feature"><article class="card">
-  <div class="card-head" style="background:#a855f7">
-    <code>media</code><span class="n">10 columns</span>
-  </div>
-  <table>
-    <thead><tr><th>Column</th><th>Type</th><th>Key</th></tr></thead>
-    <tbody><tr><td>media_id</td><td>UUID</td><td><span class="pk">PK</span></td></tr><tr><td>user_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → users(user_id) <span class="dash">· CASCADE</span></span></td></tr><tr><td>session_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → chat_sessions(session_id) <span class="dash">· SET</span></span></td></tr><tr><td>source_message_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → messages(message_id) <span class="dash">· SET</span></span></td></tr><tr><td>memory_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → memory_atoms(memory_id) <span class="dash">· SET</span></span></td></tr><tr><td>filename</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>url</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>mime_type</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>description</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td><td><span class="dash">—</span></td></tr></tbody>
-  </table>
-</article><article class="card">
   <div class="card-head" style="background:#a855f7">
     <code>user_settings</code><span class="n">3 columns</span>
   </div>
@@ -168,7 +160,7 @@
     <tbody><tr><td>chunk_id</td><td>UUID</td><td><span class="pk">PK</span></td></tr><tr><td>doc_id</td><td>UUID</td><td><span class="fk"><b>FK</b> → documents(doc_id) <span class="dash">· CASCADE</span></span></td></tr><tr><td>chunk_index</td><td>BIGINT</td><td><span class="dash">—</span></td></tr><tr><td>text</td><td>TEXT</td><td><span class="dash">—</span></td></tr><tr><td>created_at</td><td>TIMESTAMPTZ</td><td><span class="dash">—</span></td></tr></tbody>
   </table>
 </article></div></section>
-<footer>Generated from <code>db/schema.sql</code> — 12 tables. Re-run
+<footer>Generated from <code>db/schema.sql</code> — 11 tables. Re-run
 <b>scripts/gen_table_schema.py</b> after any schema change.</footer>
 <script>
 (function () {

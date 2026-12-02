@@ -9,7 +9,8 @@ from sqlalchemy import select
 
 from ..database import SessionLocal
 from ..demo import get_or_create_demo_user
-from ..models import ChatSession, MemoryAtom, Message, UserSettings
+from ..services.chat_memory import atom_item, vector_context
+from ..models import ChatMemoryTrace, ChatSession, MemoryAtom, Message, UserSettings
 from ..schemas import ChatRequest
 from .. import provider
 from ..services.context import assemble_memory_context, build_system_prompt
@@ -34,7 +35,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
             # --- resolve session -------------------------------------------------
             if body.session_id:
                 session = db.get(ChatSession, body.session_id)
-                if session is None:
+                if session is None or session.user_id != user.user_id:
                     yield _sse({"type": "error", "message": "session not found"})
                     return
             else:
@@ -53,101 +54,108 @@ def chat(body: ChatRequest) -> StreamingResponse:
             db.flush()
             user_text = body.text
 
-            # Stale user-set expiries take effect at the start of every turn, then the
-            # lightweight retention pass archives stale EVENTs, low-scoring
-            # atoms, and atoms of conversations that have gone idle. Resuming
-            # this session reactivates its idle-archived atoms first.
-            from ..services.retention import (
-                archive_idle_sessions,
-                auto_archive,
-                expire_due_atoms,
-                reactivate_session_atoms,
-            )
-            from ..provider import get_vector_store as _get_vs
-
-            vs_ = _get_vs()
-            reactivated = reactivate_session_atoms(db, session.session_id)
-            for row in db.scalars(
-                select(MemoryAtom).where(MemoryAtom.memory_id.in_(
-                    [a.memory_id for a in reactivated]))
-            ).all():
-                vs_.upsert(
-                    str(row.memory_id),
-                    row.content,
-                    {
-                        "memory_type": row.memory_type,
-                        "subject": row.subject,
-                        "attribute": row.attribute,
-                        "priority": row.priority,
-                        "is_active": row.is_active,
-                    },
+            memory_block = ""
+            candidates, created, included, retrieved = [], [], [], []
+            if body.memory_mode == "vector":
+                memory_block, candidates = vector_context(db, session.session_id, user_msg, provider.get_llm())
+            elif body.memory_mode == "architecture":
+                # Stale user-set expiries take effect at the start of every turn, then the
+                # lightweight retention pass archives stale EVENTs, low-scoring
+                # atoms, and atoms of conversations that have gone idle. Resuming
+                # this session reactivates its idle-archived atoms first.
+                from ..services.retention import (
+                    archive_idle_sessions,
+                    auto_archive,
+                    expire_due_atoms,
+                    reactivate_session_atoms,
                 )
-            expired = expire_due_atoms(db)
-            archived = auto_archive(db)
-            idle_archived = archive_idle_sessions(
-                db, exclude_session_id=session.session_id
-            )
-            for gone in [*expired, *archived, *idle_archived]:
-                vs_.delete(str(gone.memory_id))
+                from ..provider import get_vector_store as _get_vs
 
-            # 1. memory extraction ------------------------------------------------
-            turn_context = "\n".join(
-                f"{t.role}: {t.content}" for t in body.history[-6:]
-            )
-            atoms = MemoryExtractor(provider.get_llm()).extract(
-                body.text, turn_context, expires_at=body.expires_at
-            )
-
-            # 3. temporal fact tracking --------------------------------------------
-            tm = TemporalManager(db)
-            created = tm.process_atoms(
-                user.user_id, session.session_id, user_msg.message_id, atoms
-            )
-            db.commit()
-
-            # embed new atoms, drop embeddings of closed versions ----------------
-            vs = provider.get_vector_store()
-            ids = [c.memory_id for c in created]
-            rows = (
-                db.scalars(select(MemoryAtom).where(MemoryAtom.memory_id.in_(ids))).all()
-                if ids
-                else []
-            )
-            for row in rows:
-                vs.upsert(
-                    str(row.memory_id),
-                    row.content,
-                    {
-                        "memory_type": row.memory_type,
-                        "subject": row.subject,
-                        "attribute": row.attribute,
-                        "priority": row.priority,
-                        "is_active": row.is_active,
-                    },
+                vs_ = _get_vs()
+                reactivated = reactivate_session_atoms(db, session.session_id)
+                for row in db.scalars(
+                    select(MemoryAtom).where(MemoryAtom.memory_id.in_(
+                        [a.memory_id for a in reactivated]))
+                ).all():
+                    vs_.upsert(
+                        str(row.memory_id),
+                        row.content,
+                        {
+                            "memory_type": row.memory_type,
+                            "subject": row.subject,
+                            "attribute": row.attribute,
+                            "priority": row.priority,
+                            "is_active": row.is_active,
+                        },
+                    )
+                expired = expire_due_atoms(db)
+                archived = auto_archive(db)
+                idle_archived = archive_idle_sessions(
+                    db, exclude_session_id=session.session_id
                 )
-            for c in created:
-                if c.closed_memory_id:
-                    vs.delete(str(c.closed_memory_id))
+                for gone in [*expired, *archived, *idle_archived]:
+                    vs_.delete(str(gone.memory_id))
 
-            # 5. retrieval (semantic + active filter + priority) ------------------
-            engine = RetrievalEngine(db, vs, provider.get_llm())
-            retrieved = engine.retrieve(
-                user.user_id,
-                user_text,
-                top_k=8,
-                session_id=session.session_id,
-                message_id=user_msg.message_id,
-            )
-            memory_block, included = assemble_memory_context(retrieved)
-            engine.last_log.injected_memory_ids = [str(r["atom"].memory_id) for r in included]
-            db.commit()
+                # 1. memory extraction ------------------------------------------------
+                turn_context = "\n".join(
+                    f"{t.role}: {t.content}" for t in body.history[-6:]
+                )
+                atoms = MemoryExtractor(provider.get_llm()).extract(
+                    body.text, turn_context, expires_at=body.expires_at
+                )
+
+                # 3. temporal fact tracking --------------------------------------------
+                tm = TemporalManager(db)
+                created = tm.process_atoms(
+                    user.user_id, session.session_id, user_msg.message_id, atoms
+                )
+                db.commit()
+
+                # embed new atoms, drop embeddings of closed versions ----------------
+                vs = provider.get_vector_store()
+                ids = [c.memory_id for c in created]
+                rows = (
+                    db.scalars(select(MemoryAtom).where(MemoryAtom.memory_id.in_(ids))).all()
+                    if ids
+                    else []
+                )
+                for row in rows:
+                    vs.upsert(
+                        str(row.memory_id),
+                        row.content,
+                        {
+                            "memory_type": row.memory_type,
+                            "subject": row.subject,
+                            "attribute": row.attribute,
+                            "priority": row.priority,
+                            "is_active": row.is_active,
+                        },
+                    )
+                for c in created:
+                    if c.closed_memory_id:
+                        vs.delete(str(c.closed_memory_id))
+
+                # 5. retrieval (semantic + active filter + priority) ------------------
+                engine = RetrievalEngine(db, vs, provider.get_llm())
+                retrieved = engine.retrieve(
+                    user.user_id,
+                    user_text,
+                    top_k=8,
+                    session_id=session.session_id,
+                    message_id=user_msg.message_id,
+                )
+                memory_block, included = assemble_memory_context(retrieved)
+                engine.last_log.injected_memory_ids = [str(r["atom"].memory_id) for r in included]
+                db.commit()
+
+                candidates = [dict(atom_item(r["atom"]), score=float(r["score"])) for r in retrieved]
 
             # 6. web search (optional live context, with citations) ---------------
             from ..config import settings as app_settings
             from ..services.websearch import should_search
 
             web_block = ""
-            if app_settings.web_search_enabled and should_search(user_text):
+            if body.memory_mode == "architecture" and app_settings.web_search_enabled and should_search(user_text):
                 try:
                     search_results = provider.get_search_service().search(user_text)
                 except Exception:
@@ -178,7 +186,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 system += "\n\n" + web_block
 
             # 9. LLM response generation (streamed) --------------------------------
-            turns = [{"role": t.role, "content": t.content} for t in body.history]
+            turns = [{"role": t.role, "content": t.content} for t in body.history] if body.memory_mode == "architecture" else []
             stream = provider.get_llm().stream_chat(
                 system=system, turns=turns, new_user_text=user_text
             )
@@ -193,6 +201,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
             asst = Message(
                 session_id=session.session_id, role="assistant", content=reply
             )
+            db.add(ChatMemoryTrace(message_id=user_msg.message_id, mode=body.memory_mode, candidates=candidates, context=memory_block))
             db.add(asst)
             session.updated_at = datetime.now(timezone.utc)
             db.commit()
@@ -204,9 +213,10 @@ def chat(body: ChatRequest) -> StreamingResponse:
                     "message_id": str(asst.message_id),
                     "atoms_created": sum(1 for c in created if c.action.startswith(("INSERT","UPDATE"))),
                     "atoms_reinforced": sum(1 for c in created if c.action == "REINFORCE"),
-                    "memory_context_count": len(included),
-                    "candidate_ids": [str(r["atom"].memory_id) for r in retrieved],
-                    "injected_ids": [str(r["atom"].memory_id) for r in included],
+                    "memory_mode": body.memory_mode,
+                    "memory_context_count": sum(r["injected"] for r in candidates) if body.memory_mode == "vector" else len(included),
+                    "candidate_ids": [r["id"] for r in candidates],
+                    "injected_ids": [r["id"] for r in candidates if r.get("injected")] if body.memory_mode == "vector" else [str(r["atom"].memory_id) for r in included],
                     "retrieved": [
                         {
                             "kind": "memory",

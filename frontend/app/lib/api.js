@@ -13,7 +13,7 @@ export async function api(path, options = {}) {
     } catch {}
     throw new Error(detail);
   }
-  return res.json();
+  return res.status === 204 ? null : res.json();
 }
 
 export const listSessions = () => api("/sessions");
@@ -54,12 +54,13 @@ export const updateSettings = (custom_instructions) =>
   });
 
 // Stream a chat completion. Calls onEvent for each SSE event.
-export async function streamChat({ sessionId, text, history, expiresAt }, onEvent) {
+export async function streamChat({ sessionId, text, history, expiresAt, memoryMode }, onEvent) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       session_id: sessionId || null,
+      memory_mode: memoryMode || "architecture",
       text,
       history: history || [],
       expires_at: expiresAt || null,

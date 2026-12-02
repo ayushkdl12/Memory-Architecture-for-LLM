@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import WorkspaceNav from "../WorkspaceNav";
 import { useEffect, useState } from "react";
 import { api, createAtom } from "../lib/api";
 import styles from "./study.module.css";
@@ -66,8 +66,7 @@ export default function Documents() {
     finally { setBusy(false); }
   }
 
-  return <main className={styles.page}>
-    <nav><Link href="/">Chat</Link> · <Link href="/dashboard">Memory</Link></nav>
+  return <div className="app"><WorkspaceNav /><main className={styles.page}>
     <h1>Study a document</h1>
     <fieldset disabled={busy}>
       <label>Upload a document<input type="file" accept=".pdf,.md,.txt,.csv,.json,.py,.js,.sql"
@@ -101,5 +100,5 @@ export default function Documents() {
         </article>)}
       </section>}
     </div>
-  </main>;
+  </main></div>;
 }

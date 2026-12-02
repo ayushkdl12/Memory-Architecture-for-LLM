@@ -4,7 +4,7 @@ A full working implementation of the architecture proposed in
 *"A Memory Architecture for LLM with Temporal Fact Tracking and Selective
 Retention"*. It provides:
 
-1. **A database design** — 12-table PostgreSQL schema for structured, versioned
+1. **A database design** — 11-table PostgreSQL schema for structured, versioned
    memory atoms (see [`docs/DATABASE_DESIGN.md`](docs/DATABASE_DESIGN.md)).
 2. **A ChatGPT-style agent** — a Next.js chat UI backed by FastAPI, where the
    assistant *remembers facts across sessions*, versioned over time. The LLM
@@ -20,7 +20,7 @@ Next.js UI (chat + memory dashboard)
    FastAPI backend  ─ services ──  MemoryExtractor · TemporalManager
         │                │        RetentionManager · RetrievalEngine · LLMService
         │                │        WebSearchService · DocumentService
-  PostgreSQL (12 tables)  Numpy vector store (embeddings)
+  PostgreSQL (11 tables)  Numpy vector store (embeddings)
 ```
 
 ## Architecture pipeline (one chat turn)
@@ -42,7 +42,7 @@ backend/            FastAPI service
     models.py       ORM models (mirror db/schema.sql)
     provider.py     LLM + vector store singletons
     vectorstore.py  swappable vector store (Numpy / ChromaDB)
-  routers/        chat (SSE), sessions, memory (dashboard), media, documents, settings
+  routers/        chat (SSE), sessions, memory (dashboard), documents, settings
   services/       extractor · temporal · retention · retrieval · context · llm
                   websearch · documents
   tests/            pytest (temporal, retention, extraction)
@@ -73,7 +73,7 @@ CREATE ROLE memory WITH LOGIN PASSWORD 'memory_pass';
 CREATE DATABASE memory_db OWNER memory;
 SQL
 
-# load the schema (12 tables, enums, indexes, triggers, view)
+# load the schema (11 tables, enums, indexes, triggers, view)
 /opt/homebrew/opt/postgresql@17/bin/psql \
   "postgresql://memory:memory_pass@localhost:5432/memory_db" \
   -f db/schema.sql
@@ -87,9 +87,9 @@ cd backend
 python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 cp .env.example .env
-./.venv/bin/uvicorn app.main:app --reload --port 8000
+./.venv/bin/uvicorn app.main:app --reload --port 8001
 ```
-API docs: http://localhost:8000/docs
+API docs: http://localhost:8001/docs
 
 ### 2b. Pull the local models (Ollama, default provider)
 ```bash
@@ -108,20 +108,7 @@ ollama pull all-minilm      # embeddings (45 MB)
 > On 8 GB RAM use 3–4B models (e.g. `llama3.2:3b`); larger models may swap.
 > `GET /api/health` reports the active `llm_provider` and `model`.
 
-### 2d. Photos (optional)
-Photo understanding uses a vision model via `VISION_PROVIDER`:
-
-| Vision provider | `VISION_PROVIDER=` | Requirements                                   |
-|-----------------|--------------------|------------------------------------------------|
-| **Gemini** (default) | `gemini` | `GEMINI_API_KEY` in `backend/.env`; chat can stay local |
-| **Ollama** (local)    | `ollama` | `OLLAMA_VISION_MODEL=qwen2.5vl:3b` + `ollama pull qwen2.5vl:3b` |
-
-Uploaded images are saved to `backend/uploads/`, captioned by the vision
-model, and the caption is stored as a memorable `EVENT user/photo` atom
-(then embedded/retrievable like any other memory). Chat can keep running on
-local Ollama while only vision uses Gemini.
-
-### 2e. Web search (optional)
+### 2d. Web search (optional)
 `backend/.env` controls web search via `SEARCH_PROVIDER`:
 
 | Provider       | `SEARCH_PROVIDER=` | Requirements                      |
@@ -154,33 +141,22 @@ logs, and run a retention sweep.
    value closed and the new value made active (temporal versioning with no bad
    old data leaking into answers).
 
-## Photos & voice
-- **Photos**: click 📷 in the composer, pick an image, and it is uploaded to
-  `POST /api/media/upload`, captioned by the vision model, and stored as an
-  `EVENT user/photo` memory atom. Ask follow-up questions like *"what was in
-  the photo I showed you?"* — retrieval finds it across sessions. The caption
-  is also injected into the current reply.
-- **Voice**: click 🎤 to dictate (Web Speech API, browser speech-to-text; works
-  in Chrome/Edge). Assistant replies can be read aloud with the 🔊 button on a
-  message (Web Speech synthesis). Both are client-side, so nothing to install.
+## Read aloud
+
+Use the 🔊 button on an assistant reply to hear it read aloud by your browser.
 
 ## Tier-1 features
 - **Web search with citations**: click 🔎-capable questions trigger a live
   DuckDuckGo/Tavily search; results are injected as a numbered block the model
   must cite inline (`[1]`, `[2]…`). A "searched the web (n sources)" chip
   appears on the reply, and every search is audited in `search_logs`.
-- **Documents (RAG)**: click 📄 in the composer to upload `.pdf`, `.txt`,
-  `.md`, `.csv`, `.json`, `.py`, `.js`, `.sql` files. Text is extracted and
-  chunked (800 chars / 80 overlap); each chunk is embedded into the same vector
-  store under synthetic ids (`doc:<chunk_id>`) and retrieved on demand — no
-  whole-file prompt injection. Documents are listed/managed via
-  `/api/documents` and appear as 📄 chips on replies that used them.
+- **Documents**: open Documents from the chat sidebar. Upload a supported PDF or text file, then ask a question, create notes, or generate multiple-choice, true/false, and short-answer quizzes. Responses show source excerpts from the selected file. Passage retrieval uses term overlap for questions and samples across the file for notes and quizzes. Uploaded documents persist in PostgreSQL. Choose **Remember source excerpt** to make a cited passage available in later chats.
 - **Custom instructions**: the ⚙️ button opens settings with presets
   (Concise / Friendly / Academic / Tutor / Professional) or a free-text
   instructions box, stored per-user in `user_settings` and injected into every
   system prompt.
 - **Memory transparency + pinning**: each reply shows 🧠 chips of which memory
-  atoms (and 📄 documents) informed it. In the dashboard, the 📌/📍 buttons pin
+  atoms included in the chat prompt. In the dashboard, the 📌/📍 buttons pin
   or unpin atoms; pinned atoms are never touched by the retention sweep, and a
   **Pinned** tab lists them.
 - **Markdown + artifacts**: replies render GitHub-flavored markdown with
@@ -211,7 +187,7 @@ cd backend
   "What is my name?" is ~0.33) are dropped to save context; results are ranked
   by priority, then recency, then similarity. The memory block injected into
   the prompt is date-annotated, budget-limited (`CONTEXT_CHAR_BUDGET`), and
-  re-emphasizes the single most relevant atom at the end.
+  the response identifies which atoms fit. Active standing rules receive first priority.
 - **Seeding a profile via `.docx`**: `backend/scripts/make_profile_docx.py`
   generates `docs/user_profile.docx` (one fact per bullet line, grouped into
   Personal / Work / Technical skills / Preferences / Goals / Projects &
@@ -227,7 +203,7 @@ cd backend
   ```
 - **Retention**: the numeric retention score is stored on every
   `retention_logs` row and shown in the dashboard, so the sweep threshold can
-  be tuned from real data.
+  be tuned from real data. Session inactivity archives eligible events. Facts, preferences and goals remain available subject to expiry and score-based policy.
 - Embeddings use `all-minilm` via Ollama (default) with a local NumPy vector
   store (a dependency-free stand-in for FAISS). Switch to ChromaDB by setting
   `VECTOR_STORE_PROVIDER=chroma` and installing `chromadb`.

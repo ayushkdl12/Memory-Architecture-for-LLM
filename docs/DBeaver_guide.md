@@ -1,7 +1,7 @@
 # DBeaver Guide — memory_db ER Diagram & Data Browsing
 
 This guide shows how to connect DBeaver Community to the `memory_db` PostgreSQL
-database and view the **Entity-Relationship diagram** of the 12-table schema.
+database and view the **Entity-Relationship diagram** of the 11-table schema.
 
 ## 1. Connect to the database
 
@@ -28,7 +28,7 @@ database and view the **Entity-Relationship diagram** of the 12-table schema.
    `memory_db > PostgreSQL > memory_db`.
 2. **Right-click** the `memory_db` database → **Open ER Diagram** (or press
    **Ctrl+Shift+4** with the database selected).
-3. A new tab opens showing all 12 tables connected by foreign keys.
+3. A new tab opens showing all 11 tables connected by foreign keys.
 
 ## 3. Read the diagram
 

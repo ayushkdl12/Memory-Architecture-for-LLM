@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import WorkspaceNav from "../WorkspaceNav";
 import { useEffect, useState } from "react";
 import SchemaView from "./SchemaView";
 import KnowledgeGraphView from "./KnowledgeGraphView";
@@ -352,19 +352,7 @@ export default function DashboardPage() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <div className="brand"><span className="dot" /> Memory Agent</div>
-        <div className="nav" style={{ marginBottom: 12 }}>
-          <Link href="/">Chat</Link>
-          <Link href="/dashboard" className="active">Memory</Link>
-        </div>
-        <div style={{ padding: "0 12px", flex: 1 }}>
-          <p className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>
-            Developer dashboard: inspect, add, edit, delete or restore memory
-            atoms, plus temporal versions, retrieval events and retention decisions.
-          </p>
-        </div>
-      </aside>
+      <WorkspaceNav />
 
       <main className="dashboard">
         <h2 style={{ marginTop: 0 }}>Memory Dashboard</h2>

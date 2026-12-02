@@ -1,0 +1,167 @@
+[
+  {
+    "id": 0,
+    "group": "update",
+    "turns": [
+      "My employer is Pine 830.",
+      "That has changed. My employer is Fern 748."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Fern 748",
+    "stale": "Pine 830"
+  },
+  {
+    "id": 1,
+    "group": "recall",
+    "turns": [
+      "My employer is Hazel 266."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Hazel 266",
+    "stale": null
+  },
+  {
+    "id": 2,
+    "group": "clutter",
+    "turns": [
+      "My employer is Birch 968.",
+      "Hello again!",
+      "Thanks, see you later."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Birch 968",
+    "stale": null
+  },
+  {
+    "id": 3,
+    "group": "update",
+    "turns": [
+      "My preferred editor is Birch 333.",
+      "That has changed. My preferred editor is Hazel 535."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Hazel 535",
+    "stale": "Birch 333"
+  },
+  {
+    "id": 4,
+    "group": "recall",
+    "turns": [
+      "My preferred editor is Maple 329."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Maple 329",
+    "stale": null
+  },
+  {
+    "id": 5,
+    "group": "clutter",
+    "turns": [
+      "My preferred editor is Dune 516.",
+      "Hello again!",
+      "Thanks, see you later."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Dune 516",
+    "stale": null
+  },
+  {
+    "id": 6,
+    "group": "update",
+    "turns": [
+      "My project is called Lark 740.",
+      "That has changed. My project is called Iris 395."
+    ],
+    "query": "What is my project called?",
+    "expected": "Iris 395",
+    "stale": "Lark 740"
+  },
+  {
+    "id": 7,
+    "group": "recall",
+    "turns": [
+      "My project is called Grove 594."
+    ],
+    "query": "What is my project called?",
+    "expected": "Grove 594",
+    "stale": null
+  },
+  {
+    "id": 8,
+    "group": "clutter",
+    "turns": [
+      "My project is called Sage 132.",
+      "Hello again!",
+      "Thanks, see you later."
+    ],
+    "query": "What is my project called?",
+    "expected": "Sage 132",
+    "stale": null
+  },
+  {
+    "id": 9,
+    "group": "update",
+    "turns": [
+      "My hometown is Thistle 670.",
+      "That has changed. My hometown is Maple 417."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Maple 417",
+    "stale": "Thistle 670"
+  },
+  {
+    "id": 10,
+    "group": "recall",
+    "turns": [
+      "My hometown is Thistle 580."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Thistle 580",
+    "stale": null
+  },
+  {
+    "id": 11,
+    "group": "clutter",
+    "turns": [
+      "My hometown is Iris 229.",
+      "Hello again!",
+      "Thanks, see you later."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Iris 229",
+    "stale": null
+  },
+  {
+    "id": 12,
+    "group": "update",
+    "turns": [
+      "My favorite game is Hazel 551.",
+      "That has changed. My favorite game is Quartz 748."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Quartz 748",
+    "stale": "Hazel 551"
+  },
+  {
+    "id": 13,
+    "group": "recall",
+    "turns": [
+      "My favorite game is Grove 713."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Grove 713",
+    "stale": null
+  },
+  {
+    "id": 14,
+    "group": "clutter",
+    "turns": [
+      "My favorite game is Juniper 663.",
+      "Hello again!",
+      "Thanks, see you later."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Juniper 663",
+    "stale": null
+  }
+]

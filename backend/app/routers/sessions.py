@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Literal
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -83,3 +84,36 @@ def touch_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
         .values(updated_at=datetime.now(timezone.utc))
     )
     db.commit()
+
+
+@router.get("/{session_id}/memory-view")
+def session_memory_view(session_id: uuid.UUID, mode: Literal["none", "vector", "architecture"],
+                        db: Session = Depends(get_db)):
+    from ..models import ChatMemoryTrace, MemoryAtom, RetrievalLog
+    from ..services.chat_memory import session_chunks, atom_item
+
+    session = _get_session(db, session_id)
+    if session.user_id != demo_user_id():
+        raise HTTPException(status_code=404, detail="session not found")
+    stored = []
+    if mode == "vector":
+        stored = session_chunks(db, session_id)
+    elif mode == "architecture":
+        stored = [atom_item(a) for a in db.scalars(select(MemoryAtom).where(
+            MemoryAtom.user_id == session.user_id, MemoryAtom.session_id == session_id,
+            MemoryAtom.is_active.is_(True), MemoryAtom.valid_until.is_(None)).order_by(MemoryAtom.created_at))]
+    latest = db.execute(select(ChatMemoryTrace, Message.content).join(Message).where(
+        Message.session_id == session_id, ChatMemoryTrace.mode == mode).order_by(Message.created_at.desc()).limit(1)).first()
+    query, candidates, context = None, [], None
+    if latest:
+        trace, query = latest
+        candidates, context = trace.candidates, trace.context
+    elif mode == "architecture":
+        old = db.scalar(select(RetrievalLog).where(RetrievalLog.session_id == session_id).order_by(RetrievalLog.created_at.desc()).limit(1))
+        if old:
+            query = old.query_text
+            for mid in old.retrieved_memory_ids:
+                atom = db.get(MemoryAtom, uuid.UUID(mid))
+                if atom and atom.user_id == session.user_id:
+                    candidates.append(atom_item(atom))
+    return dict(stored=stored, candidates=candidates, query=query, context=context)

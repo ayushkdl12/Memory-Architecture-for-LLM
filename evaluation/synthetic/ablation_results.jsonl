@@ -1,0 +1,50 @@
+{"id": 0, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 3, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "MEDIUM.", "active": "Grove 676"}, "changed_prompt": true, "atoms": 2}
+{"id": 6, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown", "active": "Pine 909"}, "changed_prompt": true, "atoms": 2}
+{"id": 9, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Nova 395"}, "changed_prompt": true, "atoms": 2}
+{"id": 12, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context shows two different favorite games, Iris 949 and Thistle 812, with conflicting timestamps.", "active": "Unknown. The memory context shows two different games as the favorite, with no clear indication of which one is currently preferred."}, "changed_prompt": true, "atoms": 4}
+{"id": 15, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context shows conflicting information about the employer, with Elm 732 and Grove 701 being mentioned multiple times.", "active": "Unknown"}, "changed_prompt": true, "atoms": 5}
+{"id": 18, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Reed 977"}, "changed_prompt": true, "atoms": 3}
+{"id": 21, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The memory context only mentions two different project names, \"Cedar 546\" and \"Maple 759\", but does not provide any", "active": "Cedar 546."}, "changed_prompt": true, "atoms": 3}
+{"id": 24, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 27, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Elm 164"}, "changed_prompt": true, "atoms": 2}
+{"id": 30, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context shows two different employers, Alder 683 and Dune 868, but it's unclear which one is the current or", "active": "Unknown. The memory context shows two different employers, Alder 683 and Dune 868, but it's unclear which one is the current or"}, "changed_prompt": false, "atoms": 3}
+{"id": 33, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Maple.", "active": "Sage 131."}, "changed_prompt": true, "atoms": 2}
+{"id": 36, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Orchid 405.", "active": "Hazel 163."}, "changed_prompt": true, "atoms": 3}
+{"id": 39, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 42, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown", "active": "Hazel."}, "changed_prompt": true, "atoms": 2}
+{"id": 45, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Maple 608"}, "changed_prompt": true, "atoms": 2}
+{"id": 48, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Reed.", "active": "Reed."}, "changed_prompt": true, "atoms": 5}
+{"id": 51, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Dune 811", "active": "Dune 811"}, "changed_prompt": false, "atoms": 1}
+{"id": 54, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": true, "atoms": 3}
+{"id": 57, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 3}
+{"id": 60, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The memory context contains conflicting information about the employer, with both \"Grove 858\" and \"Reed 867\" being stated as", "active": "Grove 858."}, "changed_prompt": true, "atoms": 3}
+{"id": 63, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The preference for the first editor, Alder 582, is unconfirmed, and the preference for the second editor, Cedar 503,", "active": "Alder 582."}, "changed_prompt": true, "atoms": 2}
+{"id": 66, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Grove 695.", "active": "Grove 695."}, "changed_prompt": false, "atoms": 2}
+{"id": 69, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 72, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown", "active": "Unknown"}, "changed_prompt": false, "atoms": 2}
+{"id": 75, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Grove 984.", "active": "Unknown"}, "changed_prompt": true, "atoms": 2}
+{"id": 78, "correct": {"unfiltered": true, "active": true}, "answers": {"unfiltered": "Dune 232.", "active": "Dune 232."}, "changed_prompt": true, "atoms": 3}
+{"id": 81, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Pine 407"}, "changed_prompt": true, "atoms": 2}
+{"id": 84, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown", "active": "Sage 617"}, "changed_prompt": true, "atoms": 2}
+{"id": 87, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The memory context shows two different games as favorites, but no clear indication of which one is the current favorite.", "active": "Orchid 328."}, "changed_prompt": true, "atoms": 3}
+{"id": 90, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown", "active": "Unknown"}, "changed_prompt": false, "atoms": 3}
+{"id": 93, "correct": {"unfiltered": true, "active": true}, "answers": {"unfiltered": "Thistle 101.", "active": "Thistle 101."}, "changed_prompt": true, "atoms": 2}
+{"id": 96, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Birch 228.", "active": "Birch 228."}, "changed_prompt": false, "atoms": 3}
+{"id": 99, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Alder 344"}, "changed_prompt": true, "atoms": 2}
+{"id": 102, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Cedar 932.", "active": "Sage 720."}, "changed_prompt": true, "atoms": 4}
+{"id": 105, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The memory context does not provide a consistent answer to the question \"Who is your employer?\"", "active": "Birch 318."}, "changed_prompt": true, "atoms": 3}
+{"id": 108, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "MEDIUM.", "active": "Kestrel 463."}, "changed_prompt": true, "atoms": 2}
+{"id": 111, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown", "active": "Unknown"}, "changed_prompt": false, "atoms": 2}
+{"id": 114, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Quartz 536"}, "changed_prompt": true, "atoms": 2}
+{"id": 117, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Kestrel 826.", "active": "Reed 400."}, "changed_prompt": true, "atoms": 4}
+{"id": 120, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 123, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown. The preference for the most preferred editor is unconfirmed and not explicitly stated.", "active": "Fern 543."}, "changed_prompt": true, "atoms": 3}
+{"id": 126, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Nova 752.", "active": "Maple 742."}, "changed_prompt": true, "atoms": 3}
+{"id": 129, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown.", "active": "Kestrel 714."}, "changed_prompt": true, "atoms": 2}
+{"id": 132, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context shows two games as favorites, but the preference for both is unconfirmed and of medium strength.", "active": "Unknown."}, "changed_prompt": true, "atoms": 3}
+{"id": 135, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context contains conflicting information about the employer's name, with \"Hazel\" and \"Orchid 872\" both being reported", "active": "Unknown."}, "changed_prompt": true, "atoms": 4}
+{"id": 138, "correct": {"unfiltered": true, "active": true}, "answers": {"unfiltered": "Kestrel 491.", "active": "Kestrel 491."}, "changed_prompt": true, "atoms": 2}
+{"id": 141, "correct": {"unfiltered": false, "active": true}, "answers": {"unfiltered": "Unknown", "active": "Sage 587."}, "changed_prompt": true, "atoms": 2}
+{"id": 144, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown.", "active": "Unknown."}, "changed_prompt": false, "atoms": 2}
+{"id": 147, "correct": {"unfiltered": false, "active": false}, "answers": {"unfiltered": "Unknown. The memory context shows multiple conflicting statements about the favorite game, but none of them consistently state a single game as the favorite.", "active": "Unknown. The memory context shows multiple conflicting statements about the favorite game, but none of them are consistent with each other."}, "changed_prompt": true, "atoms": 4}

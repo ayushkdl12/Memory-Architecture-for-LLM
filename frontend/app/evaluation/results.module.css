@@ -1,0 +1,17 @@
+.page { flex:1; min-width:0; overflow:auto; padding:clamp(20px,4vw,64px); background:#f7f8fc; color:#20263d; }
+.page > * { max-width:1050px; margin:0 auto 22px; }
+.page header small { color:#6551ac; font-weight:700; letter-spacing:.08em; }
+.page h1 { font-size:clamp(30px,4vw,52px); letter-spacing:-.045em; margin:8px 0; }
+.page h2 { font-size:21px; margin:0 0 16px; }
+.page p { line-height:1.6; }
+.page section { background:white; padding:clamp(16px,3vw,30px); border:1px solid #dde1ed; border-radius:18px; }
+.scroll {overflow:auto;}
+.page table { width:100%; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums; }
+.page th,.page td { padding:11px; border-bottom:1px solid #e7e9f0; }
+.page th:first-child { text-align:left; text-transform:capitalize; }
+.filters {display:flex; gap:12px; flex-wrap:wrap;}
+.filters label {display:grid;gap:5px;font-weight:600;}
+.filters select {font:inherit;background:white;color:inherit;border:1px solid #bcc3d6;border-radius:8px;padding:7px;}
+.page article {margin-top:18px;padding:6px 18px;background:#f4f2fa;border-radius:10px;}
+.disagreements { display:flex; align-items:center; gap:8px; margin:16px 0; }
+.page a { color:#514092; }

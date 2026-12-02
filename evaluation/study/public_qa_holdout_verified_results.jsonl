@@ -1,0 +1,24 @@
+{"dataset": "qasper", "id": "622efbecd9350a0f4487bdff2b8b362ef2541f3c", "prediction": "", "status": 200, "exact": true, "f1": 1, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "ed44f7e698d6124cb86791841d02fc6f8b4d862a", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "cbb3c1c1e6e1818b6480f929f1c299eaa5ffd07a", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "a77d38427639d54461ae308f3045434f81e497d0", "prediction": "155,100Hz,5:root mean square, zero crossing rate,moving window average,kurtosis and power spectral entropy BIBREF0 .", "status": 200, "exact": false, "f1": 0.875, "citations": 1, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "5ed02ae6c534cd49d405489990f0e4ba0330ff1b", "prediction": "yes", "status": 200, "exact": false, "f1": 0.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "f2bcfdbebb418e7da165c19b8c7167719432ee48", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "52faf319e37aa15fff1ab47f634a5a584dc42e75", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "9c2cacf77041e02d38f92a4c490df1e04552f96f", "prediction": "yes", "status": 200, "exact": true, "f1": 1.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "20632fc4d2b693b5aabfbbc99ee5c1e9fc485dea", "prediction": "text, graphics, arrows, image constant, titles describing the entire diagram and other diagram elements such as generic diagram elements like section headers, captions, footnotes and tables and diagrams within diagrams", "status": 200, "exact": false, "f1": 0.10526315789473684, "citations": 1, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "7ff7c286d3118a8be5688e2d18e9a56fe83679ad", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "9b868c7d17852f46a8fe725f24cb9548fdbd2b05", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "qasper", "id": "84765903b8c7234ca2919d0a40e3c6a5bcedf45d", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ab3b0bf5542992ade7c6e39", "prediction": "1999,", "status": 200, "exact": true, "f1": 1.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ab56e32554299637185c594", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ab6d09255429954757d337d", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5a75e05c55429976ec32bc5f", "prediction": "9,984", "status": 200, "exact": true, "f1": 1.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ab3e45655429976abd1bcd4", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ab29c24554299449642c932", "prediction": "true,", "status": 200, "exact": false, "f1": 0.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ae0d4c9554299603e418468", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5a8133725542995ce29dcbdb", "prediction": "Robert Erskine Childers,", "status": 200, "exact": false, "f1": 0.8571428571428571, "citations": 1, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ae7a8175542993210983ed8", "prediction": "Sergio P\u00e9rez Mendoza (    ; born 26 January 1990) also known as \"Checo\" P\u00e9rez, is a Mexican racing driver, currently driving for Force India. Sergio P\u00e9rez, the only other Mexican to finish on the podium, currently races with Sahara Force India F1 Team .", "status": 200, "exact": false, "f1": 0.0, "citations": 1, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ae6050f55429929b0807a5e", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5adddccd5542997dc7907069", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}
+{"dataset": "hotpot", "id": "5ae2070a5542994d89d5b313", "prediction": "", "status": 200, "exact": false, "f1": 0.0, "citations": 0, "quotes_verbatim": true}

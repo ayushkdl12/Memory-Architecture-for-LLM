@@ -176,3 +176,20 @@ def test_chat_versions_changed_fact(stubbed_app):
         if a["attribute"] == "language"
     ]
     assert lang[0]["value"] == "Go"
+
+
+def test_system_modes_record_only_their_actual_retrieval(stubbed_app):
+    app, stub = stubbed_app
+    client = TestClient(app)
+    sid = client.post("/api/sessions", json={"title": "Mode test"}).json()["session_id"]
+    for mode, text in [("none", "My code is Willow."), ("vector", "What code did I give you?")]:
+        response = client.post("/api/chat", json={"session_id":sid,"memory_mode":mode,"text":text})
+        assert '"type": "done"' in response.text
+        trace = client.get(f"/api/sessions/{sid}/memory-view",params={"mode":mode}).json()
+        assert trace["query"] == text
+        if mode == "none":
+            assert trace["stored"] == trace["candidates"] == [] and trace["context"] == ""
+        else:
+            assert [r["text"] for r in trace["candidates"]] == ["My code is Willow."]
+            assert trace["context"] == "My code is Willow."
+    assert stub.calls == 0

@@ -1,7 +1,15 @@
-.page {max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; height: 100dvh; overflow-y: auto;}
-.page fieldset {border: 1px solid #cdd4dc; border-radius: .6rem; padding: 1rem;}
-.page label {display: grid; gap: .25rem; margin: .75rem 0; font-weight: 600;}
-.page input, .page select, .page button {font: inherit; padding: .4rem .65rem;}
-.page button {margin: .25rem .5rem .25rem 0; cursor: pointer;}
-.page article {padding: 1rem 0; border-bottom: 1px solid #cdd4dc;}
-.page blockquote {border-left: 3px solid #8397aa; padding-left: 1rem; margin-left: 0;}
+.page {flex:1;min-width:0;overflow:auto;padding:clamp(20px,4vw,64px);line-height:1.55;background:var(--bg);}
+.page > * {max-width:780px;margin-inline:auto;}
+.page h1 {font-size:clamp(32px,4vw,50px);letter-spacing:-.055em;line-height:1.08;font-weight:550;margin-block:4px 28px;}
+.page fieldset {min-width:0;background:white;border:1px solid var(--border);border-radius:16px;padding:clamp(16px,3vw,30px);}
+.page label {display:grid;gap:6px;margin:12px 0;color:#34485f;font-size:14px;font-weight:600;}
+.page input,.page select,.page button {font:inherit;border-radius:8px;padding:9px 12px;border:1px solid var(--border);min-width:0;}
+.page input,.page select {background:#f7f9fd;color:var(--text);}
+.page input[type=file]::file-selector-button {background:#e1e6fc;color:#29396e;padding:7px 12px;border:none;border-radius:5px;margin-right:10px;}
+.page button {background:white;color:#344665;margin:3px 8px 3px 0;}
+.page form button {background:#424ab3;color:white;}
+.page button:disabled {opacity:.55;cursor:default;}
+.page button:hover:not(:disabled){border-color:#828cd5;}
+.page article {padding:16px 0;border-bottom:1px solid var(--border);}
+.page blockquote {border-left:3px solid #a4afe3;padding-left:16px;margin-left:0;color:var(--muted);}
+.page summary {cursor:pointer;color:var(--accent);}
