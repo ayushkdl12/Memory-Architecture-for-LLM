@@ -1167,3 +1167,38 @@ table tr.clickable:hover {
 .settings-dialog::backdrop {background:#19233865;}
 @media(min-width:761px){.chat-workspace.rail-hidden > .workspace-rail {display:none;}}
 @media(max-width:760px){.sidebar-toggle{display:none;}.chat-workspace .header-actions{gap:3px;}.chat-workspace .header-btn{padding:6px;}}
+.chat-inspector form {display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-block:12px;}
+.chat-inspector form label {display:grid;gap:4px;flex:1;}
+.chat-inspector form input,.chat-inspector form button {border:1px solid #b9c3d5;border-radius:8px;padding:8px;color:inherit;background:white;}
+.chat-inspector pre {white-space:pre-wrap;overflow-wrap:anywhere;}
+
+/* Bring the composer into the welcome view, then anchor it below the transcript. */
+.chat-workspace .fresh-chat {overflow-y:auto;}
+.fresh-chat .messages:has(.empty) {flex:0 0 auto;margin-top:auto;padding:22px 16px 0;overflow:visible;}
+.fresh-chat .empty {padding:0 0 22px;}
+.fresh-chat .composer {margin-bottom:auto;}
+.chat-workspace .fresh-chat .memory-print {width:136px;}
+.chat-workspace .composer-row {border-radius:24px;background:#fbfcfd;}
+.chat-workspace .composer textarea {field-sizing:content;max-height:9em;line-height:1.5;}
+.chat-workspace .composer-row > button:last-child {background:#28645f;}
+.chat-workspace .composer-row > button:last-child:disabled {background:#d6e2e0;color:#445c59;}
+.chat-workspace .prompt-options {gap:7px;margin-top:14px;}
+.chat-workspace .prompt-options button {font-size:12px;background:transparent;}
+@media(max-height:540px){.fresh-chat .memory-print {display:none;}}
+
+.history-scroll {min-height:0;overflow-y:auto;}
+.dataset-group {padding:2px 4px;color:#dae3ec;}
+.dataset-group summary {cursor:pointer;padding:7px 3px;font-size:14px;}
+.dataset-group small {display:block;margin-left:16px;font-size:11px;color:#b6c6d7;}
+.dataset-group button {display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;border-radius:8px;padding:7px 12px;}
+.dataset-group button small {margin-left:0;}
+.dataset-group button:is(:hover,[aria-current=page]) {background:#354961;}
+.dataset-transcript {padding:24px max(15px,calc((100% - 730px)/2));}
+.dataset-transcript header,.dataset-transcript footer {padding:15px 0;color:var(--muted);}
+.dataset-transcript h1 {color:var(--text);font-size:clamp(26px,4vw,38px);}
+.archive-turn {width:fit-content;max-width:88%;margin:16px 0;}
+.archive-turn small {color:#516073;font-weight:600;}
+.archive-turn p {background:#eff3f6;border-radius:14px;padding:10px 14px;margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.archive-turn.first-speaker {margin-left:auto;}
+.archive-turn.first-speaker p {background:#e6f1ec;}
+.archive-turn .source-caption {font-size:13px;color:#42576a;}

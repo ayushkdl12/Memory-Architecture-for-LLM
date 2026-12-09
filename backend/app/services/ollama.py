@@ -103,6 +103,16 @@ class OllamaLLM:
         return _parse_json(text)
 
     # -- embeddings --------------------------------------------------------------
+    def embedding_cache_key(self):
+        try:
+            response = self.http.get("/api/tags")
+            response.raise_for_status()
+        except httpx.HTTPError:
+            return None
+        name = self.embed_model if ":" in self.embed_model else self.embed_model + ":latest"
+        digest = next((m["digest"] for m in response.json()["models"] if m["name"] == name), None)
+        return f"ollama/{name}/{digest}" if digest else None
+
     def embed(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []

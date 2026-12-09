@@ -1,6 +1,8 @@
 "use client";
 
+import MatchedComparison from "./MatchedComparison";
 import MemoryInspector, {ModePicker, modes} from "./MemoryInspector";
+import {HistoryGroups, Transcript} from "./LoCoMoHistory";
 import WorkspaceNav from "./WorkspaceNav";
 import MemoryPrint from "./MemoryPrint";
 
@@ -104,7 +106,7 @@ function ArtifactPanel({ artifact, onClose }) {
   if (language === "html") {
     body = <iframe sandbox="" srcDoc={code} className="artifact-frame" title="artifact" />;
   } else if (language === "svg") {
-    body = <div dangerouslySetInnerHTML={{ __html: code }} className="artifact-svg" />;
+    body = <iframe sandbox="" referrerPolicy="no-referrer" srcDoc={'<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">' + code} className="artifact-frame" title="SVG preview" />;
   } else {
     let highlighted = null;
     try {
@@ -180,12 +182,15 @@ function SettingsModal({ value, onClose, onSave, compact, setCompact }) {
   );
 }
 
-function Nav({ sessions, currentId, onSelect, onNew, onDelete, search, setSearch }) {
+function Nav({ sessions, currentId, onSelect, onNew, onDelete, search, setSearch, groups, archive, setArchive, archiveError }) {
   return (
     <WorkspaceNav onNew={onNew}>
       <input className="chat-search" aria-label="Search conversations" placeholder="Search conversations" value={search} onChange={e=>setSearch(e.target.value)} />
-      <h2 className="history-label">Conversations</h2>
-      <div className="sessions">
+      <div className="sessions history-scroll">
+        <h2 className="history-label">LoCoMo history</h2>
+        {archiveError && <p role="alert">{archiveError}</p>}
+        <HistoryGroups groups={groups} selected={archive} search={search} onSelect={setArchive}/>
+        <h2 className="history-label">Your conversations</h2>
         {sessions.length === 0 && (
           <div className="muted" style={{ padding: 12, fontSize: 13 }}>
             No conversations yet.
@@ -207,6 +212,15 @@ function Nav({ sessions, currentId, onSelect, onNew, onDelete, search, setSearch
 
 export default function ChatPage() {
 
+  const [groups, setGroups] = useState([]);
+  const [archive, setArchive] = useState(null);
+  const [archiveError, setArchiveError] = useState("");
+  useEffect(() => {
+    fetch("/locomo-history.json").then(r => {
+      if (!r.ok) throw Error("Could not load LoCoMo history.");
+      return r.json();
+    }).then(setGroups).catch(e => setArchiveError(e.message));
+  }, []);
   const [railHidden,setRailHidden] = useState(false);
   const [compact,setCompact] = useState(false);
   useEffect(()=>{setCompact(localStorage.getItem("chat-compact")==="true");},[]);
@@ -394,27 +408,30 @@ export default function ChatPage() {
       <Nav
         search={sessionSearch} setSearch={setSessionSearch}
         sessions={sessions}
-        currentId={currentId}
-        onSelect={selectSession}
-        onNew={newChat}
+        currentId={archive ? null : currentId}
+        groups={groups} archive={archive} setArchive={setArchive} archiveError={archiveError}
+        onSelect={id => {setArchive(null); selectSession(id);}}
+        onNew={() => {setArchive(null); newChat();}}
         onDelete={handleDelete}
       />
-      <main className="main">
+      <main className={"main" + (!archive && !messages.length && !inspect ? " fresh-chat" : "")}>
         <div className="chat-header">
           <button className="sidebar-toggle" aria-label={railHidden ? "Open sidebar" : "Close sidebar"} aria-expanded={!railHidden} onClick={()=>setRailHidden(!railHidden)}>☰</button>
-          <span className="chat-title">{sessions.find(s => s.session_id === currentId)?.title || "New conversation"}</span>
-          <span className="header-actions">
+          <span className="chat-title">{archive ? "LoCoMo · " + archive.group.id + " · Session " + archive.session.number : sessions.find(s => s.session_id === currentId)?.title || "New conversation"}</span>
+          {!archive && <span className="header-actions">
             <button className="header-btn" aria-expanded={inspect} onClick={()=>setInspect(!inspect)}>
               {modes.find(([id])=>id===mode)[1]} ▾
             </button>
             <button className="header-btn" onClick={() => setShowSettings(true)}>Settings</button>
-          </span>
+          </span>}
         </div>
 
+        {archive ? <Transcript key={archive.group.id+"-"+archive.session.number} {...archive}/> : <>
         {inspect && <section className="chat-inspector" aria-label="Chat memory settings">
           <ModePicker mode={mode} onChange={setMode} disabled={streaming}/>
           <p className="inspector-note">Applies to your next message. Stored items are scoped to this chat. Retrieval shows the latest recorded request in this mode.</p>
           {view?.error ? <p role="alert">{view.error}</p> : view ? <MemoryInspector mode={mode} {...view}/> : <p>Loading memory…</p>}
+          {currentId && <MatchedComparison key={currentId} sessionId={currentId}/>}
         </section>}
         <div className="messages">
           {messages.length === 0 && (
@@ -422,11 +439,7 @@ export default function ChatPage() {
               <MemoryPrint />
               <h1>What’s on your mind?</h1>
               <p>Start with a question, or tell me something to remember.</p>
-              <div className="prompt-options">{[
-                ["Recall a memory", "What do you remember about me?"],
-                ["Set a goal", "My next goal is "],
-                ["Save a preference", "I prefer "]
-              ].map(([label, draft]) => <button key={label} onClick={() => {setInput(draft); inputRef.current?.focus();}}>{label}</button>)}</div>
+
             </div>
           )}
           {messages.map((m, i) => (
@@ -513,7 +526,13 @@ export default function ChatPage() {
               {streaming ? "…" : "↑"}
             </button>
           </div>
+          {!messages.length && (<div className="prompt-options">{[
+                ["Recall a memory", "What do you remember about me?"],
+                ["Set a goal", "My next goal is "],
+                ["Save a preference", "I prefer "]
+              ].map(([label, draft]) => <button key={label} onClick={() => {setInput(draft); inputRef.current?.focus();}}>{label}</button>)}</div>)}
         </div>
+        </>}
       </main>
 
       {showSettings && (

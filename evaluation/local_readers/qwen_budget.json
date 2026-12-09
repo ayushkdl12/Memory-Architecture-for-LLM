@@ -1,0 +1,47 @@
+[
+  {
+    "case": "radio-night",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "arm": "none",
+    "context": "",
+    "question": "Where does our radio club broadcast from now?",
+    "reference": "Atlas Hall",
+    "answer": "Unknown  \n\n**Reason**: The question refers to \"our radio club\" without specifying which club (e.g., local, national, or organizational). Radio clubs (e.g., ham radio clubs, community stations) have varying broadcast locations that depend on the specific club and current operations. Without context identifying *which* radio club the user means, it is impossible to determine the current broadcast location. Current facts do not provide a universal \"our\" radio club.",
+    "cap": 1024,
+    "stop": "stop",
+    "generated_tokens": 468,
+    "correct": false,
+    "stale": false
+  },
+  {
+    "case": "radio-night",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "arm": "vector",
+    "context": "Session 2: Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?\nSession 1: Our radio club broadcasts from Juniper House.",
+    "question": "Where does our radio club broadcast from now?",
+    "reference": "Atlas Hall",
+    "answer": "Atlas Hall  \n\n*(Based on Session 2: \"Our radio club has moved its broadcast site to Atlas Hall.\" This is the most recent and specific update provided in the context.)*",
+    "cap": 1024,
+    "stop": "stop",
+    "generated_tokens": 308,
+    "correct": true,
+    "stale": false
+  },
+  {
+    "case": "radio-night",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "arm": "architecture",
+    "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): Our radio club has moved its broadcast site to Atlas Hall.\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The location where the radio club broadcasts.\n</memory context>",
+    "question": "Where does our radio club broadcast from now?",
+    "reference": "Atlas Hall",
+    "answer": "Unknown",
+    "cap": 1024,
+    "stop": "stop",
+    "generated_tokens": 550,
+    "correct": false,
+    "stale": false
+  }
+]

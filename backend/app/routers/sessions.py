@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..demo import demo_user_id, get_or_create_demo_user
 from ..models import ChatSession, Message
-from ..schemas import MessageOut, SessionCreate, SessionOut
+from ..schemas import ComparisonRequest, MessageOut, SessionCreate, SessionOut
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
@@ -117,3 +117,17 @@ def session_memory_view(session_id: uuid.UUID, mode: Literal["none", "vector", "
                 if atom and atom.user_id == session.user_id:
                     candidates.append(atom_item(atom))
     return dict(stored=stored, candidates=candidates, query=query, context=context)
+
+
+@router.post("/{session_id}/compare")
+def compare_session(session_id: uuid.UUID, body: ComparisonRequest, db: Session = Depends(get_db)):
+    from ..provider import get_llm
+    from ..services.comparison import compare
+
+    session = _get_session(db, session_id)
+    if session.user_id != demo_user_id():
+        raise HTTPException(status_code=404, detail="session not found")
+    try:
+        return compare(db, session_id, body.question, get_llm())
+    finally:
+        db.rollback()

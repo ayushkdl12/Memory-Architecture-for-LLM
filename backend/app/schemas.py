@@ -37,6 +37,10 @@ class ChatTurn(BaseModel):
     content: str
 
 
+class ComparisonRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=4000)
+
+
 class ChatRequest(BaseModel):
     memory_mode: Literal["none", "vector", "architecture"] = "architecture"
     session_id: uuid.UUID | None = None
@@ -93,6 +97,7 @@ class AtomCreated(BaseModel):
 
 
 class AtomOut(BaseModel):
+    source_quote: str | None = None
     memory_id: uuid.UUID
     memory_type: str
     category: str

@@ -150,6 +150,9 @@ def update_atom(
 ):
     row = _owned_atom(db, memory_id)
     data = body.model_dump(exclude_unset=True)
+    if any(key in data and data[key] != getattr(row, key)
+           for key in ("memory_type", "subject", "attribute", "value", "content")):
+        row.source_quote = None
     for key, value in data.items():
         setattr(row, key, value)
     # Keep the confirmation flag in sync with the confidence rule (R.2):

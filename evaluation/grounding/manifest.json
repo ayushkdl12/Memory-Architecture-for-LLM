@@ -1,0 +1,15 @@
+{
+  "models": {
+    "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  "platform": "arm64",
+  "files_sha256": {
+    "evaluation/grounding/cases.json": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+    "evaluation/grounding/experiment.py": "84d349e4f0dff4e0a110955ba4118a9cde8fd37980efd852e09c8d4d2be53f49",
+    "backend/app/services/extractor.py": "16bb30cde2f669e231d90c5cbd42ba76b8678b8420b5285b4475770a49996430",
+    "backend/app/services/temporal.py": "ed2d0ff2e2d96a3134764d26fef629d07ddcf9e87392084296f9fd7bcce7f6ea",
+    "backend/app/services/retrieval.py": "3d6696eb8a8a0587fc663be7439676bfa01b07ffe89ff138ef47eabdc3a05c18",
+    "backend/app/services/context.py": "916827d293622af9c6079eb588c1158123ca2036bab2facc66c8b2226c8cdec2"
+  }
+}

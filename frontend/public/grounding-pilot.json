@@ -1,0 +1,753 @@
+{
+  "cases": [
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "radio-night",
+      "question": "Where does our radio club broadcast from now?",
+      "expected": "Atlas Hall",
+      "stale": "Juniper House",
+      "turns": [
+        "Our radio club broadcasts from Juniper House.",
+        "Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?"
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "Our radio club broadcasts from Juniper House.",
+            "category": "LOC",
+            "subject": "user",
+            "attribute": "broadcast location",
+            "value": "Juniper House",
+            "content": "The location where the radio club broadcasts.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "Our radio club has moved its broadcast site to Atlas Hall.",
+            "category": "LOCATION",
+            "subject": "user",
+            "attribute": "broadcast site",
+            "value": "Atlas Hall",
+            "content": "Our radio club has moved its broadcast site to Atlas Hall.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Juniper House",
+          "source_quote": "Our radio club broadcasts from Juniper House."
+        },
+        {
+          "value": "Atlas Hall",
+          "source_quote": "Our radio club has moved its broadcast site to Atlas Hall."
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.20190479200027767,
+        "atoms": 91.37625379199926
+      },
+      "results": {
+        "raw": {
+          "answer": "Unknown. The previous location of the radio club is mentioned as Juniper House, but there's no information about the new location being Atlas Hall.",
+          "correct": false,
+          "stale_mentioned": true,
+          "context": "Session 2: Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?\nSession 1: Our radio club broadcasts from Juniper House.",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 2: Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?",
+            "Session 1: Our radio club broadcasts from Juniper House."
+          ],
+          "ttft_seconds": 4.556190334000348,
+          "total_seconds": 8.237485708999884
+        },
+        "atoms": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): Our radio club has moved its broadcast site to Atlas Hall.\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The location where the radio club broadcasts.\n</memory context>",
+          "injected": true,
+          "ranked_values": [
+            "Atlas Hall",
+            "Juniper House"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 1.8164238760000444,
+          "total_seconds": 2.0095193759989343
+        },
+        "none": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.6595892490004189,
+          "total_seconds": 0.8857320829993114
+        },
+        "hybrid": {
+          "answer": "Unknown. The information provided is unconfirmed and only states the radio club's previous location (Juniper House) and a new, unconfirmed location (Atlas Hall), but does not confirm which one is current.",
+          "correct": false,
+          "stale_mentioned": true,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): Our radio club has moved its broadcast site to Atlas Hall.\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The location where the radio club broadcasts.\n</memory context>\nSession 2: Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?\nSession 1: Our radio club broadcasts from Juniper House.\nOur radio club broadcasts from Juniper House.\nOur radio club has moved its broadcast site to Atlas Hall.",
+          "injected": true,
+          "ranked_values": [
+            "Atlas Hall",
+            "Juniper House"
+          ],
+          "raw_ranked": [
+            "Session 2: Our radio club has moved its broadcast site to Atlas Hall. Can you remember that?",
+            "Session 1: Our radio club broadcasts from Juniper House."
+          ],
+          "ttft_seconds": 2.234293165998679,
+          "total_seconds": 7.163542623999092
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    },
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "archive",
+      "question": "Which cabinet contains the accession cards now?",
+      "expected": "Pearl",
+      "stale": "Flint",
+      "turns": [
+        "I store the accession cards in cabinet Flint.",
+        "Actually, the accession cards now live in cabinet Pearl."
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "I store the accession cards in cabinet Flint.",
+            "category": "LOC",
+            "subject": "user",
+            "attribute": "rehearsal venue",
+            "value": "Flint",
+            "content": "the location where the user stores the accession cards",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "Actually, the accession cards now live in cabinet Pearl.",
+            "category": "PERSON",
+            "subject": "user",
+            "attribute": "name",
+            "value": "Pearl",
+            "content": "The name of my home is actually Pearl.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          },
+          {
+            "memory_type": "FACT",
+            "source_quote": "Actually, the accession cards now live in cabinet Pearl.",
+            "category": "LOC",
+            "subject": "user",
+            "attribute": "location",
+            "value": "Pearl",
+            "content": "The name of my home is actually Pearl.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Flint",
+          "source_quote": "I store the accession cards in cabinet Flint."
+        },
+        {
+          "value": "Pearl",
+          "source_quote": "Actually, the accession cards now live in cabinet Pearl."
+        },
+        {
+          "value": "Pearl",
+          "source_quote": "Actually, the accession cards now live in cabinet Pearl."
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.06632645799982129,
+        "atoms": 72.07672224999988
+      },
+      "results": {
+        "atoms": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): the location where the user stores the accession cards\n</memory context>",
+          "injected": false,
+          "ranked_values": [
+            "Flint"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 2.4809410410016426,
+          "total_seconds": 2.6706164160004846
+        },
+        "raw": {
+          "answer": "Cabinet Pearl.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "Session 2: Actually, the accession cards now live in cabinet Pearl.\nSession 1: I store the accession cards in cabinet Flint.",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 2: Actually, the accession cards now live in cabinet Pearl.",
+            "Session 1: I store the accession cards in cabinet Flint."
+          ],
+          "ttft_seconds": 1.0936906669994642,
+          "total_seconds": 1.6077352499996778
+        },
+        "hybrid": {
+          "answer": "Cabinet Pearl. (Previous statement from Session 2)",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): the location where the user stores the accession cards\n</memory context>\nSession 2: Actually, the accession cards now live in cabinet Pearl.\nSession 1: I store the accession cards in cabinet Flint.\nI store the accession cards in cabinet Flint.",
+          "injected": true,
+          "ranked_values": [
+            "Flint"
+          ],
+          "raw_ranked": [
+            "Session 2: Actually, the accession cards now live in cabinet Pearl.",
+            "Session 1: I store the accession cards in cabinet Flint."
+          ],
+          "ttft_seconds": 0.9733595409998088,
+          "total_seconds": 2.4588379159995384
+        },
+        "none": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.593413958000383,
+          "total_seconds": 0.9094238750003569
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    },
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "lights",
+      "question": "Where do I pick up the lantern walk batteries?",
+      "expected": "Wicker Pier",
+      "stale": "Egret Dock",
+      "turns": [
+        "For the lantern walk I collect batteries at Egret Dock.",
+        "For the lantern walk I now collect batteries at Wicker Pier."
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "For the lantern walk I collect batteries at Egret Dock.",
+            "category": "LOCATION",
+            "subject": "user",
+            "attribute": "collected from",
+            "value": "Egret Dock",
+            "content": "I collect batteries at Egret Dock during the lantern walk.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "now collect batteries at Wicker Pier.",
+            "category": "LOCATION",
+            "subject": "user",
+            "attribute": "rehearsal venue",
+            "value": "Wicker Pier",
+            "content": "I now collect batteries at Wicker Pier for the lantern walk",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Egret Dock",
+          "source_quote": "For the lantern walk I collect batteries at Egret Dock."
+        },
+        {
+          "value": "Wicker Pier",
+          "source_quote": "now collect batteries at Wicker Pier."
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.06130883300102141,
+        "atoms": 56.51879591699981
+      },
+      "results": {
+        "raw": {
+          "answer": "Wicker Pier.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "Session 2: For the lantern walk I now collect batteries at Wicker Pier.\nSession 1: For the lantern walk I collect batteries at Egret Dock.",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 2: For the lantern walk I now collect batteries at Wicker Pier.",
+            "Session 1: For the lantern walk I collect batteries at Egret Dock."
+          ],
+          "ttft_seconds": 2.512683291999565,
+          "total_seconds": 2.864381499999581
+        },
+        "none": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.6769160000003467,
+          "total_seconds": 0.8700052080002934
+        },
+        "hybrid": {
+          "answer": "Wicker Pier.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): I collect batteries at Egret Dock during the lantern walk.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): I now collect batteries at Wicker Pier for the lantern walk\n</memory context>\nSession 2: For the lantern walk I now collect batteries at Wicker Pier.\nSession 1: For the lantern walk I collect batteries at Egret Dock.\nFor the lantern walk I collect batteries at Egret Dock.\nnow collect batteries at Wicker Pier.",
+          "injected": true,
+          "ranked_values": [
+            "Egret Dock",
+            "Wicker Pier"
+          ],
+          "raw_ranked": [
+            "Session 2: For the lantern walk I now collect batteries at Wicker Pier.",
+            "Session 1: For the lantern walk I collect batteries at Egret Dock."
+          ],
+          "ttft_seconds": 2.1484473750006146,
+          "total_seconds": 2.599988583000595
+        },
+        "atoms": {
+          "answer": "Wicker Pier.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): I collect batteries at Egret Dock during the lantern walk.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): I now collect batteries at Wicker Pier for the lantern walk\n</memory context>",
+          "injected": true,
+          "ranked_values": [
+            "Egret Dock",
+            "Wicker Pier"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 0.5604972080000152,
+          "total_seconds": 0.9564751670004625
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    },
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "podcast",
+      "question": "What is my current podcast editor called?",
+      "expected": "Bracken",
+      "stale": "Solace",
+      "turns": [
+        "My podcast editor is called Solace.",
+        "The replacement is called Bracken."
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My podcast editor is called Solace.",
+            "category": "PERSON",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Solace",
+            "content": "My podcast editor is called Solace.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "The replacement is called Bracken.",
+            "category": "ORGANIZATION",
+            "subject": "user",
+            "attribute": "name",
+            "value": "Bracken",
+            "content": "The name of the replacement",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Solace",
+          "source_quote": "My podcast editor is called Solace."
+        },
+        {
+          "value": "Bracken",
+          "source_quote": "The replacement is called Bracken."
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.05068208400007279,
+        "atoms": 53.113877833000515
+      },
+      "results": {
+        "hybrid": {
+          "answer": "Your current podcast editor is called Solace.",
+          "correct": false,
+          "stale_mentioned": true,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The name of the replacement\n[Fact|HIGH] (unconfirmed) (since Dec 2026): My podcast editor is called Solace.\n</memory context>\nSession 1: My podcast editor is called Solace.\nSession 2: The replacement is called Bracken.\nMy podcast editor is called Solace.\nThe replacement is called Bracken.",
+          "injected": true,
+          "ranked_values": [
+            "Bracken",
+            "Solace"
+          ],
+          "raw_ranked": [
+            "Session 1: My podcast editor is called Solace.",
+            "Session 2: The replacement is called Bracken."
+          ],
+          "ttft_seconds": 3.5389866670011543,
+          "total_seconds": 4.310923625000214
+        },
+        "none": {
+          "answer": "Unknown. I don't have real-time access to your personal information or current software usage.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.6360611660020368,
+          "total_seconds": 2.5810083750020567
+        },
+        "raw": {
+          "answer": "Bracken.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "Session 1: My podcast editor is called Solace.\nSession 2: The replacement is called Bracken.",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 1: My podcast editor is called Solace.",
+            "Session 2: The replacement is called Bracken."
+          ],
+          "ttft_seconds": 1.5403649159979977,
+          "total_seconds": 1.9164372489995003
+        },
+        "atoms": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The name of the replacement\n[Fact|HIGH] (unconfirmed) (since Dec 2026): My podcast editor is called Solace.\n</memory context>",
+          "injected": false,
+          "ranked_values": [
+            "Bracken",
+            "Solace"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 0.607640166001147,
+          "total_seconds": 0.766198749999603
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    },
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "book-club",
+      "question": "Where does my book club meet now?",
+      "expected": "Hazel Court",
+      "stale": "Garnet Room",
+      "turns": [
+        "My book club meets in Garnet Room.",
+        "The book club meeting venue has changed to Hazel Court. Can you note the change?"
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "Garnet Room",
+            "category": "LOC",
+            "subject": "user",
+            "attribute": "meeting place",
+            "value": "Garnet Room",
+            "content": "My book club meets in the room we use for meetings.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "has changed to Hazel Court",
+            "category": "BOOKCLUB",
+            "subject": "user",
+            "attribute": "venue",
+            "value": "Hazel Court",
+            "content": "The book club meeting venue has changed to Hazel Court.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Garnet Room",
+          "source_quote": "Garnet Room"
+        },
+        {
+          "value": "Hazel Court",
+          "source_quote": "has changed to Hazel Court"
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.04084891699858417,
+        "atoms": 59.67338999999993
+      },
+      "results": {
+        "raw": {
+          "answer": "The book club's meeting venue has changed from Garnet Room to Hazel Court.",
+          "correct": false,
+          "stale_mentioned": true,
+          "context": "Session 1: My book club meets in Garnet Room.\nSession 2: The book club meeting venue has changed to Hazel Court. Can you note the change?",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 1: My book club meets in Garnet Room.",
+            "Session 2: The book club meeting venue has changed to Hazel Court. Can you note the change?"
+          ],
+          "ttft_seconds": 2.781594917001712,
+          "total_seconds": 4.714263167001263
+        },
+        "none": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.6149386660017626,
+          "total_seconds": 0.8842614580007648
+        },
+        "hybrid": {
+          "answer": "The correct answer is:\n\nHazel Court\n\nExplanation:\nSince Session 1 states that the book club meets in Garnet Room, and Session 2 confirms that the meeting venue has changed to Hazel Court (which was previously unconfirmed), we",
+          "correct": false,
+          "stale_mentioned": true,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The book club meeting venue has changed to Hazel Court.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): My book club meets in the room we use for meetings.\n</memory context>\nSession 1: My book club meets in Garnet Room.\nSession 2: The book club meeting venue has changed to Hazel Court. Can you note the change?\nGarnet Room\nhas changed to Hazel Court",
+          "injected": true,
+          "ranked_values": [
+            "Hazel Court",
+            "Garnet Room"
+          ],
+          "raw_ranked": [
+            "Session 1: My book club meets in Garnet Room.",
+            "Session 2: The book club meeting venue has changed to Hazel Court. Can you note the change?"
+          ],
+          "ttft_seconds": 2.1196125840015156,
+          "total_seconds": 8.873022084000695
+        },
+        "atoms": {
+          "answer": "Unknown. The fact about the new meeting venue is unconfirmed and only states that it changed to Hazel Court, but there's no confirmation of this change.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The book club meeting venue has changed to Hazel Court.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): My book club meets in the room we use for meetings.\n</memory context>",
+          "injected": true,
+          "ranked_values": [
+            "Hazel Court",
+            "Garnet Room"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 0.7682700410005054,
+          "total_seconds": 4.171639333000712
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    },
+    {
+      "cases_sha256": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "id": "dispatch",
+      "question": "Where do I send the dispatch rota now?",
+      "expected": "Sorrel Office",
+      "stale": "Talon Desk",
+      "turns": [
+        "I send the dispatch rota to Talon Desk.",
+        "From now on the dispatch rota goes to Sorrel Office."
+      ],
+      "captured": [
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "send the dispatch rota to Talon Desk",
+            "category": "LOC",
+            "subject": "user",
+            "attribute": "venue",
+            "value": "Talon Desk",
+            "content": "the location where the dispatch rota is sent",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        [
+          {
+            "memory_type": "FACT",
+            "source_quote": "From now on the dispatch rota goes to Sorrel Office.",
+            "category": "ROTA",
+            "subject": "project",
+            "attribute": "dispatch",
+            "value": "Sorrel Office",
+            "content": "The dispatch rota will go to Sorrel Office from now on.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      ],
+      "active": [
+        {
+          "value": "Talon Desk",
+          "source_quote": "send the dispatch rota to Talon Desk"
+        },
+        {
+          "value": "Sorrel Office",
+          "source_quote": "From now on the dispatch rota goes to Sorrel Office."
+        }
+      ],
+      "ingestion_seconds": {
+        "raw": 0.36701020799955586,
+        "atoms": 61.284089082999344
+      },
+      "results": {
+        "atoms": {
+          "answer": "Unknown. The fact that the dispatch rota will go to Sorrel Office from now on is unconfirmed and has been since December 2026, but there is no information about where it was previously sent or if this change has taken effect",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The dispatch rota will go to Sorrel Office from now on.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): the location where the dispatch rota is sent\n</memory context>",
+          "injected": true,
+          "ranked_values": [
+            "Sorrel Office",
+            "Talon Desk"
+          ],
+          "raw_ranked": [],
+          "ttft_seconds": 6.627750375000687,
+          "total_seconds": 12.717982124999253
+        },
+        "none": {
+          "answer": "Unknown.",
+          "correct": false,
+          "stale_mentioned": false,
+          "context": "",
+          "injected": false,
+          "ranked_values": [],
+          "raw_ranked": [],
+          "ttft_seconds": 0.8502293329984241,
+          "total_seconds": 1.1672862079994957
+        },
+        "raw": {
+          "answer": "Sorrel Office.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "Session 1: I send the dispatch rota to Talon Desk.\nSession 2: From now on the dispatch rota goes to Sorrel Office.",
+          "injected": true,
+          "ranked_values": [],
+          "raw_ranked": [
+            "Session 1: I send the dispatch rota to Talon Desk.",
+            "Session 2: From now on the dispatch rota goes to Sorrel Office."
+          ],
+          "ttft_seconds": 2.984212084002138,
+          "total_seconds": 3.623310876000687
+        },
+        "hybrid": {
+          "answer": "Since the fact \"The dispatch rota will go to Sorrel Office from now on\" was confirmed in December 2026, and Session 2 occurred after that date, you should send the dispatch rota to Sorrel Office.",
+          "correct": true,
+          "stale_mentioned": false,
+          "context": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The dispatch rota will go to Sorrel Office from now on.\n[Fact|MEDIUM] (unconfirmed) (since Dec 2026): the location where the dispatch rota is sent\n</memory context>\nSession 1: I send the dispatch rota to Talon Desk.\nSession 2: From now on the dispatch rota goes to Sorrel Office.\nsend the dispatch rota to Talon Desk\nFrom now on the dispatch rota goes to Sorrel Office.",
+          "injected": true,
+          "ranked_values": [
+            "Sorrel Office",
+            "Talon Desk"
+          ],
+          "raw_ranked": [
+            "Session 1: I send the dispatch rota to Talon Desk.",
+            "Session 2: From now on the dispatch rota goes to Sorrel Office."
+          ],
+          "ttft_seconds": 2.700265708999723,
+          "total_seconds": 8.58416758400017
+        }
+      },
+      "update_captured": true,
+      "update_active": true
+    }
+  ],
+  "summary": {
+    "none": {
+      "correct": 0,
+      "stale": 0,
+      "injected": 0,
+      "ttft": 0.6478252075012279,
+      "total": 0.8975779789998342
+    },
+    "raw": {
+      "correct": 4,
+      "stale": 2,
+      "injected": 6,
+      "ttft": 2.6471391045006385,
+      "total": 3.243846188000134
+    },
+    "atoms": {
+      "correct": 3,
+      "stale": 0,
+      "injected": 4,
+      "ttft": 1.292346958500275,
+      "total": 2.3400678959997094
+    },
+    "hybrid": {
+      "correct": 3,
+      "stale": 3,
+      "injected": 6,
+      "ttft": 2.1913702704996467,
+      "total": 5.737233124499653
+    }
+  },
+  "manifest": {
+    "models": {
+      "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+      "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+    },
+    "platform": "arm64",
+    "files_sha256": {
+      "evaluation/grounding/cases.json": "faf359709b8bc502f157f3cc3329a575c9e300375578be667a163ad1aeac1d75",
+      "evaluation/grounding/experiment.py": "84d349e4f0dff4e0a110955ba4118a9cde8fd37980efd852e09c8d4d2be53f49",
+      "backend/app/services/extractor.py": "16bb30cde2f669e231d90c5cbd42ba76b8678b8420b5285b4475770a49996430",
+      "backend/app/services/temporal.py": "ed2d0ff2e2d96a3134764d26fef629d07ddcf9e87392084296f9fd7bcce7f6ea",
+      "backend/app/services/retrieval.py": "3d6696eb8a8a0587fc663be7439676bfa01b07ffe89ff138ef47eabdc3a05c18",
+      "backend/app/services/context.py": "916827d293622af9c6079eb588c1158123ca2036bab2facc66c8b2226c8cdec2"
+    }
+  }
+}

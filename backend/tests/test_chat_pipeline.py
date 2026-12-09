@@ -193,3 +193,47 @@ def test_system_modes_record_only_their_actual_retrieval(stubbed_app):
             assert [r["text"] for r in trace["candidates"]] == ["My code is Willow."]
             assert trace["context"] == "My code is Willow."
     assert stub.calls == 0
+
+
+def test_matched_comparison_replays_without_changing_history(stubbed_app):
+    from app.database import SessionLocal
+    from app.models import User
+    from sqlalchemy import select
+    app, _ = stubbed_app
+    client = TestClient(app)
+    sid = client.post("/api/sessions",json={"title":"Matched replay"}).json()["session_id"]
+    client.post("/api/chat",json={"session_id":sid,"memory_mode":"none","text":"My name is Bibek and I prefer Python."})
+    history = client.get(f"/api/sessions/{sid}").json()
+    response = client.post(f"/api/sessions/{sid}/compare",json={"question":"What is my name?"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["source_turns"] == 1
+    assert data["results"]["none"]["context"] == ""
+    for arm in ("raw","atoms","hybrid"):
+        assert "Bibek" in data["results"][arm]["context"]
+        assert len(data["results"][arm]["context"].encode()) <= 768
+    assert client.get(f"/api/sessions/{sid}").json() == history
+    with SessionLocal() as db:
+        assert db.scalar(select(User).where(User.name=="Temporary replay")) is None
+
+
+def test_vector_cache_reuses_embeddings_and_respects_model_version(stubbed_app):
+    app, stub = stubbed_app
+    client = TestClient(app)
+    seen = []
+    embed = stub.embed
+    def record(texts):
+        seen.extend(texts)
+        return embed(texts)
+    stub.embed = record
+    stub.embedding_cache_key = lambda: "test/version-one"
+    sid = client.post("/api/sessions",json={"title":"Embedding cache"}).json()["session_id"]
+    def send(q):
+        assert '"type": "done"' in client.post("/api/chat",json={"session_id":sid,"memory_mode":"vector","text":q}).text
+    send("A saved turn")
+    send("First query")
+    send("Second query")
+    assert seen.count("A saved turn")==1
+    stub.embedding_cache_key = lambda: "test/version-two"
+    send("Third query")
+    assert seen.count("A saved turn")==2

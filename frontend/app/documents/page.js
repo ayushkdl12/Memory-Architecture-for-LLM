@@ -13,12 +13,24 @@ export default function Documents() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState([]);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [mode, setMode] = useState("ask");
+  const [filter, setFilter] = useState("");
+  const selected = docs.find(row => row.doc_id === doc);
+  const visible = docs.filter(row => row.filename.toLowerCase().includes(filter.trim().toLowerCase()));
+
+  function selectDocument(id) {
+    setDoc(id);
+    setQuestion("");
+    setSaved([]);
+    setResult(null);
+    setError("");
+  }
   useEffect(() => {
     api("/documents").then(rows => {
       setDocs(rows);
       setDoc(rows[0]?.doc_id || "");
-    }).catch(e => setError(e.message));
+    }).catch(e => setError(e.message)).finally(() => setBusy(false));
   }, []);
 
   async function run(action) {
@@ -37,7 +49,8 @@ export default function Documents() {
       body.append("file", file);
       const row = await api("/documents/upload", { method: "POST", json: false, body });
       setDocs(await api("/documents"));
-      setDoc(row.doc_id);
+      setFilter("");
+      selectDocument(row.doc_id);
     });
   }
 
@@ -67,26 +80,43 @@ export default function Documents() {
   }
 
   return <div className="app"><WorkspaceNav /><main className={styles.page}>
-    <h1>Study a document</h1>
-    <fieldset disabled={busy}>
-      <label>Upload a document<input type="file" accept=".pdf,.md,.txt,.csv,.json,.py,.js,.sql"
-        onChange={e => { upload(e.target.files[0]); e.target.value = ""; }} /></label>
-      <label>Document<select value={doc} onChange={e => {setDoc(e.target.value); setResult(null);}}>
-        {!docs.length && <option value="">Upload a document to begin</option>}
-        {docs.map(row => <option key={row.doc_id} value={row.doc_id}>{row.filename}</option>)}
-      </select></label>
-      <form onSubmit={e => {e.preventDefault(); study("ask");}}>
-        <label>Question<input value={question} onChange={e => setQuestion(e.target.value)} maxLength={2000} /></label>
-        <button disabled={!doc || !question.trim()}>Ask document</button>
-      </form>
-      <label>Quiz format<select value={quizType} onChange={e => setQuizType(e.target.value)}>
-        {["short answer", "multiple choice", "true or false"].map(v => <option key={v}>{v}</option>)}
-      </select></label>
-      <button disabled={!doc} onClick={() => study("quiz")}>Generate quiz</button>
-      <button disabled={!doc} onClick={() => study("notes")}>Make notes</button>
-    </fieldset>
-    <div aria-live="polite">{busy && "Working…"}{error && <p role="alert">{error}</p>}
-      {result && <section><h2>{result.filename}</h2>
+    <header><h1>Documents</h1></header>
+    <div className={styles.layout}>
+      <aside className={styles.library} aria-label="Document library">
+        <h2>Library <small>{docs.length}</small></h2>
+        <label className={styles.upload}>＋ Upload a file<input disabled={busy} type="file"
+          accept=".pdf,.md,.txt,.csv,.json,.py,.js,.sql"
+          onChange={e => { upload(e.target.files[0]); e.target.value = ""; }} /></label>
+        {docs.length > 0 && <input type="search" aria-label="Search files" placeholder="Search files…" value={filter}
+          onChange={e => setFilter(e.target.value)} />}
+        <div className={styles.files}>{visible.map(row => <button key={row.doc_id}
+          aria-pressed={doc === row.doc_id} disabled={busy} onClick={() => selectDocument(row.doc_id)}>
+          <span>{row.filename}</span><small>{row.char_count.toLocaleString()} characters</small>
+        </button>)}</div>
+        {filter && !visible.length && <p>No matching files.</p>}
+      </aside>
+      <section className={styles.workspace}>
+        {selected ? <>
+          <h2>{selected.filename}</h2>
+          {selected.preview && <details className={styles.preview}><summary>Preview source text</summary><p>{selected.preview}</p></details>}
+          <div className={styles.tools} role="group" aria-label="Study tools">
+            {[["ask","Ask"],["notes","Notes"],["quiz","Quiz"]].map(([id,label]) =>
+              <button key={id} disabled={busy} aria-pressed={mode === id} onClick={() => {
+                if (mode !== id) { setMode(id); setResult(null); setSaved([]); setError(""); }
+              }}>{label}</button>)}
+          </div>
+          <form onSubmit={e => { e.preventDefault(); study(mode); }}>
+            {mode === "ask" && <label>Question about this file<textarea rows={3} placeholder="What would you like to find?"
+              disabled={busy} value={question} onChange={e => setQuestion(e.target.value)} maxLength={2000} /></label>}
+            {mode === "quiz" && <label>Quiz format<select disabled={busy} value={quizType} onChange={e => setQuizType(e.target.value)}>
+              {["short answer","multiple choice","true or false"].map(v => <option key={v}>{v}</option>)}
+            </select></label>}
+            <button disabled={busy || (mode === "ask" && !question.trim())}>
+              {{ask:"Ask document",notes:"Generate study notes",quiz:"Generate quiz"}[mode]}</button>
+          </form>
+        </> : !busy && <><h2>Study your first document</h2><p>Upload a PDF, text file, or source file to ask questions, review passages, or build a quiz.</p></>}
+        <div role="status">{busy && "Working…"}</div>{error && <p role="alert">{error}</p>}
+        {result && <section><h2>{{ask:"Answer",notes:"Study notes",quiz:"Practice quiz"}[result.mode]}</h2>
         {!result.items.length && <p>No supporting passage found.</p>}
         {result.items.map((item, i) => <article key={i}>
           {item.question && <h3>{item.question}</h3>}
@@ -99,6 +129,7 @@ export default function Documents() {
           </details>
         </article>)}
       </section>}
+      </section>
     </div>
   </main></div>;
 }

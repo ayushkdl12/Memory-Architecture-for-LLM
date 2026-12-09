@@ -90,6 +90,7 @@ COMMENT ON TABLE messages IS 'Raw interaction log; the source for memory extract
 -- Table: memory_atoms  (the core structured memory store)
 -- ----------------------------------------------------------------------------
 CREATE TABLE memory_atoms (
+    source_quote TEXT,
     memory_id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id             UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     session_id          UUID REFERENCES chat_sessions(session_id) ON DELETE SET NULL,
@@ -296,6 +297,13 @@ CREATE TABLE IF NOT EXISTS chat_memory_traces (
     mode TEXT NOT NULL,
     candidates JSONB NOT NULL,
     context TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS message_embeddings (
+    message_id UUID REFERENCES messages(message_id) ON DELETE CASCADE,
+    model_key TEXT NOT NULL,
+    vector JSONB NOT NULL,
+    PRIMARY KEY (message_id, model_key)
 );
 
 COMMIT;

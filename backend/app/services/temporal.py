@@ -73,6 +73,7 @@ class TemporalManager:
             session_id=session_id,
             source_message_id=source_message_id,
             memory_type=atom["memory_type"],
+            source_quote=atom.get("source_quote"),
             category=atom["category"],
             subject=atom["subject"],
             attribute=atom["attribute"],

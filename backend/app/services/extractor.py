@@ -63,6 +63,10 @@ ATTRIBUTE_SYNONYMS = {
     "email_address": "email",
     "phone number": "phone",
     "phone_number": "phone",
+    "choir rehearsal venue": "rehearsal venue",
+    "rehearsal location": "rehearsal venue",
+    "rehearsal space": "rehearsal venue",
+    "paper stock supplier": "paper supplier",
     "home town": "location",
     "home_town": "location",
     "job title": "role",
@@ -88,26 +92,22 @@ after it. Each element uses exactly this shape:
   "attribute": "short, stable property name",
   "value": "the actual value",
   "content": "one natural-language sentence",
+  "source_quote": "short verbatim clause from the current user message containing the value",
   "priority": "HIGH" or "MEDIUM" or "LOW",
   "confidence_score": 0.5,
   "expires_at": "optional ISO-8601 timestamp (e.g. 2026-06-30T23:59:59) ONLY if the user stated an expiry, deadline or 'until'/'for N days' for this fact; otherwise OMIT"
 }}
 
-Example (memory_type is FACT or PREFERENCE or GOAL or RULE or EVENT):
-[
-  {{"memory_type": "FACT", "category": "project", "subject": "project",
-    "attribute": "deadline", "value": "June 1st",
-    "content": "The project deadline is June 1st.",
-    "priority": "HIGH", "confidence_score": 0.9}}
-]
-
 Rules:
 - subject is the ENTITY the fact is about: use "user" for the person
   themselves, "project" for the user's project. Be CONSISTENT across messages.
-- attribute MUST be exactly one of: "name", "age", "language", "theme",
-  "deadline", "location", "goal", "food", "workplace", "company", "role",
-  "manager", "team", "skill", "email", "phone", "event", "address". Pick the
-  closest one; never invent other attribute names.
+- Use a stable subject and attribute across corrections. Reuse the prior entity
+  when the current message refers to it. Use a specific attribute such as
+  rehearsal venue or paper supplier when a generic location would be ambiguous.
+- Copy the value from the user's current wording. Extract declarations inside
+  a mixed request. Never turn a question, suggestion or hypothetical into a fact.
+- Earlier turns below are for resolving references only. Every new value must
+  be supported by the current message.
 - memory_type: FACT=stable fact, PREFERENCE=a user preference, GOAL=an
   objective, RULE=a hard constraint, EVENT=a specific one-time event.
 - One element per fact. NEVER merge two facts into one object.
@@ -118,7 +118,8 @@ Rules:
   "Already extracted" below.
 
 Already extracted: {already}
-User message: {message}
+Earlier turns: {context}
+Current user message: {message}
 Output:
 """
 
@@ -175,6 +176,7 @@ def _normalize_atom(raw: Any) -> dict | None:
         return None
     return {
         "memory_type": mtype,
+        "source_quote": str(raw.get("source_quote") or "").strip(),
         "category": category,
         "subject": subject,
         "attribute": attribute,
@@ -376,7 +378,9 @@ class MemoryExtractor:
         turn_context: str,
         expires_at: datetime | None = None,
     ) -> list[dict]:
-        if is_question(message):
+        clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|;\s*", message) if c.strip()]
+        declarations = [c for c in clauses if not is_question(c)]
+        if not declarations:
             return []
 
         collected: list[dict] = []
@@ -385,7 +389,7 @@ class MemoryExtractor:
         for i in range(self.max_passes):
             already = collected if collected else "none yet"
             prompt = EXTRACTION_PROMPT.format(
-                already=str(already), message=message
+                already=str(already), context=turn_context[-1600:], message=message
             )
             try:
                 data = self.llm.complete_json(prompt)
@@ -396,6 +400,14 @@ class MemoryExtractor:
             new_atoms = self._parse_list(data)
             added = False
             for a in new_atoms:
+                value_pattern = r"(?<!\w)" + re.escape(a["value"]) + r"(?!\w)"
+                quote = a["source_quote"]
+                if not (quote and any(quote in c for c in declarations)
+                        and re.search(value_pattern, quote, re.IGNORECASE)):
+                    quote = next((c for c in declarations if re.search(value_pattern, c, re.IGNORECASE)), "")
+                if not quote:
+                    continue
+                a["source_quote"] = quote
                 key = _dedup_key(a)
                 if key in seen_keys:
                     continue

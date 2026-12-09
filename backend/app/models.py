@@ -138,6 +138,7 @@ class MemoryAtom(Base):
         Uuid, ForeignKey("messages.message_id", ondelete="SET NULL")
     )
 
+    source_quote: Mapped[str | None] = mapped_column(Text, nullable=True)
     memory_type: Mapped[str] = mapped_column(MTYPE, nullable=False)
     category: Mapped[str] = mapped_column(Text, default="general", nullable=False)
     subject: Mapped[str] = mapped_column(Text, nullable=False)
@@ -362,3 +363,10 @@ class ChatMemoryTrace(Base):
     mode: Mapped[str] = mapped_column(Text, nullable=False)
     candidates: Mapped[list] = mapped_column(JSONB, nullable=False)
     context: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class MessageEmbedding(Base):
+    __tablename__ = "message_embeddings"
+    message_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("messages.message_id", ondelete="CASCADE"), primary_key=True)
+    model_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    vector: Mapped[list] = mapped_column(JSONB, nullable=False)

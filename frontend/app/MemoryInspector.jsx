@@ -14,6 +14,7 @@ function Items({label, items, open}) {
     {items.length ? <ol>{items.map(item => <li key={item.id}>
       <small>{item.kind || "Session excerpt"} · {item.source}</small>
       <p>{item.text}</p>
+      {item.source_quote && <blockquote>{item.source_quote}</blockquote>}
       {item.attribute && <small>{item.subject} / {item.attribute} · {item.value}</small>}
     </li>)}</ol> : <p>No items.</p>}
   </details>;
