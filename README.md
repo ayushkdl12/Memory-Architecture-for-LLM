@@ -133,7 +133,7 @@ logs, and run a retention sweep.
 ---
 
 ## Try the memory + versioning
-1. In chat: *"My name is Bibek and I prefer Python."*
+1. In chat: *"My name is XYZ and I prefer Python."*
 2. Start a **new chat** and ask *"What language do I prefer?"* → it remembers
    from the stored memory atoms.
 3. Say *"Actually, I prefer Go now."*
