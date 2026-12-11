@@ -19,12 +19,12 @@ import logging
 import math
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..demo import demo_user_id
-from ..models import MemoryAtom, RetentionLog
+from ..models import FactVersion, MemoryAtom, RetentionLog
 from ..schemas import AtomOut
 
 logger = logging.getLogger(__name__)
@@ -52,6 +52,8 @@ class RetentionManager:
         *,
         event_threshold_days: int = 30,
         score_threshold: float = 0.25,
+        stale_unused_days: int = settings.retention_stale_unused_days,
+        purge_grace_days: int = settings.retention_purge_grace_days,
         alpha: float = 0.4,
         beta: float = 0.3,
         gamma: float = 0.2,
@@ -61,6 +63,8 @@ class RetentionManager:
         self.db = db
         self.event_threshold_days = event_threshold_days
         self.score_threshold = score_threshold
+        self.stale_unused_days = stale_unused_days
+        self.purge_grace_days = purge_grace_days
         self.alpha, self.beta, self.gamma, self.delta = alpha, beta, gamma, delta
         self.stability_days = stability_days
 
@@ -109,6 +113,23 @@ class RetentionManager:
         if s < self.score_threshold:
             return "ARCHIVE", f"retention score {s:.2f} below threshold {self.score_threshold:.2f}"
 
+        # Archive old non-essential atoms that have gone unused for months.
+        # Keep HIGH-priority accessed facts and frequently referenced atoms (access_count >= 2).
+        last_used = atom.updated_at or atom.valid_from
+        if last_used is not None and last_used.tzinfo is None:
+            last_used = last_used.replace(tzinfo=timezone.utc)
+        if (
+            self.stale_unused_days > 0
+            and last_used is not None
+            and (now - last_used) > timedelta(days=self.stale_unused_days)
+            and (atom.access_count or 0) < 2
+            and not (atom.priority == "HIGH" and (atom.access_count or 0) >= 1)
+        ):
+            return (
+                "ARCHIVE",
+                f"unused for >{self.stale_unused_days} days (stale low-utility memory)",
+            )
+
         return "KEEP", f"retention score {s:.2f} >= threshold"
 
     # -- sweep -------------------------------------------------------------------
@@ -139,6 +160,7 @@ class RetentionManager:
             if not dry_run:
                 atom.retention_status = "ARCHIVED"
                 atom.is_active = False
+                atom.valid_until = atom.valid_until or now
                 self.db.add(atom)
             archived.append(AtomOut.model_validate(atom))
             if not dry_run:
@@ -178,6 +200,7 @@ def expire_due_atoms(db: Session, now: datetime | None = None) -> list[MemoryAto
     for atom in due:
         atom.retention_status = "ARCHIVED"
         atom.is_active = False
+        atom.valid_until = atom.valid_until or now
         db.add(
             RetentionLog(
                 memory_id=atom.memory_id,
@@ -224,6 +247,7 @@ def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
             continue
         atom.retention_status = "ARCHIVED"
         atom.is_active = False
+        atom.valid_until = atom.valid_until or now
         db.add(
             RetentionLog(
                 memory_id=atom.memory_id,
@@ -237,6 +261,52 @@ def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
     if archived:
         db.flush()
     return archived
+
+
+def purge_expired_archives(
+    db: Session,
+    *,
+    grace_days: int | None = None,
+    now: datetime | None = None,
+    dry_run: bool = False,
+) -> list:
+    """Permanently delete ARCHIVED non-exempt atoms past the grace period."""
+    now = now or datetime.now(timezone.utc)
+    days = settings.retention_purge_grace_days if grace_days is None else grace_days
+    if days <= 0:
+        return []
+    cutoff = now - timedelta(days=days)
+    candidates = db.scalars(
+        select(MemoryAtom).where(
+            MemoryAtom.retention_status == "ARCHIVED",
+            MemoryAtom.is_active.is_(False),
+            MemoryAtom.is_pinned.is_(False),
+            MemoryAtom.memory_type != "RULE",
+            MemoryAtom.priority != "CRITICAL",
+        )
+    ).all()
+
+    purged_ids = []
+    for atom in candidates:
+        archived_at = atom.valid_until or atom.updated_at or atom.created_at
+        if archived_at is None:
+            continue
+        if archived_at.tzinfo is None:
+            archived_at = archived_at.replace(tzinfo=timezone.utc)
+        if archived_at <= cutoff:
+            purged_ids.append(atom.memory_id)
+            if not dry_run:
+                db.execute(
+                    delete(FactVersion).where(
+                        (FactVersion.old_memory_id == atom.memory_id)
+                        | (FactVersion.new_memory_id == atom.memory_id)
+                    )
+                )
+                db.delete(atom)
+
+    if purged_ids and not dry_run:
+        db.flush()
+    return purged_ids
 
 
 def _frequency(access_count: int) -> float:

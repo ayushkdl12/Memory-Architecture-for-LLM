@@ -6,7 +6,8 @@
 (function () {
   const datasets = window.GRAPH_DATASETS;
   const keys = Object.keys(datasets);
-  let current = window.GRAPH_DATASETS_DEFAULT || keys[0];
+  const urlDataset = new URLSearchParams(window.location.search).get("dataset");
+  let current = (urlDataset && datasets[urlDataset]) ? urlDataset : (window.GRAPH_DATASETS_DEFAULT || keys[0]);
 
   const style = [
     /* ----- default node ----- */
@@ -210,7 +211,11 @@
       keys.forEach(k => {
         const opt = document.createElement("option");
         opt.value = k;
-        opt.textContent = k === "demo" ? "Demo Profile (Aarav)" : "LoCoMo " + k.toUpperCase();
+        opt.textContent = k === "demo"
+          ? "Demo Profile (Aarav)"
+          : k === "longmemeval"
+          ? "LongMemEval Oracle Pilot"
+          : "LoCoMo " + k.toUpperCase();
         sel.appendChild(opt);
       });
       sel.value = current;

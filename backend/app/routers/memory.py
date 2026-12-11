@@ -28,7 +28,7 @@ from ..schemas import (
     RetentionSweepResult,
     RetrievalLogOut,
 )
-from ..services.retention import RetentionManager
+from ..services.retention import RetentionManager, purge_expired_archives
 from ..services.temporal import TemporalManager
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])
@@ -191,10 +191,14 @@ def delete_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
 @router.post("/atoms/{memory_id}/restore", response_model=AtomOut)
 def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
     """Re-activate an archived or superseded atom and re-embed it."""
+    from datetime import datetime, timezone
+
     row = _owned_atom(db, memory_id)
     row.is_active = True
     row.retention_status = "ACTIVE"
     row.valid_until = None
+    row.updated_at = datetime.now(timezone.utc)
+    row.access_count = (row.access_count or 0) + 1
     try:
         db.flush()
     except IntegrityError:
@@ -203,6 +207,14 @@ def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
             status_code=409,
             detail="An active atom already exists for this subject/attribute",
         )
+    db.add(
+        RetentionLog(
+            memory_id=row.memory_id,
+            action="RESTORE",
+            reason="restored to active by user",
+            score=1.0,
+        )
+    )
     db.commit()
     _embed(row)
     db.refresh(row)
@@ -247,14 +259,29 @@ def list_retention_logs(db: Session = Depends(get_db)):
 
 @router.post("/retention/sweep", response_model=RetentionSweepResult)
 def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db)):
+    from ..config import settings
+    from ..provider import get_vector_store
+
     mgr = RetentionManager(
         db,
-        event_threshold_days=30,
-        score_threshold=0.25,
+        event_threshold_days=settings.retention_event_threshold_days,
+        score_threshold=settings.retention_score_threshold,
+        stale_unused_days=settings.retention_stale_unused_days,
+        purge_grace_days=settings.retention_purge_grace_days,
     )
     archived, logs = mgr.run_sweep(dry_run=body.dry_run)
+    purged_ids = purge_expired_archives(
+        db, grace_days=settings.retention_purge_grace_days, dry_run=body.dry_run
+    )
+    if not body.dry_run:
+        vs = get_vector_store()
+        for a in archived:
+            vs.delete(str(a.memory_id))
+        for pid in purged_ids:
+            vs.delete(str(pid))
     db.commit()
     return RetentionSweepResult(
         archived=[AtomOut.model_validate(a) for a in archived],
         logged=[RetentionLogOut.model_validate(l) for l in logs],
+        purged_count=len(purged_ids),
     )

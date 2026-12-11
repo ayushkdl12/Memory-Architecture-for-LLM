@@ -3089,5 +3089,1936 @@
         }
       }
     ]
+  },
+  "longmemeval": {
+    "generated": "2026-12-11T10:13:15+00:00",
+    "types": {
+      "Conversation": "#a3e635",
+      "Session": "#94a3b8",
+      "Memory": "#22d3ee",
+      "Preference": "#f472b6",
+      "Event": "#ec4899",
+      "temporal-reasoning": "#fb923c",
+      "abstention": "#f87171",
+      "multi-session": "#e879f9",
+      "knowledge-update": "#38bdf8",
+      "single-session-preference": "#f472b6",
+      "single-session-assistant": "#2dd4bf",
+      "single-session-user": "#facc15"
+    },
+    "elements": [
+      {
+        "data": {
+          "id": "lme-pilot-root",
+          "label": "LongMemEval Oracle",
+          "type": "Conversation",
+          "description": "LongMemEval oracle pilot (7 categories, 768-byte budget, Llama 3.2 3B)."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-gpt4_2655b836",
+          "label": "temporal-reasoning\n(gpt4_2655b836)",
+          "type": "temporal-reasoning",
+          "description": "Q: What was the first issue I had with my new car after its first service?\nRef: GPS system not functioning correctly\nArch answer: Unknown.\nF1: 0.000 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e1",
+          "source": "lme-pilot-root",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "answer_4be1b6b4_1",
+          "type": "Session",
+          "description": "Evidence session answer_4be1b6b4_1 for gpt4_2655b836."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e2",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-8968fd02-63d6-4ddf-a034-db232839c9f8",
+          "label": "car: silver Honda Civic",
+          "type": "Memory",
+          "description": "[FACT] user/car = silver Honda Civic\nThe user owns a silver Honda Civic.\nSource: answer_4be1b6b4_1 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e3",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-8968fd02-63d6-4ddf-a034-db232839c9f8",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e4",
+          "source": "lme-m-8968fd02-63d6-4ddf-a034-db232839c9f8",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e5",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-7f3d58c1-c673-4298-b738-6e1f0c6aa04a",
+          "label": "destination: Yellowstone National Pa",
+          "type": "Memory",
+          "description": "[FACT] user/destination = Yellowstone National Park\nThe user is planning a trip to Yellowstone National Park.\nSource: answer_4be1b6b4_1 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e6",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-7f3d58c1-c673-4298-b738-6e1f0c6aa04a",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e7",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-a4d00c2c-56d1-4ddb-b9a9-e75c0797109b",
+          "label": "goal: balance loyalty with saving mo",
+          "type": "Memory",
+          "description": "[FACT] user/goal = balance loyalty with saving money\nThe user aims to find a balance between being loyal to Shell and finding cheaper gas options.\nSource: answer_4be1b6b4_1 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e8",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-a4d00c2c-56d1-4ddb-b9a9-e75c0797109b",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e9",
+          "source": "lme-m-a4d00c2c-56d1-4ddb-b9a9-e75c0797109b",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e10",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-31f659d3-3b1b-4ba4-ab90-f1b42795cc0e",
+          "label": "deadline: before my trip",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = before my trip\nThe project deadline is before my trip.\nSource: answer_4be1b6b4_1 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e11",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-31f659d3-3b1b-4ba4-ab90-f1b42795cc0e",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e12",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-760705b6-d13b-43bf-a674-6a7279e8cfff",
+          "label": "brand: Meguiar's",
+          "type": "Memory",
+          "description": "[FACT] meguiar's/brand = Meguiar's\nA popular and well-respected brand in the car care industry.\nSource: answer_4be1b6b4_1 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e13",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-760705b6-d13b-43bf-a674-6a7279e8cfff",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e14",
+          "source": "lme-m-760705b6-d13b-43bf-a674-6a7279e8cfff",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "label": "answer_4be1b6b4_2",
+          "type": "Session",
+          "description": "Evidence session answer_4be1b6b4_2 for gpt4_2655b836."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e15",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-45ddc817-d99c-46ef-ab89-bbb21bd3c180",
+          "label": "service date: March 15th",
+          "type": "Memory",
+          "description": "[FACT] user/service date = March 15th\nThe user just got their car serviced on March 15th.\nSource: answer_4be1b6b4_2 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e16",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "target": "lme-m-45ddc817-d99c-46ef-ab89-bbb21bd3c180",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e17",
+          "source": "lme-m-45ddc817-d99c-46ef-ab89-bbb21bd3c180",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e18",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-65f99319-82ff-4a5a-949c-f0e4a22f1e33",
+          "label": "age: unknown",
+          "type": "Memory",
+          "description": "[FACT] user/age = unknown\nThe user's age is unknown.\nSource: answer_4be1b6b4_1 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e19",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_1",
+          "target": "lme-m-65f99319-82ff-4a5a-949c-f0e4a22f1e33",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-gpt4_2655b836-answer_4be1b6b4_3",
+          "label": "answer_4be1b6b4_3",
+          "type": "Session",
+          "description": "Evidence session answer_4be1b6b4_3 for gpt4_2655b836."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e20",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-61d3480f-2be9-4211-914e-b1beafbb541e",
+          "label": "skill: detailing",
+          "type": "Memory",
+          "description": "[FACT] user/skill = detailing\nThe user is looking for tips on what to look for when choosing a detailer.\nSource: answer_4be1b6b4_3 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e21",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_3",
+          "target": "lme-m-61d3480f-2be9-4211-914e-b1beafbb541e",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e22",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-3d3638fa-be8b-4fba-8e31-f980ff07b6be",
+          "label": "role: lender of transportation for a",
+          "type": "Memory",
+          "description": "[FACT] user/role = lender of transportation for a friend's move\nThe user lent their car to transport some of the friend's furniture during the move.\nSource: answer_4be1b6b4_3 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e23",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_3",
+          "target": "lme-m-3d3638fa-be8b-4fba-8e31-f980ff07b6be",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e24",
+          "source": "lme-m-3d3638fa-be8b-4fba-8e31-f980ff07b6be",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e25",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-e2b92c51-fca3-4081-842a-1c9d7fca6689",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] project/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_4be1b6b4_2 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e26",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "target": "lme-m-e2b92c51-fca3-4081-842a-1c9d7fca6689",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e27",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-f8501622-47ca-4432-848b-b668c893f702",
+          "label": "response: That's a great question! R",
+          "type": "Event",
+          "description": "[EVENT] assistant/response = That's a great question! Rewards programs can be a fantastic way to save money or earn perks on your gas purchases.\nThe strategy you choose depends on your personal preferences, driving habits, and the specific rewards programs offered by different gas stations.\nSource: answer_4be1b6b4_2 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e28",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "target": "lme-m-f8501622-47ca-4432-848b-b668c893f702",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e29",
+          "source": "lme-m-f8501622-47ca-4432-848b-b668c893f702",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e30",
+          "source": "lme-q-gpt4_2655b836",
+          "target": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-c55dc269-1dce-4577-b8e1-cd8a32a0838f",
+          "label": "accessories: nice touch",
+          "type": "Memory",
+          "description": "[FACT] user/accessories = nice touch\nThe car accessories have added a nice touch to my car.\nSource: answer_4be1b6b4_2 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e31",
+          "source": "lme-s-gpt4_2655b836-answer_4be1b6b4_2",
+          "target": "lme-m-c55dc269-1dce-4577-b8e1-cd8a32a0838f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e32",
+          "source": "lme-m-c55dc269-1dce-4577-b8e1-cd8a32a0838f",
+          "target": "lme-q-gpt4_2655b836",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-gpt4_70e84552_abs",
+          "label": "abstention\n(gpt4_70e84552_abs)",
+          "type": "abstention",
+          "description": "Q: Which task did I complete first, fixing the fence or purchasing three cows from Peter?\nRef: The information provided is not enough. You mentioned fixing the fence but did not mention purchasing cows from Peter.\nArch answer: Unknown. There is no information about you completing either of these tasks in the provided memory context.\nF1: 0.278 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e33",
+          "source": "lme-pilot-root",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "answer_b3070ec4_ab",
+          "type": "Session",
+          "description": "Evidence session answer_b3070ec4_abs_1 for gpt4_70e84552_abs."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e34",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-416748f4-3dbf-46b8-87ec-f6beed17ea66",
+          "label": "age: unknown",
+          "type": "Memory",
+          "description": "[FACT] user/age = unknown\nThe user's age is unknown.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e35",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-416748f4-3dbf-46b8-87ec-f6beed17ea66",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e36",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-8fa003a6-e015-4b4f-9a97-ae40114db711",
+          "label": "response: Egg-cellent Recipes: Shaks",
+          "type": "Event",
+          "description": "[EVENT] assistant/response = Egg-cellent Recipes: Shakshuka, Quiche Lorraine, Frittatas, Eggs Benedict, Herb and Cheese Omelet, Egg and Veggie Scramble, Pickled Eggs, Egg and Herb Tart, Tips and Variations: Experiment with Herb Combinations, Add Some Spice, Get Creative with Cheese, Make it a Meal\nHere are a few suggestions for recipe ideas that showcase your eggs and fresh herbs.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e37",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-8fa003a6-e015-4b4f-9a97-ae40114db711",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e38",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-043a4e7c-083f-4ba6-906a-46ae6962ba04",
+          "label": "role: farmer",
+          "type": "Memory",
+          "description": "[FACT] user/role = farmer\nThe user is a farmer.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e39",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-043a4e7c-083f-4ba6-906a-46ae6962ba04",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e40",
+          "source": "lme-m-043a4e7c-083f-4ba6-906a-46ae6962ba04",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e41",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-a261ab7a-525c-4a85-89dc-d48e808771fc",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e42",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-a261ab7a-525c-4a85-89dc-d48e808771fc",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e43",
+          "source": "lme-m-a261ab7a-525c-4a85-89dc-d48e808771fc",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_2",
+          "label": "answer_b3070ec4_ab",
+          "type": "Session",
+          "description": "Evidence session answer_b3070ec4_abs_2 for gpt4_70e84552_abs."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e44",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-f74292fa-b264-4efe-8827-8287435e68ca",
+          "label": "food: milk and cheese products",
+          "type": "Memory",
+          "description": "[FACT] user/food = milk and cheese products\nSelling your milk and cheese products at your farm open house event is a great way to showcase your farm's bounty and connect with potential customers.\nSource: answer_b3070ec4_abs_2 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e45",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_2",
+          "target": "lme-m-f74292fa-b264-4efe-8827-8287435e68ca",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e46",
+          "source": "lme-m-f74292fa-b264-4efe-8827-8287435e68ca",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e47",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-2e295d4d-a4ce-4fc2-86bf-e4ce149da40e",
+          "label": "goal: create a small farm store on t",
+          "type": "Memory",
+          "description": "[FACT] user/goal = create a small farm store on the property where customers can purchase dairy products, eggs, and other farm-fresh goods\nA great idea to connect with customers and showcase the user's farm's bounty\nSource: answer_b3070ec4_abs_2 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e48",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_2",
+          "target": "lme-m-2e295d4d-a4ce-4fc2-86bf-e4ce149da40e",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e49",
+          "source": "lme-m-2e295d4d-a4ce-4fc2-86bf-e4ce149da40e",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e50",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-182363c9-3a01-40ba-8d80-b10e2485a45b",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] project/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e51",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-182363c9-3a01-40ba-8d80-b10e2485a45b",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e52",
+          "source": "lme-m-182363c9-3a01-40ba-8d80-b10e2485a45b",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e53",
+          "source": "lme-q-gpt4_70e84552_abs",
+          "target": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-938b28fc-3996-4800-8237-a232a3539e4b",
+          "label": "vaccination: last Thursday",
+          "type": "Event",
+          "description": "[EVENT] user/vaccination = last Thursday\nThe user finally managed to get their goats vaccinated against parasites last Thursday.\nSource: answer_b3070ec4_abs_1 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e54",
+          "source": "lme-s-gpt4_70e84552_abs-answer_b3070ec4_abs_1",
+          "target": "lme-m-938b28fc-3996-4800-8237-a232a3539e4b",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e55",
+          "source": "lme-m-938b28fc-3996-4800-8237-a232a3539e4b",
+          "target": "lme-q-gpt4_70e84552_abs",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-0a995998",
+          "label": "multi-session\n(0a995998)",
+          "type": "multi-session",
+          "description": "Q: How many items of clothing do I need to pick up or return from a store?\nRef: 3\nArch answer: Unknown. The provided context does not mention anything related to picking up or returning items of clothing. It mentions the user's plans for using a notes app, tips for minimizing sock loss, and some facts about yoga pants and blazers, but none of these are relevant to your question.\nF1: 0.000 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e56",
+          "source": "lme-pilot-root",
+          "target": "lme-q-0a995998",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "answer_afa9873b_3",
+          "type": "Session",
+          "description": "Evidence session answer_afa9873b_3 for 0a995998."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e57",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-1d8b32b3-6de2-4899-ba96-397c62830015",
+          "label": "tips: [1. 'Use a mesh laundry bag', ",
+          "type": "Memory",
+          "description": "[FACT] user/tips = [1. 'Use a mesh laundry bag', 2. 'Pin or clip them together', 3. 'Use a sock separator', 4. 'Wash similar fabrics together', 5. 'Avoid overloading the washing machine', 6. 'Check the pockets', 7. 'Dry similar fabrics together', 8. 'Fold or hang socks immediately']\nThe great sock conspiracy! Losing socks in the wash is a common phenomenon, but there are some tips to help minimize the risk:...\nSource: answer_afa9873b_3 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e58",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-1d8b32b3-6de2-4899-ba96-397c62830015",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e59",
+          "source": "lme-m-1d8b32b3-6de2-4899-ba96-397c62830015",
+          "target": "lme-q-0a995998",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e60",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-5ebcea46-d4fb-4af0-bae2-81612ef6db8f",
+          "label": "favorite-yoga-pants: yes",
+          "type": "Memory",
+          "description": "[FACT] user/favorite-yoga-pants = yes\nThe user has favourite yoga pants.\nSource: answer_afa9873b_3 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e61",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-5ebcea46-d4fb-4af0-bae2-81612ef6db8f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e62",
+          "source": "lme-m-5ebcea46-d4fb-4af0-bae2-81612ef6db8f",
+          "target": "lme-q-0a995998",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-0a995998-answer_afa9873b_1",
+          "label": "answer_afa9873b_1",
+          "type": "Session",
+          "description": "Evidence session answer_afa9873b_1 for 0a995998."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e63",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-5f828bf2-9bff-4811-a26c-06144666cbc8",
+          "label": "method: notes app on phone",
+          "type": "Memory",
+          "description": "[FACT] user/method = notes app on phone\nThe user plans to use a notes app on their phone to keep track of pickups and returns.\nSource: answer_afa9873b_1 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e64",
+          "source": "lme-s-0a995998-answer_afa9873b_1",
+          "target": "lme-m-5f828bf2-9bff-4811-a26c-06144666cbc8",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e65",
+          "source": "lme-m-5f828bf2-9bff-4811-a26c-06144666cbc8",
+          "target": "lme-q-0a995998",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-0a995998-answer_afa9873b_2",
+          "label": "answer_afa9873b_2",
+          "type": "Session",
+          "description": "Evidence session answer_afa9873b_2 for 0a995998."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e66",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-2f290373-3306-4b2d-9d78-2a5d6806553f",
+          "label": "role: assistant",
+          "type": "Memory",
+          "description": "[FACT] user/role = assistant\nThe assistant role is an important part of maintaining the user's wardrobe.\nSource: answer_afa9873b_2 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e67",
+          "source": "lme-s-0a995998-answer_afa9873b_2",
+          "target": "lme-m-2f290373-3306-4b2d-9d78-2a5d6806553f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e68",
+          "source": "lme-m-2f290373-3306-4b2d-9d78-2a5d6806553f",
+          "target": "lme-q-0a995998",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e69",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-cad134a4-68fb-47de-824a-29841c365edf",
+          "label": "care instructions: check care label,",
+          "type": "Memory",
+          "description": "[FACT] blazer/care instructions = check care label, hang properly, avoid direct sunlight, brush regularly, spot clean stains, consider professional cleaning\nThe best way to care for a blazer like that is by following these steps.\nSource: answer_afa9873b_2 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e70",
+          "source": "lme-s-0a995998-answer_afa9873b_2",
+          "target": "lme-m-cad134a4-68fb-47de-824a-29841c365edf",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e71",
+          "source": "lme-m-cad134a4-68fb-47de-824a-29841c365edf",
+          "target": "lme-q-0a995998",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e72",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-00a6ee41-4140-43de-a2b8-ef0d856aa8d9",
+          "label": "end: December 31st",
+          "type": "Memory",
+          "description": "[FACT] holiday/end = December 31st\nThe holiday season officially ended on December 31st.\nSource: answer_afa9873b_3 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e73",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-00a6ee41-4140-43de-a2b8-ef0d856aa8d9",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e74",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-6b9e91e7-0de6-4943-a6cb-6a95d7d8bad4",
+          "label": "workplace: outdoor concert",
+          "type": "Memory",
+          "description": "[FACT] user/workplace = outdoor concert\nThe assistant is assisting the user at an outdoor concert.\nSource: answer_afa9873b_3 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e75",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-6b9e91e7-0de6-4943-a6cb-6a95d7d8bad4",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e76",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-9fd6159f-9bf3-41b1-a937-bc1d450c227d",
+          "label": "age: 30s",
+          "type": "Memory",
+          "description": "[FACT] user/age = 30s\nThe user is likely in their 30s.\nSource: answer_afa9873b_3 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e77",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-9fd6159f-9bf3-41b1-a937-bc1d450c227d",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e78",
+          "source": "lme-q-0a995998",
+          "target": "lme-s-0a995998-answer_afa9873b_3",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-fbb1776a-554b-4748-84e3-3e79835a7681",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] project/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_afa9873b_3 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e79",
+          "source": "lme-s-0a995998-answer_afa9873b_3",
+          "target": "lme-m-fbb1776a-554b-4748-84e3-3e79835a7681",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-6a1eabeb",
+          "label": "knowledge-update\n(6a1eabeb)",
+          "type": "knowledge-update",
+          "description": "Q: What was my personal best time in the charity 5K run?\nRef: 25 minutes and 50 seconds (or 25:50)\nArch answer: Your personal best time in the charity 5K run was 27:12.\nF1: 0.000 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e80",
+          "source": "lme-pilot-root",
+          "target": "lme-q-6a1eabeb",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "answer_a25d4a91_1",
+          "type": "Session",
+          "description": "Evidence session answer_a25d4a91_1 for 6a1eabeb."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e81",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-6b6bb339-f2cc-4672-9ccb-064f166fde07",
+          "label": "team: coworkers",
+          "type": "Memory",
+          "description": "[FACT] user/team = coworkers\nThe user is part of a soccer team with coworkers.\nSource: answer_a25d4a91_1 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e82",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "target": "lme-m-6b6bb339-f2cc-4672-9ccb-064f166fde07",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e83",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-2c3ad508-f153-4398-a549-50890f5f0c06",
+          "label": "age: unknown",
+          "type": "Memory",
+          "description": "[FACT] user/age = unknown\nI don't know my user's age.\nSource: answer_a25d4a91_1 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e84",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "target": "lme-m-2c3ad508-f153-4398-a549-50890f5f0c06",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e85",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-d3709119-be07-42af-b7aa-6807bfc9e4a6",
+          "label": "deadline: two weeks",
+          "type": "Memory",
+          "description": "[FACT] project/deadline = two weeks\nThe project deadline is two weeks.\nSource: answer_a25d4a91_1 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e86",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "target": "lme-m-d3709119-be07-42af-b7aa-6807bfc9e4a6",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e87",
+          "source": "lme-m-d3709119-be07-42af-b7aa-6807bfc9e4a6",
+          "target": "lme-q-6a1eabeb",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e88",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-adb600f9-e1ba-445f-8629-2305ac2aee5e",
+          "label": "speed: 27.12",
+          "type": "Memory",
+          "description": "[FACT] user/speed = 27.12\nThe user recently set a personal best time in a charity 5K run with a time of 27:12.\nSource: answer_a25d4a91_1 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e89",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "target": "lme-m-adb600f9-e1ba-445f-8629-2305ac2aee5e",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e90",
+          "source": "lme-m-adb600f9-e1ba-445f-8629-2305ac2aee5e",
+          "target": "lme-q-6a1eabeb",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e91",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-f201b7e8-d60a-429b-96f0-cae7fc20c737",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_a25d4a91_1 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e92",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_1",
+          "target": "lme-m-f201b7e8-d60a-429b-96f0-cae7fc20c737",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e93",
+          "source": "lme-m-f201b7e8-d60a-429b-96f0-cae7fc20c737",
+          "target": "lme-q-6a1eabeb",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "label": "answer_a25d4a91_2",
+          "type": "Session",
+          "description": "Evidence session answer_a25d4a91_2 for 6a1eabeb."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e94",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-958c99fe-c9e5-4a84-8f23-ffa30d1adc5d",
+          "label": "intensity: high",
+          "type": "Memory",
+          "description": "[FACT] user/intensity = high\nThe intensity of the workout should be high to achieve the anaerobic threshold.\nSource: answer_a25d4a91_2 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e95",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "target": "lme-m-958c99fe-c9e5-4a84-8f23-ffa30d1adc5d",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e96",
+          "source": "lme-m-958c99fe-c9e5-4a84-8f23-ffa30d1adc5d",
+          "target": "lme-q-6a1eabeb",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e97",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-94a0bca6-1fa0-4da8-8f0d-57820661c455",
+          "label": "goal: improve running performance",
+          "type": "Memory",
+          "description": "[FACT] user/goal = improve running performance\nincorporate strength training into routine to improve running performance\nSource: answer_a25d4a91_2 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e98",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "target": "lme-m-94a0bca6-1fa0-4da8-8f0d-57820661c455",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e99",
+          "source": "lme-m-94a0bca6-1fa0-4da8-8f0d-57820661c455",
+          "target": "lme-q-6a1eabeb",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e100",
+          "source": "lme-q-6a1eabeb",
+          "target": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-80c8dcba-a398-41ad-9801-325c4778074f",
+          "label": "role: assistant",
+          "type": "Memory",
+          "description": "[FACT] user/role = assistant\nThe user plays the role of assistant.\nSource: answer_a25d4a91_2 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e101",
+          "source": "lme-s-6a1eabeb-answer_a25d4a91_2",
+          "target": "lme-m-80c8dcba-a398-41ad-9801-325c4778074f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-8a2466db",
+          "label": "single-session-preference\n(8a2466db)",
+          "type": "single-session-preference",
+          "description": "Q: Can you recommend some resources where I can learn more about video editing?\nRef: The user would prefer responses that suggest resources specifically tailored to Adobe Premiere Pro, especially those that delve into its advanced settings. They might not prefer general video editing resources or resources related to other video editing software.\nArch answer: Unknown. The provided context does not mention video editing, but rather color grading and Lumetri Color Panel tools.\nF1: 0.143 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e102",
+          "source": "lme-pilot-root",
+          "target": "lme-q-8a2466db",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-8a2466db-answer_edb03329",
+          "label": "answer_edb03329",
+          "type": "Session",
+          "description": "Evidence session answer_edb03329 for 8a2466db."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e103",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-cba71df6-a709-4f7c-8837-30fd8241024c",
+          "label": "description: The Color Match feature",
+          "type": "Memory",
+          "description": "[FACT] color match/description = The Color Match feature is incredibly useful when you're working with footage from different cameras, lighting conditions, or even different scenes, and you want to create a consistent look throughout your project.\nThis feature allows you to automatically match the color and tone of one clip to another.\nSource: answer_edb03329 \u00b7 turns 3\u20134",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e104",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-cba71df6-a709-4f7c-8837-30fd8241024c",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e105",
+          "source": "lme-m-cba71df6-a709-4f7c-8837-30fd8241024c",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e106",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-5f9767be-5762-46d2-a152-60b33d4fd40f",
+          "label": "creative panel: intuitive and visual",
+          "type": "Memory",
+          "description": "[FACT] lumetri color panel/creative panel = intuitive and visual way to adjust color and tone\nThe Creative panel is a intuitive and visual way to adjust the color and tone of your footage.\nSource: answer_edb03329 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e107",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-5f9767be-5762-46d2-a152-60b33d4fd40f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e108",
+          "source": "lme-m-5f9767be-5762-46d2-a152-60b33d4fd40f",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e109",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-62ddd6c2-7e5e-4507-8c54-2966bddba3a5",
+          "label": "name: Assistant",
+          "type": "Memory",
+          "description": "[FACT] user/name = Assistant\nThe user is the Assistant.\nSource: answer_edb03329 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e110",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-62ddd6c2-7e5e-4507-8c54-2966bddba3a5",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e111",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-cb5ca6c6-37a0-4893-a147-1e83f6282abe",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] project/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_edb03329 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e112",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-cb5ca6c6-37a0-4893-a147-1e83f6282abe",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e113",
+          "source": "lme-m-cb5ca6c6-37a0-4893-a147-1e83f6282abe",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e114",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-ce758d4b-152a-4fc8-a852-f9411b61505f",
+          "label": "curves: Lumetri Color Panel",
+          "type": "Memory",
+          "description": "[FACT] tool/curves = Lumetri Color Panel\nThe Curves panel is a powerful tool in the Lumetri Color Panel, and it can be used to create a cinematic look for your videos.\nSource: answer_edb03329 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e115",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-ce758d4b-152a-4fc8-a852-f9411b61505f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e116",
+          "source": "lme-m-ce758d4b-152a-4fc8-a852-f9411b61505f",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e117",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-e3de2aee-4698-4e68-90ab-f445b3b83f7f",
+          "label": "curves: Lumetri Color Panel",
+          "type": "Memory",
+          "description": "[FACT] lumetri color panel/curves = Lumetri Color Panel\nThe Curves panel is a powerful tool in the Lumetri Color Panel, and it can be used to create a cinematic look for your videos.\nSource: answer_edb03329 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e118",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-e3de2aee-4698-4e68-90ab-f445b3b83f7f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e119",
+          "source": "lme-m-e3de2aee-4698-4e68-90ab-f445b3b83f7f",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e120",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-c286b7e7-aba4-4f5f-9353-685d8312cac0",
+          "label": "role: assistant",
+          "type": "Memory",
+          "description": "[FACT] user/role = assistant\nThe user is an assistant.\nSource: answer_edb03329 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e121",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-c286b7e7-aba4-4f5f-9353-685d8312cac0",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e122",
+          "source": "lme-m-c286b7e7-aba4-4f5f-9353-685d8312cac0",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e123",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-a7eb61b8-352b-45de-a57e-c7eb72e0fb8d",
+          "label": "tools: many",
+          "type": "Memory",
+          "description": "[FACT] video grading/tools = many\nVideo grading involves using many tools.\nSource: answer_edb03329 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e124",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-a7eb61b8-352b-45de-a57e-c7eb72e0fb8d",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e125",
+          "source": "lme-m-a7eb61b8-352b-45de-a57e-c7eb72e0fb8d",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e126",
+          "source": "lme-q-8a2466db",
+          "target": "lme-s-8a2466db-answer_edb03329",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-f01d52dd-ceff-44d3-b1d7-f1b5004511bc",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_edb03329 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e127",
+          "source": "lme-s-8a2466db-answer_edb03329",
+          "target": "lme-m-f01d52dd-ceff-44d3-b1d7-f1b5004511bc",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e128",
+          "source": "lme-m-f01d52dd-ceff-44d3-b1d7-f1b5004511bc",
+          "target": "lme-q-8a2466db",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-7161e7e2",
+          "label": "single-session-assistant\n(7161e7e2)",
+          "type": "single-session-assistant",
+          "description": "Q: I'm checking our previous chat about the shift rotation sheet for GM social media agents. Can you remind me what was the rotation for Admon on a Sunday?\nRef: Admon was assigned to the 8 am - 4 pm (Day Shift) on Sundays.\nArch answer: Unknown\nF1: 0.000 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e129",
+          "source": "lme-pilot-root",
+          "target": "lme-q-7161e7e2",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "label": "answer_sharegpt_5L",
+          "type": "Session",
+          "description": "Evidence session answer_sharegpt_5Lzox6N_0 for 7161e7e2."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e130",
+          "source": "lme-q-7161e7e2",
+          "target": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-682ffb9d-1e80-4086-95f3-ff4763a96e34",
+          "label": "theme: social media management",
+          "type": "Memory",
+          "description": "[FACT] gm social media agents/theme = social media management\nThe shift rotation sheet is for managing the team's social media presence.\nSource: answer_sharegpt_5Lzox6N_0 \u00b7 turns 1\u20132",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e131",
+          "source": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "target": "lme-m-682ffb9d-1e80-4086-95f3-ff4763a96e34",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e132",
+          "source": "lme-m-682ffb9d-1e80-4086-95f3-ff4763a96e34",
+          "target": "lme-q-7161e7e2",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e133",
+          "source": "lme-q-7161e7e2",
+          "target": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-aac73e74-b8f6-4d5a-92db-4f4dbb462724",
+          "label": "workplace: office",
+          "type": "Memory",
+          "description": "[FACT] user/workplace = office\nThe user works in an office.\nSource: answer_sharegpt_5Lzox6N_0 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e134",
+          "source": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "target": "lme-m-aac73e74-b8f6-4d5a-92db-4f4dbb462724",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e135",
+          "source": "lme-m-aac73e74-b8f6-4d5a-92db-4f4dbb462724",
+          "target": "lme-q-7161e7e2",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e136",
+          "source": "lme-q-7161e7e2",
+          "target": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-4ed7c259-5237-4b9b-aadc-744c5bdb0269",
+          "label": "role: GM social media agents",
+          "type": "Memory",
+          "description": "[FACT] user/role = GM social media agents\nThe user's role is GM social media agents.\nSource: answer_sharegpt_5Lzox6N_0 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e137",
+          "source": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "target": "lme-m-4ed7c259-5237-4b9b-aadc-744c5bdb0269",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e138",
+          "source": "lme-m-4ed7c259-5237-4b9b-aadc-744c5bdb0269",
+          "target": "lme-q-7161e7e2",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e139",
+          "source": "lme-q-7161e7e2",
+          "target": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-ae54d72b-c97e-4eb5-90ec-d848bf14a8c1",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_sharegpt_5Lzox6N_0 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e140",
+          "source": "lme-s-7161e7e2-answer_sharegpt_5Lzox6N_0",
+          "target": "lme-m-ae54d72b-c97e-4eb5-90ec-d848bf14a8c1",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e141",
+          "source": "lme-m-ae54d72b-c97e-4eb5-90ec-d848bf14a8c1",
+          "target": "lme-q-7161e7e2",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-q-e47becba",
+          "label": "single-session-user\n(e47becba)",
+          "type": "single-session-user",
+          "description": "Q: What degree did I graduate with?\nRef: Business Administration\nArch answer: Business Administration.\nF1: 1.000 | Session Recall@8: 1.0"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e142",
+          "source": "lme-pilot-root",
+          "target": "lme-q-e47becba",
+          "label": "HAS_QUESTION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-s-e47becba-answer_280352e9",
+          "label": "answer_280352e9",
+          "type": "Session",
+          "description": "Evidence session answer_280352e9 for e47becba."
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e143",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-1f30d93a-1e1e-4516-8efd-126ac5e22e6f",
+          "label": "age: unknown",
+          "type": "Memory",
+          "description": "[FACT] user/age = unknown\nI graduated with a degree in Business Administration, which has definitely helped me in my new role.\nSource: answer_280352e9 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e144",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-1f30d93a-1e1e-4516-8efd-126ac5e22e6f",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e145",
+          "source": "lme-m-1f30d93a-1e1e-4516-8efd-126ac5e22e6f",
+          "target": "lme-q-e47becba",
+          "label": "RETRIEVED_FOR"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e146",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-e549dd5f-8541-4a36-a77a-e575785abe59",
+          "label": "response: Congratulations on your de",
+          "type": "Event",
+          "description": "[EVENT] assistant/response = Congratulations on your degree in Business Administration! That's a great foundation for your new role.\nAssistant response to user query about staying organized with paperwork and documentation.\nSource: answer_280352e9 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e147",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-e549dd5f-8541-4a36-a77a-e575785abe59",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e148",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-79c72549-e448-44c0-b2b3-b16983ce469d",
+          "label": "deadline: June 1st",
+          "type": "Memory",
+          "description": "[FACT] user/deadline = June 1st\nThe project deadline is June 1st.\nSource: answer_280352e9 \u00b7 turns 5\u20136",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e149",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-79c72549-e448-44c0-b2b3-b16983ce469d",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e150",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-fcb5d490-d83c-4c67-82b9-f096f255d5ab",
+          "label": "optimistic: True",
+          "type": "Memory",
+          "description": "[FACT] user/optimistic = True\nThe user is optimistic and wants to make a positive impact on their budget.\nSource: answer_280352e9 \u00b7 turns 9\u201310",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e151",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-fcb5d490-d83c-4c67-82b9-f096f255d5ab",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e152",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-ad564ffb-6b82-42a8-9604-fc58a8310833",
+          "label": "role: assistant",
+          "type": "Memory",
+          "description": "[FACT] user/role = assistant\nUser asked about personal expense tracking apps and tools.\nSource: answer_280352e9 \u00b7 turns 7\u20138",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e153",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-ad564ffb-6b82-42a8-9604-fc58a8310833",
+          "label": "EXTRACTED"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e154",
+          "source": "lme-q-e47becba",
+          "target": "lme-s-e47becba-answer_280352e9",
+          "label": "EVIDENCE_SESSION"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-m-d3794cd5-290a-404d-833a-b7837740acdd",
+          "label": "goal: save time and money",
+          "type": "Memory",
+          "description": "[FACT] user/goal = save time and money\nThe user wants to save time and money through meal prep.\nSource: answer_280352e9 \u00b7 turns 11\u201312",
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "lme-e155",
+          "source": "lme-s-e47becba-answer_280352e9",
+          "target": "lme-m-d3794cd5-290a-404d-833a-b7837740acdd",
+          "label": "EXTRACTED"
+        }
+      }
+    ]
   }
 }

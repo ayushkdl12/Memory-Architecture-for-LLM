@@ -162,6 +162,7 @@ class RetentionSweepRequest(BaseModel):
 class RetentionSweepResult(BaseModel):
     archived: list[AtomOut]
     logged: list[RetentionLogOut]
+    purged_count: int = 0
 
 
 class DashboardSummary(BaseModel):

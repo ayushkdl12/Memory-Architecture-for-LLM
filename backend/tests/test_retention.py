@@ -218,3 +218,68 @@ def test_legacy_idle_repair_skips_newer_and_expired_facts(db):
     _atom(db,user.user_id,mtype="FACT",priority="HIGH",valid_from=NOW,attribute="job")
     assert [a.memory_id for a in restore_legacy_idle_facts(db)] == [valid.memory_id]
     assert restore_legacy_idle_facts(db) == []
+
+
+def test_stale_unused_months_old_rule_keeps_essential_atoms(db):
+    user = get_or_create_demo_user(db)
+    ninety_days_ago = NOW - timedelta(days=90)
+    old_unused = _atom(
+        db, user.user_id, mtype="FACT", priority="MEDIUM",
+        valid_from=ninety_days_ago, attribute="old_snack",
+    )
+    old_unused.updated_at = ninety_days_ago
+    old_frequent = _atom(
+        db, user.user_id, mtype="FACT", priority="MEDIUM",
+        valid_from=ninety_days_ago, attribute="name",
+    )
+    old_frequent.updated_at = ninety_days_ago
+    old_frequent.access_count = 2
+    old_high_used = _atom(
+        db, user.user_id, mtype="FACT", priority="HIGH",
+        valid_from=ninety_days_ago, attribute="role",
+    )
+    old_high_used.updated_at = ninety_days_ago
+    old_high_used.access_count = 1
+    db.flush()
+
+    mgr = RetentionManager(db, stale_unused_days=60)
+    assert mgr.decision(old_unused, NOW)[0] == "ARCHIVE"
+    assert mgr.decision(old_frequent, NOW)[0] == "KEEP"
+    assert mgr.decision(old_high_used, NOW)[0] == "KEEP"
+
+
+def test_purge_expired_archives_respects_grace_period_and_exemptions(db):
+    from app.services.retention import purge_expired_archives
+
+    user = get_or_create_demo_user(db)
+    old_archived = _atom(
+        db, user.user_id, mtype="FACT", priority="MEDIUM",
+        valid_from=NOW - timedelta(days=90), attribute="purge_me",
+    )
+    old_archived.is_active = False
+    old_archived.retention_status = "ARCHIVED"
+    old_archived.valid_until = NOW - timedelta(days=35)
+
+    recent_archived = _atom(
+        db, user.user_id, mtype="FACT", priority="MEDIUM",
+        valid_from=NOW - timedelta(days=90), attribute="keep_grace",
+    )
+    recent_archived.is_active = False
+    recent_archived.retention_status = "ARCHIVED"
+    recent_archived.valid_until = NOW - timedelta(days=10)
+
+    pinned_archived = _atom(
+        db, user.user_id, mtype="FACT", priority="MEDIUM",
+        valid_from=NOW - timedelta(days=90), attribute="keep_pinned",
+    )
+    pinned_archived.is_active = False
+    pinned_archived.retention_status = "ARCHIVED"
+    pinned_archived.is_pinned = True
+    pinned_archived.valid_until = NOW - timedelta(days=45)
+    db.flush()
+
+    purged = purge_expired_archives(db, grace_days=30, now=NOW)
+    assert purged == [old_archived.memory_id]
+    assert db.get(MemoryAtom, old_archived.memory_id) is None
+    assert db.get(MemoryAtom, recent_archived.memory_id) is not None
+    assert db.get(MemoryAtom, pinned_archived.memory_id) is not None

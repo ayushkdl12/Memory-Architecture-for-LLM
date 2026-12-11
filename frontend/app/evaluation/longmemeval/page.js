@@ -48,6 +48,16 @@ export default function LongMemEval() {
         <MemoryInspector key={item.id+mode} mode={mode} stored={arm.store}
           candidates={arm.retrieved.map(id=>byId.get(id))} context={arm.context} query={item.question}/>
       </section>
+      <section><h2>Knowledge graph</h2>
+        <p>Interactive graph of the 7 LongMemEval oracle questions, evidence sessions, extracted active memory atoms, and retrieved candidates.</p>
+        <div style={{ height: 520, marginTop: 12 }}>
+          <iframe
+            src="/knowledge-graph/index.html?dataset=longmemeval"
+            title="LongMemEval Knowledge Graph"
+            style={{ width: "100%", height: "100%", border: "1px solid #e4e8f0", borderRadius: 12, background: "#ffffff" }}
+          />
+        </div>
+      </section>
       <section><h2>Protocol</h2><p>Each memory system ingests the same dated, speaker-labeled exchanges in chronological order. The architecture uses live extraction and temporal updating. All three answer with Llama 3.2 3B, temperature 0, seed 42 and the same question date, instructions and 768-byte maximum memory context. Reference answers and evidence labels enter scoring only.</p>
         <a href="/longmemeval-pilot.json" download>Download responses and traces</a> · <a href="https://github.com/xiaowu0162/LongMemEval">Official benchmark</a></section>
     </>}

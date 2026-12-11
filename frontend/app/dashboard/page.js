@@ -205,7 +205,18 @@ function AtomEditor({ atom, isNew, onClose, onSaved, onDeleted }) {
   );
 }
 
-function AtomTable({ atoms, onEdit, onTogglePin }) {
+const PURGE_GRACE_DAYS = 30;
+
+function daysUntilAutoDelete(atom) {
+  if (atom.retention_status !== "ARCHIVED" || atom.is_active || atom.is_pinned) return null;
+  if (atom.memory_type === "RULE" || atom.priority === "CRITICAL") return null;
+  const base = atom.valid_until || atom.updated_at || atom.created_at;
+  if (!base) return null;
+  const msLeft = new Date(base).getTime() + PURGE_GRACE_DAYS * 86400000 - Date.now();
+  return Math.ceil(msLeft / 86400000);
+}
+
+function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
   return (
     <div className="scroll">
       <table>
@@ -240,6 +251,15 @@ function AtomTable({ atoms, onEdit, onTogglePin }) {
                 {a.is_active && !a.is_confirmed && (
                   <span className="chip unconfirmed" title={`Confidence ${(a.confidence_score ?? 0).toFixed(2)} is below the 0.60 auto-confirm threshold`}>unconfirmed</span>
                 )}
+                {(() => {
+                  const left = daysUntilAutoDelete(a);
+                  if (left === null) return null;
+                  return (
+                    <span className="chip chip-expiry" title="Archived atoms are automatically removed after the 30-day retention grace period unless restored or pinned.">
+                      {left <= 0 ? "Auto-delete due" : `Deletes in ${left}d`}
+                    </span>
+                  );
+                })()}
               </td>
               <td className="muted">
                 {fmt(a.valid_from)} → {a.valid_until ? fmt(a.valid_until) : <span style={{ color: "var(--accent-2)" }}>now</span>}
@@ -256,6 +276,18 @@ function AtomTable({ atoms, onEdit, onTogglePin }) {
               <td>{a.confidence_score?.toFixed(2)}</td>
               <td>{a.access_count ?? 0}</td>
               <td>
+                {!a.is_active && onRestore && (
+                  <button
+                    className="icon-btn"
+                    title="Restore to Active"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRestore(a);
+                    }}
+                  >
+                    ↩
+                  </button>
+                )}
                 <button
                   className="icon-btn"
                   title={a.is_pinned ? "Unpin atom" : "Pin atom"}
@@ -328,10 +360,11 @@ export default function DashboardPage() {
     setSweepMsg("");
     try {
       const res = await runSweep(dry);
+      const purged = res.purged_count ?? 0;
       setSweepMsg(
         dry
-          ? `Dry run: ${res.archived.length} atoms would be archived.`
-          : `Sweep complete: ${res.archived.length} atoms archived, ${res.logged.length} decisions logged.`
+          ? `Dry run: ${res.archived.length} atoms would be archived${purged ? `, ${purged} would be deleted` : ""}.`
+          : `Sweep complete: ${res.archived.length} atoms archived, ${purged} expired archives deleted, ${res.logged.length} decisions logged.`
       );
       await load();
       await loadAtoms();
@@ -405,6 +438,11 @@ export default function DashboardPage() {
               onEdit={setEditing}
               onTogglePin={async (a) => {
                 await updateAtom(a.memory_id, { is_pinned: !a.is_pinned });
+                await loadAtoms();
+              }}
+              onRestore={async (a) => {
+                await restoreAtom(a.memory_id);
+                await load();
                 await loadAtoms();
               }}
             />
