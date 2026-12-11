@@ -1,16 +1,19 @@
 """Paired Phase 3 replay using a frozen deterministic 30-case holdout.
 This local pilot is not independently authored; preserve as exploratory evidence.
 """
-import json, os, sys, time, random
+import json
+import os
+import random
+import sys
 from pathlib import Path
-from unittest.mock import patch
+
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 if not os.getenv("DATABASE_URL", "").split("/")[-1].startswith("memory_phase3_"):
     raise SystemExit("Use an isolated memory_phase3_* database")
 sys.path.insert(0, str(ROOT/"evaluation"/"synthetic"))
 import experiment as exp
-from app.services.context import assemble_memory_context
+
 
 def make_cases():
     rng=random.Random(20261211)
@@ -29,22 +32,35 @@ def make_cases():
     return cases
 
 def run(case):
-    model=exp.get_llm(); calls=[]; atoms=[]; contexts={}
-    original_extract=exp.MemoryExtractor.extract
-    def extract(self,message,history):
-        out=original_extract(self,message,history); atoms.extend(out); return out
-    def read(q,c): return exp.answer(q,c)
-    with patch.object(exp.MemoryExtractor,"extract",extract):
-        result=exp.evaluate(case)
+    result = exp.evaluate(case)
     result["quote_arm_status"] = "implemented in evaluator"
     result["case"] = case
     return result
 
-if __name__=="__main__":
-    out=HERE/"untouched_pilot_results.jsonl"; out.write_text("")
-    cases=make_cases(); (HERE/"untouched_holdout.json").write_text(json.dumps(cases,indent=2)+"\n")
-    for c in cases:
-        try:
-            r=run(c); out.open("a").write(json.dumps(r)+"\n"); print(c["id"],r["correct"],flush=True)
-        except Exception as e:
-            row={"id":c["id"],"category":c["category"],"error":repr(e)}; out.open("a").write(json.dumps(row)+"\n"); print(row,flush=True)
+
+if __name__ == "__main__":
+    if not os.getenv("PHASE3_OUTPUT"):
+        raise SystemExit("Set PHASE3_OUTPUT to a new JSONL path or an interrupted run")
+    out = Path(os.environ["PHASE3_OUTPUT"])
+    holdout = Path(os.getenv("PHASE3_HOLDOUT", HERE / "untouched_holdout.json"))
+    cases = json.loads(holdout.read_text())
+    by_id = {case["id"]: case for case in cases}
+    if len(by_id) != len(cases):
+        raise SystemExit("Duplicate case IDs in input")
+    done = set()
+    if out.exists():
+        for line in out.read_text().splitlines():
+            row = json.loads(line)
+            key = row["id"]
+            if key in done or row.get("case") != by_id.get(key) or "correct" not in row:
+                raise SystemExit(f"Unmatched or incomplete record {key} in {out}")
+            done.add(key)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("a") as stream:
+        for case in cases:
+            if case["id"] in done:
+                continue
+            # Stop on provider failure. A retry resumes at this case.
+            result = run(case)
+            print(json.dumps(result), file=stream, flush=True)
+            print(case["id"], result["correct"], flush=True)

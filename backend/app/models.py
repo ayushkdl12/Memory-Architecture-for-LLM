@@ -185,7 +185,7 @@ class MemoryAtom(Base):
             "attribute",
             unique=True,
             postgresql_where=(
-                "is_active AND memory_type IN ('FACT','PREFERENCE','GOAL')"
+                "is_active AND memory_type IN ('FACT','PREFERENCE','GOAL','RULE')"
             ),
         ),
         Index("idx_memory_user", "user_id"),

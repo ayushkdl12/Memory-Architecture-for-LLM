@@ -122,13 +122,13 @@ CREATE TABLE memory_atoms (
 );
 
 -- At most ONE active version per (user, subject, attribute) for versioned
--- memory types (FACT, PREFERENCE, GOAL). Partial: only enforces on active rows
+-- memory types (FACT, PREFERENCE, GOAL, RULE). Partial: only enforces on active rows
 -- of those types, so closed historical versions and multiple active EVENT
 -- atoms (point-in-time records) may coexist.
 CREATE UNIQUE INDEX uq_memory_active_subject_attribute
     ON memory_atoms (user_id, subject, attribute)
     WHERE is_active = TRUE
-      AND memory_type IN ('FACT', 'PREFERENCE', 'GOAL');
+      AND memory_type IN ('FACT', 'PREFERENCE', 'GOAL', 'RULE');
 
 CREATE INDEX idx_memory_user        ON memory_atoms(user_id);
 CREATE INDEX idx_memory_session     ON memory_atoms(session_id);

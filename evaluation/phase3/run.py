@@ -7,8 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
-if os.getenv("DATABASE_URL","").split("/")[-1] != "memory_phase1_20261210":
-    raise SystemExit("Use the isolated Phase 1 database")
+database = os.getenv("DATABASE_URL", "").split("/")[-1]
+if database != "memory_phase1_20261210" and not database.startswith("memory_phase3_"):
+    raise SystemExit("Use an isolated Phase 3 or original Phase 1 database")
 sys.path.insert(0, str(HERE.parent/"synthetic"))
 import experiment as exp
 
@@ -34,11 +35,21 @@ def trace(case):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("run",choices=["before","after","editor_fix"])
-    mode = parser.parse_args().run
-    cases = json.loads((HERE.parent/"synthetic/test_cases.json").read_text())
+    parser.add_argument("run", choices=["before", "after", "editor_fix"])
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Write a new trace file; refusing to overwrite historical artifacts.",
+    )
+    args = parser.parse_args()
+    mode = args.run
+    cases = json.loads((HERE.parent / "synthetic/test_cases.json").read_text())
+    output = args.output or (HERE / "runs" / f"{mode}-{os.getpid()}.json")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        raise SystemExit(f"Refusing to overwrite existing evidence: {output}")
     rows = []
-    for case in ([cases[1]] if mode=="before" else cases[:5]):
+    for case in ([cases[1]] if mode == "before" else cases[:5]):
         rows.append(trace(case))
-        (HERE/(mode+".json")).write_text(json.dumps(rows,default=str,indent=2)+"\n")
-        print(case["id"],rows[-1]["correct"],flush=True)
+        output.write_text(json.dumps(rows, default=str, indent=2) + "\n")
+        print(case["id"], rows[-1]["correct"], flush=True)

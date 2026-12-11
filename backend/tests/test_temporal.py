@@ -43,6 +43,15 @@ def test_new_fact_inserted_as_active(db):
     assert row.valid_until is None
 
 
+def test_ambiguous_withdrawal_keeps_both_facts(db):
+    first, second = _run(db, [FAST, dict(FAST, attribute="instrument", value="Piano")])
+    row = db.get(MemoryAtom, first.memory_id)
+    assert TemporalManager(db).withdraw_previous(
+        row.user_id, "I withdraw my previous statement.", row.source_message_id
+    ) is None
+    assert row.is_active and db.get(MemoryAtom, second.memory_id).is_active
+
+
 def test_same_value_reinforces_without_duplicate(db):
     first = _run(db, [FAST])[0]
     second = _run(db, [{**FAST, "content": "Python is the preferred language."}])[0]
@@ -131,6 +140,14 @@ def test_correction_preserves_independent_slot(db, kind, first_key, second_key):
     assert corrected.closed_memory_id == original.memory_id
     assert db.get(MemoryAtom, independent.memory_id).is_active
     assert db.get(MemoryAtom, corrected.memory_id).is_active
+
+
+def test_rule_correction_versions_rule(db):
+    first = _run(db, [dict(FAST, memory_type="RULE", attribute="response style", value="concise")])[0]
+    second = _run(db, [dict(FAST, memory_type="RULE", attribute="response style", value="detailed")])[0]
+    assert second.action == "UPDATE_NEW"
+    assert not db.get(MemoryAtom, first.memory_id).is_active
+    assert db.get(MemoryAtom, second.memory_id).is_active
 
 
 def test_event_does_not_close_fact_and_repeated_event_is_found(db):

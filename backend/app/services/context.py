@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from ..config import settings
 from ..models import MemoryAtom
+from .extractor import _explicit_slot
 
 SYSTEM_PROMPT = """\
 You are a helpful, memory-aware assistant. A block of the user's memories is
@@ -35,6 +36,14 @@ def build_memory_context(atoms: list[dict], max_atoms: int | None = None) -> str
     return assemble_memory_context(atoms, max_atoms)[0]
 
 
+def direct_statement(content: str) -> str:
+    """Use a compact field label only for a self-contained personal declaration."""
+    slot = _explicit_slot(content)
+    if not slot or slot["subject"] != "user" or slot["memory_type"] != "FACT":
+        return content
+    return f"User's current {slot['attribute']}: {slot['value']}"
+
+
 def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> tuple[str, list[dict]]:
     limit = settings.context_max_atoms if max_atoms is None else max_atoms
     opening, closing = "<memory context>", "</memory context>"
@@ -45,10 +54,14 @@ def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> 
         atom = item["atom"]
         flag = "" if atom.is_confirmed else " (unconfirmed)"
         prefix = f"[{atom.memory_type.title()}|{atom.priority}]{flag} (since {_date(atom.valid_from)}): "
+        content = atom.content
+        # For a confirmed direct answer, metadata can be mistaken for the value.
+        if item.get("direct_lookup") and atom.is_confirmed:
+            prefix = ""
+            content = direct_statement(content)
         space = remaining - len(prefix) - 1
         if space < 2:
             break
-        content = atom.content
         if len(content) > space:
             content = content[:space-1] + "…"
         line = prefix + content

@@ -1,0 +1,537 @@
+[
+  {
+    "id": 0,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 590.",
+      "memory": "Dune 590",
+      "memory_quotes": "Dune 590"
+    },
+    "evidence": {
+      "contexts": {
+        "stateless": "",
+        "vector": "My employer is Fern 521.\nThat has changed. My employer is Dune 590.",
+        "memory": "<memory context>\nUser's current employer: Dune 590\n</memory context>",
+        "memory_quotes": "<memory context>\nMy employer is Dune 590. [source: My employer is Dune 590.]\n</memory context>"
+      },
+      "atoms": [
+        {
+          "subject": "user",
+          "attribute": "employer",
+          "value": "Fern 521",
+          "active": false,
+          "quote": "My employer is Fern 521."
+        },
+        {
+          "subject": "user",
+          "attribute": "employer",
+          "value": "Dune 590",
+          "active": true,
+          "quote": "My employer is Dune 590."
+        }
+      ]
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true,
+      "memory_quotes": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      0.001295541998842964,
+      25.71884429199781
+    ],
+    "active_atoms": 1,
+    "total_atoms": 2,
+    "turns": [
+      {
+        "message": "My employer is Fern 521.",
+        "proposals": [],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Fern 521.",
+            "category": "fact",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Fern 521",
+            "content": "My employer is Fern 521.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "That has changed. My employer is Dune 590.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Dune 590",
+              "content": "My employer is Dune 590.",
+              "source_quote": "That has changed. My employer is Dune 590.",
+              "memory_type": "FACT",
+              "category": "fact",
+              "priority": "HIGH",
+              "confidence_score": 0.75
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Dune 590.",
+            "category": "fact",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Dune 590",
+            "content": "My employer is Dune 590.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Fern 521.\nThat has changed. My employer is Dune 590.",
+      "memory": "<memory context>\nUser's current employer: Dune 590\n</memory context>",
+      "memory_quotes": "<memory context>\nMy employer is Dune 590. [source: My employer is Dune 590.]\n</memory context>"
+    }
+  },
+  {
+    "id": 1,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Cedar 417.",
+      "memory": "Cedar 417",
+      "memory_quotes": "Cedar 417."
+    },
+    "evidence": {
+      "contexts": {
+        "stateless": "",
+        "vector": "My employer is Cedar 417.",
+        "memory": "<memory context>\nUser's current employer: Cedar 417\n</memory context>",
+        "memory_quotes": "<memory context>\nMy employer is Cedar 417. [source: My employer is Cedar 417.]\n</memory context>"
+      },
+      "atoms": [
+        {
+          "subject": "user",
+          "attribute": "employer",
+          "value": "Cedar 417",
+          "active": true,
+          "quote": "My employer is Cedar 417."
+        }
+      ]
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true,
+      "memory_quotes": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      0.0002489159996912349
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My employer is Cedar 417.",
+        "proposals": [],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Cedar 417.",
+            "category": "fact",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Cedar 417",
+            "content": "My employer is Cedar 417.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Cedar 417.",
+      "memory": "<memory context>\nUser's current employer: Cedar 417\n</memory context>",
+      "memory_quotes": "<memory context>\nMy employer is Cedar 417. [source: My employer is Cedar 417.]\n</memory context>"
+    }
+  },
+  {
+    "id": 2,
+    "group": "clutter",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Lark 385.",
+      "memory": "Lark 385",
+      "memory_quotes": "Lark 385."
+    },
+    "evidence": {
+      "contexts": {
+        "stateless": "",
+        "vector": "My employer is Lark 385.\nHello again!\nThanks, see you later.",
+        "memory": "<memory context>\nUser's current employer: Lark 385\n</memory context>",
+        "memory_quotes": "<memory context>\nMy employer is Lark 385. [source: My employer is Lark 385.]\n</memory context>"
+      },
+      "atoms": [
+        {
+          "subject": "user",
+          "attribute": "employer",
+          "value": "Lark 385",
+          "active": true,
+          "quote": "My employer is Lark 385."
+        },
+        {
+          "subject": "user",
+          "attribute": "name",
+          "value": "again",
+          "active": true,
+          "quote": "Hello again!"
+        },
+        {
+          "subject": "user",
+          "attribute": "farewell",
+          "value": "later",
+          "active": true,
+          "quote": "see you later"
+        }
+      ]
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true,
+      "memory_quotes": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      0.0007192920020315796,
+      10.433299833999627,
+      27.62202674999935
+    ],
+    "active_atoms": 3,
+    "total_atoms": 3,
+    "turns": [
+      {
+        "message": "My employer is Lark 385.",
+        "proposals": [],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Lark 385.",
+            "category": "fact",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Lark 385",
+            "content": "My employer is Lark 385.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "Hello again!",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "name",
+              "value": "again",
+              "content": "Hello again!",
+              "source_quote": "",
+              "memory_type": "PREFERENCE",
+              "category": "greeting",
+              "priority": "LOW",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "name",
+              "value": "again",
+              "content": "Hello again!",
+              "source_quote": "Hello again!",
+              "memory_type": "PREFERENCE",
+              "category": "greeting",
+              "priority": "LOW",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "Hello again!",
+            "category": "greeting",
+            "subject": "user",
+            "attribute": "name",
+            "value": "again",
+            "content": "Hello again!",
+            "priority": "LOW",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "Thanks, see you later.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "farewell",
+              "value": "later",
+              "content": "Thanks, see you later.",
+              "source_quote": "see you later",
+              "memory_type": "FACT",
+              "priority": "MEDIUM",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "farewell",
+              "value": "later",
+              "content": "Thanks, see you later.",
+              "source_quote": "see you later",
+              "memory_type": "FACT",
+              "category": "general",
+              "priority": "MEDIUM",
+              "confidence_score": 0.5
+            },
+            {
+              "subject": "user",
+              "attribute": "departure_time",
+              "value": "tomorrow",
+              "content": "",
+              "source_quote": "",
+              "memory_type": "FACT",
+              "category": "timetable",
+              "priority": "LOW",
+              "confidence_score": 1
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "see you later",
+            "category": "general",
+            "subject": "user",
+            "attribute": "farewell",
+            "value": "later",
+            "content": "Thanks, see you later.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Lark 385.\nHello again!\nThanks, see you later.",
+      "memory": "<memory context>\nUser's current employer: Lark 385\n</memory context>",
+      "memory_quotes": "<memory context>\nMy employer is Lark 385. [source: My employer is Lark 385.]\n</memory context>"
+    }
+  },
+  {
+    "id": 3,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Grove 676.",
+      "memory": "Grove 676.",
+      "memory_quotes": "Grove 676."
+    },
+    "evidence": {
+      "contexts": {
+        "stateless": "",
+        "vector": "My preferred editor is Maple 769.\nThat has changed. My preferred editor is Grove 676.",
+        "memory": "<memory context>\nMy preferred editor is Grove 676.\n</memory context>",
+        "memory_quotes": "<memory context>\nMy preferred editor is Grove 676. [source: My preferred editor is Grove 676.]\n</memory context>"
+      },
+      "atoms": [
+        {
+          "subject": "user",
+          "attribute": "editor",
+          "value": "Maple 769",
+          "active": false,
+          "quote": "My preferred editor is Maple 769."
+        },
+        {
+          "subject": "user",
+          "attribute": "editor",
+          "value": "Grove 676",
+          "active": true,
+          "quote": "My preferred editor is Grove 676."
+        }
+      ]
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true,
+      "memory_quotes": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      0.00023512500047218055,
+      10.788384125000448
+    ],
+    "active_atoms": 1,
+    "total_atoms": 2,
+    "turns": [
+      {
+        "message": "My preferred editor is Maple 769.",
+        "proposals": [],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My preferred editor is Maple 769.",
+            "category": "preference",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Maple 769",
+            "content": "My preferred editor is Maple 769.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "That has changed. My preferred editor is Grove 676.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Grove 676",
+              "content": "My preferred editor is Grove 676.",
+              "source_quote": "That has changed. My preferred editor is Grove 676.",
+              "memory_type": "PREFERENCE",
+              "priority": "MEDIUM",
+              "confidence_score": 0.75
+            },
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Grove 676",
+              "content": "",
+              "source_quote": "My preferred editor is Grove 676.",
+              "memory_type": "PREFERENCE",
+              "priority": "MEDIUM",
+              "confidence_score": 0.75
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My preferred editor is Grove 676.",
+            "category": "preference",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Grove 676",
+            "content": "My preferred editor is Grove 676.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My preferred editor is Maple 769.\nThat has changed. My preferred editor is Grove 676.",
+      "memory": "<memory context>\nMy preferred editor is Grove 676.\n</memory context>",
+      "memory_quotes": "<memory context>\nMy preferred editor is Grove 676. [source: My preferred editor is Grove 676.]\n</memory context>"
+    }
+  },
+  {
+    "id": 4,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 277.",
+      "memory": "Dune 277.",
+      "memory_quotes": "Dune 277."
+    },
+    "evidence": {
+      "contexts": {
+        "stateless": "",
+        "vector": "My preferred editor is Dune 277.",
+        "memory": "<memory context>\nMy preferred editor is Dune 277.\n</memory context>",
+        "memory_quotes": "<memory context>\nMy preferred editor is Dune 277. [source: My preferred editor is Dune 277.]\n</memory context>"
+      },
+      "atoms": [
+        {
+          "subject": "user",
+          "attribute": "editor",
+          "value": "Dune 277",
+          "active": true,
+          "quote": "My preferred editor is Dune 277."
+        }
+      ]
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true,
+      "memory_quotes": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      0.0031423750006069895
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My preferred editor is Dune 277.",
+        "proposals": [],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My preferred editor is Dune 277.",
+            "category": "preference",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Dune 277",
+            "content": "My preferred editor is Dune 277.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My preferred editor is Dune 277.",
+      "memory": "<memory context>\nMy preferred editor is Dune 277.\n</memory context>",
+      "memory_quotes": "<memory context>\nMy preferred editor is Dune 277. [source: My preferred editor is Dune 277.]\n</memory context>"
+    }
+  }
+]

@@ -99,6 +99,19 @@ def test_generic_description_uses_grounded_clause_as_reader_text():
     assert atom["content"] == atom["source_quote"] == "My employer is Cedar 417."
 
 
+def test_other_person_preference_keeps_subject_separate():
+    from app.services.extractor import MemoryExtractor
+
+    class SplitModel:
+        def complete_json(self, prompt, *, schema):
+            return [dict(memory_type="PREFERENCE", subject="user", attribute="editor",
+                         value="Juniper 456", content="My colleague prefers Juniper 456",
+                         source_quote="My colleague's preferred editor is Juniper 456.")]
+
+    atoms = MemoryExtractor(SplitModel()).extract("My colleague's preferred editor is Juniper 456.", "")
+    assert [(a["subject"], a["attribute"], a["value"]) for a in atoms] == [("colleague", "editor", "Juniper 456")]
+
+
 def test_named_preference_keeps_full_value_when_model_splits_it():
     from app.services.extractor import MemoryExtractor
 
@@ -109,3 +122,33 @@ def test_named_preference_keeps_full_value_when_model_splits_it():
 
     atoms = MemoryExtractor(SplitModel()).extract("My preferred tool is Oak 912.", "")
     assert [(a["attribute"], a["value"]) for a in atoms] == [("tool", "Oak 912")]
+
+
+def test_withdrawal_is_distinct_from_uncertainty_and_negative_preference():
+    from app.services.extractor import MemoryExtractor, is_withdrawal
+
+    assert MemoryExtractor(None).extract("I retract my last answer.", "") == []
+    assert is_withdrawal("That is no longer accurate.")
+    assert not is_withdrawal("I don't like loud music.")
+    assert not is_withdrawal("I might change my answer.")
+    assert not is_withdrawal("Is that no longer true?")
+    assert not is_withdrawal("That is no longer true. My location is Denver.")
+
+
+def test_secondary_value_preserves_identifier_without_storing_pronoun():
+    from app.services.extractor import MemoryExtractor
+
+    atoms = MemoryExtractor(None).extract(
+        "I still prefer it, and my alternative is River Hall 732.", ""
+    )
+    assert [(a["attribute"], a["value"]) for a in atoms] == [("alternative", "River Hall 732")]
+    assert atoms[0]["source_quote"] == "my alternative is River Hall 732."
+
+
+def test_nondisclosure_cannot_become_a_fact_or_swallow_a_declaration():
+    from app.services.extractor import MemoryExtractor
+
+    extractor = MemoryExtractor(None)
+    assert extractor.extract("I haven't shared those details yet.", "") == []
+    atom, = extractor.extract("I never told you that. My studio is Harbor House.", "")
+    assert atom["value"] == "Harbor House"

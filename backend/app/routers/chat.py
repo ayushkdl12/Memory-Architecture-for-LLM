@@ -14,7 +14,7 @@ from ..models import ChatMemoryTrace, ChatSession, MemoryAtom, Message, UserSett
 from ..schemas import ChatRequest
 from .. import provider
 from ..services.context import assemble_memory_context, build_system_prompt
-from ..services.extractor import MemoryExtractor
+from ..services.extractor import MemoryExtractor, is_withdrawal
 from ..services.retrieval import RetrievalEngine
 from ..services.temporal import TemporalManager
 
@@ -106,6 +106,14 @@ def chat(body: ChatRequest) -> StreamingResponse:
 
                 # 3. temporal fact tracking --------------------------------------------
                 tm = TemporalManager(db)
+                withdrawn_id = None
+                if is_withdrawal(body.text):
+                    previous_id = db.scalar(select(Message.message_id).where(
+                        Message.session_id == session.session_id,
+                        Message.role == "user",
+                        Message.message_id != user_msg.message_id,
+                    ).order_by(Message.created_at.desc(), Message.message_id.desc()).limit(1))
+                    withdrawn_id = tm.withdraw_previous(user.user_id, body.text, previous_id)
                 created = tm.process_atoms(
                     user.user_id, session.session_id, user_msg.message_id, atoms
                 )
@@ -113,6 +121,8 @@ def chat(body: ChatRequest) -> StreamingResponse:
 
                 # embed new atoms, drop embeddings of closed versions ----------------
                 vs = provider.get_vector_store()
+                if withdrawn_id:
+                    vs.delete(str(withdrawn_id))
                 ids = [c.memory_id for c in created]
                 rows = (
                     db.scalars(select(MemoryAtom).where(MemoryAtom.memory_id.in_(ids))).all()

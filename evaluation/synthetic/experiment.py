@@ -70,6 +70,8 @@ def evaluate(case):
             raise RuntimeError("Use an empty disposable database")
         extractor=MemoryExtractor(get_llm())
         elapsed=[]
+        manager = TemporalManager(db)
+        previous_id = None
         for message in case["turns"]:
             session=ChatSession(user_id=user.user_id,title="Synthetic session")
             db.add(session)
@@ -80,7 +82,10 @@ def evaluate(case):
             start=time.perf_counter()
             atoms=extractor.extract(message,"")
             elapsed.append(time.perf_counter()-start)
-            TemporalManager(db).process_atoms(user.user_id,session.session_id,msg.message_id,atoms)
+            # The ordered turns belong to one case, even across session boundaries.
+            manager.withdraw_previous(user.user_id, message, previous_id)
+            previous_id = msg.message_id
+            manager.process_atoms(user.user_id,session.session_id,msg.message_id,atoms)
         all_atoms=db.scalars(select(MemoryAtom)).all()
         q=case["query"]
         texts=list(dict.fromkeys([q,*case["turns"],*[a.content for a in all_atoms]]))
@@ -102,6 +107,10 @@ def evaluate(case):
         def correct(text):
             return expected in normalized(text) and not (case["stale"] and normalized(case["stale"]) in normalized(text))
         return dict(id=case["id"],group=case["group"],answers=answers,
+                    evidence=dict(contexts=contexts,
+                                  atoms=[dict(subject=a.subject, attribute=a.attribute,
+                                              value=a.value, active=a.is_active, quote=a.source_quote)
+                                         for a in all_atoms]),
                     correct={name:bool(correct(text)) for name,text in answers.items()},
                     stored=any(expected in normalized(a.content) for a in active),
                     injected=expected in normalized(block),extraction_seconds=elapsed,

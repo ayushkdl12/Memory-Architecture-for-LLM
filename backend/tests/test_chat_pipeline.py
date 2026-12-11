@@ -219,6 +219,39 @@ def test_matched_comparison_replays_without_changing_history(stubbed_app):
         assert db.scalar(select(User).where(User.name=="Temporary replay")) is None
 
 
+def test_withdrawal_only_closes_previous_personal_fact_in_same_chat(stubbed_app):
+    app, _ = stubbed_app
+    client = TestClient(app)
+    sid = client.post("/api/sessions", json={"title": "Withdrawal"}).json()["session_id"]
+
+    def send(text, session=sid):
+        response = client.post("/api/chat", json={"session_id": session, "text": text})
+        assert '"type": "done"' in response.text
+
+    def active():
+        return {r["value"]: r["memory_id"] for r in
+                client.get("/api/memory/atoms?filter=active").json()}
+
+    send("My preferred browser is Quartz 47.")
+    send("My supervisor's preferred browser is Birch 12.")
+    send("I retract that.")
+    send("What browser do I prefer?")
+    trace = client.get(f"/api/sessions/{sid}/memory-view", params={"mode": "architecture"}).json()
+    assert "Quartz 47" in trace["context"] and "Birch 12" not in trace["context"]
+    send("My studio is called Ocean Park.")
+    before = active()
+    send("That is no longer true.", None)
+    assert active()["Ocean Park"] == before["Ocean Park"]
+    send("I don't have an answer for that.")
+    after = active()
+    assert "Ocean Park" not in after
+    for value in ("Quartz 47", "Birch 12"):
+        assert after[value] == before[value]
+    send("What is my studio called?")
+    trace = client.get(f"/api/sessions/{sid}/memory-view", params={"mode": "architecture"}).json()
+    assert "Ocean Park" not in trace["context"]
+
+
 def test_vector_cache_reuses_embeddings_and_respects_model_version(stubbed_app):
     app, stub = stubbed_app
     client = TestClient(app)

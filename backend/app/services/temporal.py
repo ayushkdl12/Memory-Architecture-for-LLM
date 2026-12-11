@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..models import FactVersion, MemoryAtom
 from ..schemas import AtomCreated
+from .extractor import is_withdrawal
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,24 @@ VERSIONED_TYPES = {"FACT", "PREFERENCE", "GOAL", "RULE"}
 class TemporalManager:
     def __init__(self, db: Session):
         self.db = db
+
+    def withdraw_previous(self, user_id, message: str, previous_message_id):
+        """Close only an unambiguous personal assertion in this conversation."""
+        if previous_message_id is None or not is_withdrawal(message):
+            return None
+        rows = self.db.scalars(select(MemoryAtom).where(
+            MemoryAtom.user_id == user_id,
+            MemoryAtom.source_message_id == previous_message_id,
+            MemoryAtom.is_active.is_(True),
+        ).limit(2).with_for_update()).all()
+        if len(rows) != 1:
+            return None
+        atom = rows[0]
+        if atom.subject != "user" or atom.memory_type not in {"FACT", "PREFERENCE", "GOAL"}:
+            return None
+        self._close(atom, "withdrawn by user")
+        self.db.flush()
+        return atom.memory_id
 
     def process_atoms(
         self,

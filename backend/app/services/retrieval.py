@@ -11,6 +11,7 @@ Five-stage pipeline (proposal Section 4.6):
 from __future__ import annotations
 
 import math
+import re
 import uuid
 from datetime import datetime, timezone
 
@@ -21,6 +22,7 @@ from ..config import settings
 from ..models import MemoryAtom, RetrievalLog
 from ..vectorstore import VectorStore
 from .llm import LLMService
+from .extractor import _canon_attribute
 
 PRIORITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
@@ -34,6 +36,26 @@ def _recency(atom: MemoryAtom, now: datetime) -> float:
     """Decay by age of valid_from; fresher facts rank higher (0..1)."""
     age = max(0.0, (now - atom.valid_from).total_seconds() / 86400.0)
     return math.exp(-age / RECENCY_HALF_LIFE_DAYS)
+
+
+def _focus_personal_lookup(query: str, candidates: list[dict]) -> list[dict]:
+    """Narrow simple single-property lookups only when an exact owner and slot exist."""
+    text = query.casefold().strip().rstrip("?")
+    if not re.search(r"\b(?:my|i)\b", text) or re.search(
+        r"\b(?:and|or|previous|former|old|was|were|did|before|last|compare)\b|['’]s|[,?;]", text
+    ):
+        return candidates
+    # Only focus when removing the question frame leaves exactly one slot.
+    words = re.sub(r"\b(?:what|who|which|is|are|my|do|i|prefer|favou?rite|called|named|current)\b", " ", text)
+    attribute = _canon_attribute(words)
+    matches = [item for item in candidates
+               if item["atom"].subject == "user"
+               and item["atom"].memory_type in {"FACT", "PREFERENCE"}
+               and item["atom"].attribute == attribute]
+    if len(matches) != 1:
+        return candidates
+    rules = [item for item in candidates if item["atom"].memory_type == "RULE"]
+    return rules + [dict(matches[0], direct_lookup=True)]
 
 
 class RetrievalEngine:
@@ -119,6 +141,8 @@ class RetrievalEngine:
             elif t in ("FACT", "PREFERENCE", "EVENT"):
                 kept.append(r)                        # decided by semantic score
             # GOAL on non-task queries -> dropped
+
+        kept = _focus_personal_lookup(query, kept)
 
         # 4. Priority + recency + score ranking (R.4.4)
         now = datetime.now(timezone.utc)

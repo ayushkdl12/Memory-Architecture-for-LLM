@@ -34,9 +34,13 @@ def compare(db, session_id, question, llm):
     db.flush()
     extractor = MemoryExtractor(llm)
     previous = []
+    previous_id = None
+    manager = TemporalManager(db)
     for message in source:
         atoms = extractor.extract(message.content, "\n".join(previous[-3:]))
-        TemporalManager(db).process_atoms(user.user_id, session_id, message.message_id, atoms)
+        manager.withdraw_previous(user.user_id, message.content, previous_id)
+        previous_id = message.message_id
+        manager.process_atoms(user.user_id, session_id, message.message_id, atoms)
         previous.append("user: " + message.content)
     active = db.scalars(select(MemoryAtom).where(MemoryAtom.user_id==user.user_id,MemoryAtom.is_active.is_(True))).all()
     index = ReplayIndex([str(a.memory_id) for a in active], llm.embed([a.content for a in active]) if active else [])

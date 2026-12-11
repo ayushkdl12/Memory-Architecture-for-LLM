@@ -375,31 +375,58 @@ def is_question(message: str) -> bool:
     return bool(_QUESTION_RE.match(text))
 
 
+# A standalone withdrawal is a state change, never a new positive fact.
+_WITHDRAWAL = re.compile(
+    r"(?:(?:actually|sorry|correction)[,:]?\s+)?"
+    r"(?:i (?:do not|don't|no longer) have (?:a |an )?(?:current |valid )?answer (?:to|for) (?:that|this|it)"
+    r"|(?:that|this|it) is (?:no longer|not) (?:true|valid|current|accurate)"
+    r"|i (?:withdraw|retract) (?:that|my (?:last|previous) (?:answer|statement)))[.!]*",
+    re.I,
+)
+
+
+def is_withdrawal(message: str) -> bool:
+    return bool(_WITHDRAWAL.fullmatch(message.strip().replace("’", "'")))
+
+
+_NONDISCLOSURE = re.compile(
+    r"i (?:have not|haven['’]t|never|did not|didn['’]t) "
+    r"(?:told|tell|given|give|shared|share|mentioned|mention)"
+    r"(?: you)? (?:that|this|it|those|these)(?: details?| information| yet| with you)*[.!]*",
+    re.I,
+)
+
+
 def _explicit_slot(clause: str) -> dict | None:
-    """Ground simple, explicitly named personal slots in the user's own words."""
+    """Ground a single personal declaration, keeping owner and full value together."""
     text = clause.strip().rstrip(".!")
-    if re.search(r"\b(and|but|if|unless|because|or)\b|[,;]", text, re.I):
+    if re.search(r"\b(and|but|if|unless|because|or|not|never|no|either|probably|maybe|"
+                 r"until|when|perhaps|might|possibly|sometimes|usually|currently unknown)\b|[,;]", text, re.I):
         return None
     goal = re.fullmatch(r"my ([\w -]+?) (goal|target) is (?:now )?(.+)", text, re.I)
     preference = re.fullmatch(r"i (?:now )?prefer (.+?) for my ([\w -]+)", text, re.I)
-    named_preference = re.fullmatch(
-        r"my preferred ([\w -]+?) is (?:now )?([\w][\w -]*)", text, re.I
+    named = re.fullmatch(
+        r"my (?:([\w -]+?)['’]s )?(preferred |favou?rite )?([\w -]+?) is "
+        r"(?:now )?(?:called |named )?([\w][\w -]*)", text, re.I
     )
-    if named_preference and not re.search(
-        r"\b(not|no longer|either|probably|maybe|until|unless|when)\b", text, re.I
-    ):
-        attribute, value = named_preference.groups()
-        kind = "PREFERENCE"
-    elif goal:
+    subject = "user"
+    if goal:
         name, label, value = goal.groups()
         kind, attribute = "GOAL", name + " " + label
     elif preference:
         value, attribute = preference.groups()
         kind = "PREFERENCE"
+    elif named:
+        owner, qualifier, attribute, value = named.groups()
+        # Leave free-form predicates ("my friend is moving abroad") to the model.
+        if not qualifier and not re.fullmatch(r"(?:[A-Z][\w-]*|\d+)(?: (?:[A-Z][\w-]*|\d+))*", value):
+            return None
+        subject = _canon_subject(owner or "user")
+        kind = "PREFERENCE" if qualifier else "FACT"
     else:
         return None
-    return _normalize_atom(dict(memory_type=kind, subject="user", attribute=attribute,
-                                category=kind.lower(), value=value, content=text,
+    return _normalize_atom(dict(memory_type=kind, subject=subject, attribute=attribute,
+                                category=kind.lower(), value=value, content=clause,
                                 source_quote=clause, priority="MEDIUM"))
 
 
@@ -437,18 +464,34 @@ class MemoryExtractor:
         turn_context: str,
         expires_at: datetime | None = None,
     ) -> list[dict]:
-        if _SOCIAL_TURN.fullmatch(message.strip()):
+        if is_withdrawal(message) or _SOCIAL_TURN.fullmatch(message.strip()):
             return []
+        # Split independent possessive declarations without breaking values
+        # containing conjunctions, such as "Trinidad and Tobago".
         clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|;\s*", message) if c.strip()]
-        declarations = [c for c in clauses if not is_question(c)]
+        declarations = [c for c in clauses if not is_question(c) and not _NONDISCLOSURE.fullmatch(c)]
         if not declarations:
             return []
 
+        # A correction preamble carries no value of its own.
+        declarations = [re.sub(r"^(?:this|that) has changed:\s*", "", c, flags=re.I)
+                        for c in declarations]
+        parts = []
+        for clause in declarations:
+            if re.search(r"\b(if|unless|would|might)\b", clause, re.I):
+                parts.append(clause)
+            else:
+                parts.extend(re.split(r",?\s+and\s+(?:also\s+)?(?=my\s+)", clause, flags=re.I))
+        declarations = [part for part in parts
+                        if not re.fullmatch(r"I (?:still )?prefer (?:that|this|it)[.!]*", part, re.I)]
         explicit = {c: atom for c in declarations if (atom := _explicit_slot(c))}
         collected = list(explicit.values())
         seen_keys = {_dedup_key(atom) for atom in collected}
 
-        for i in range(self.max_passes):
+        # Fully parsed declarations already exclude all model proposals below.
+        # Avoid an expensive call when there is no remaining text to extract.
+        passes = 0 if all(c in explicit for c in declarations) else self.max_passes
+        for i in range(passes):
             already = collected if collected else "none yet"
             prompt = EXTRACTION_PROMPT.format(
                 already=str(already), context=turn_context[-1600:], message=message
@@ -462,6 +505,8 @@ class MemoryExtractor:
             new_atoms = self._parse_list(data)
             added = False
             for a in new_atoms:
+                if a["value"] in {"that", "this", "it", "those", "these"}:
+                    continue
                 value_pattern = r"(?<!\w)" + re.escape(a["value"]) + r"(?!\w)"
                 quote = a["source_quote"]
                 if not (quote and any(quote in c for c in declarations)
