@@ -48,7 +48,7 @@ export default function Evaluation() {
   const turns = traces?.sessions[activeConversation];
   return <div className="app"><WorkspaceNav/><main className={styles.page}>
     <header><small>LoCoMo-MC10 · Saved Replay · Supplied Observations &amp; Events</small><h1>Memory evaluation</h1>
-      <p>Compare three ways of answering {rows.length ? rows.length.toLocaleString() : "1,986"} ten-choice questions across {conversations.length || 10} conversations with Llama 3.2 3B (10-choice exact match).</p><Link href="/evaluation/controlled">View the controlled free-response experiment</Link> · <Link href="/evaluation/longmemeval">LongMemEval results and memory traces</Link> · <Link href="/evaluation/grounding">Corrected facts pilot</Link> · <Link href="/evaluation/readers">Compare local answer models</Link></header>
+      <p>Compare three ways of answering {rows.length ? rows.length.toLocaleString() : "1,986"} ten-choice questions across {conversations.length || 10} conversations with Llama 3.2 3B (10-choice exact match).</p><Link href="/evaluation/phase3b">Phases 3B–6 summary, ablations &amp; scale</Link> · <Link href="/evaluation/controlled">View the controlled free-response experiment</Link> · <Link href="/evaluation/longmemeval">LongMemEval results and memory traces</Link> · <Link href="/evaluation/grounding">Corrected facts pilot</Link> · <Link href="/evaluation/readers">Compare local answer models</Link></header>
     {error ? <p role="alert">{error}</p> : !rows.length ? <p role="status">Loading results…</p> : <>
       <section><h2>Answer accuracy</h2>
         <div className={styles.scroll}><table><thead><tr><th>Question set</th><th>Questions</th>{systems.map(s => <th key={s}>{s}</th>)}</tr></thead>

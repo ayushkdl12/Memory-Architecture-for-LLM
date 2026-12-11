@@ -1,0 +1,303 @@
+{
+  "generated_from": [
+    "evaluation/phase3/final_results.jsonl",
+    "evaluation/phase3b/runs/fourarm_150_audit.json",
+    "evaluation/phase3b/runs/ablations.json",
+    "evaluation/phase3b/runs/scale_benchmark.json",
+    "evaluation/phase4/locomo_reconciliation.json",
+    "evaluation/phase4/longmemeval_verification.json"
+  ],
+  "phase3a_development": {
+    "n_cases": 30,
+    "model": "llama3.2:3b",
+    "scores": {
+      "stateless": 12,
+      "vector": 23,
+      "memory": 30,
+      "memory_quotes": 30
+    },
+    "note": "Development replay on 30 inspected fixture cases (5 categories x 6)."
+  },
+  "phase3b_150_development": {
+    "evaluation_status": "development_evaluation_only",
+    "generalization_note": "Preserved as a development evaluation on the 150 templated synthetic cases (5 templates x 3 groups). It does NOT establish independent generalization.",
+    "n_cases": 150,
+    "scores_out_of_150": {
+      "stateless": 0,
+      "vector": 136,
+      "memory": 147,
+      "memory_quotes": 150
+    },
+    "archived_scores_out_of_150": {
+      "stateless": 0,
+      "vector": 136,
+      "memory": 120
+    },
+    "by_group_out_of_50": {
+      "update": {
+        "stateless": 0,
+        "vector": 39,
+        "memory": 48,
+        "memory_quotes": 50
+      },
+      "recall": {
+        "stateless": 0,
+        "vector": 48,
+        "memory": 50,
+        "memory_quotes": 50
+      },
+      "clutter": {
+        "stateless": 0,
+        "vector": 49,
+        "memory": 49,
+        "memory_quotes": 50
+      }
+    },
+    "leakage_and_integrity_checks": {
+      "stateless_nonempty_count": 0,
+      "quote_mismatches_count": 0,
+      "quote_mismatches": [],
+      "stale_in_memory_ctx_count": 0,
+      "stale_in_quotes_ctx_count": 0,
+      "expected_without_turn_support_count": 0,
+      "unexpected_tokens_in_prompt_count": 0
+    },
+    "paired_comparisons": {
+      "memory_vs_vector": {
+        "wins": 13,
+        "losses": 2,
+        "ties_correct": 134,
+        "ties_incorrect": 1,
+        "exact_mcnemar_p": 0.007385
+      },
+      "memory_quotes_vs_vector": {
+        "wins": 14,
+        "losses": 0,
+        "ties_correct": 136,
+        "ties_incorrect": 0,
+        "exact_mcnemar_p": 0.000122
+      },
+      "memory_quotes_vs_memory": {
+        "wins": 3,
+        "losses": 0,
+        "ties_correct": 147,
+        "ties_incorrect": 0,
+        "exact_mcnemar_p": 0.25
+      },
+      "current_memory_vs_archived_memory": {
+        "wins": 29,
+        "losses": 2,
+        "ties_correct": 118,
+        "ties_incorrect": 1,
+        "exact_mcnemar_p": 0.0
+      }
+    },
+    "failure_taxonomy": {
+      "memory": {
+        "counts": {
+          "reader_generation": 3
+        },
+        "examples": {
+          "reader_generation": [
+            {
+              "id": 50,
+              "group": "clutter",
+              "expected": "Elm 487",
+              "answer": "Elm."
+            },
+            {
+              "id": 123,
+              "group": "update",
+              "expected": "Fern 543",
+              "answer": "Fern"
+            },
+            {
+              "id": 147,
+              "group": "update",
+              "expected": "Pine 697",
+              "answer": "Unknown"
+            }
+          ]
+        }
+      },
+      "memory_quotes": {
+        "counts": {},
+        "examples": {}
+      }
+    }
+  },
+  "ablations": {
+    "ordering": {
+      "priority_first_correct": 30,
+      "shuffled_correct": 30,
+      "contexts_changed": 0
+    },
+    "retention": {
+      "fixed_clock_offset_days": 45,
+      "retention_off_correct": 30,
+      "retention_on_correct": 30,
+      "total_archived_atoms": 0
+    },
+    "active_version_filtering": {
+      "source": "/Users/aayushkandel/Downloads/memory-agent/evaluation/synthetic/ablation_results.jsonl",
+      "n_cases": 50,
+      "unfiltered_correct": 3,
+      "active_correct": 27,
+      "changed_prompts": 36
+    }
+  },
+  "scale_benchmark": {
+    "hardware": "arm64",
+    "backend": "postgresql+numpy",
+    "chat_model": "llama3.2:3b",
+    "embed_model": "all-minilm",
+    "extraction_latency_ms": {
+      "median_ms": 10886.2,
+      "p95_ms": 21266.18,
+      "n_samples": 15
+    },
+    "retrieval_scale": [
+      {
+        "active_atoms": 500,
+        "index_build_ms": 221.24,
+        "cold_query_ms": 167.19,
+        "warm_median_ms": 39.74,
+        "warm_p95_ms": 50.69,
+        "postgres_bytes": 425984,
+        "numpy_bytes": 5045248
+      },
+      {
+        "active_atoms": 2000,
+        "index_build_ms": 778.2,
+        "cold_query_ms": 55.93,
+        "warm_median_ms": 34.13,
+        "warm_p95_ms": 36.08,
+        "postgres_bytes": 1105920,
+        "numpy_bytes": 20182185
+      },
+      {
+        "active_atoms": 5000,
+        "index_build_ms": 1891.23,
+        "cold_query_ms": 93.2,
+        "warm_median_ms": 33.81,
+        "warm_p95_ms": 40.72,
+        "postgres_bytes": 2457600,
+        "numpy_bytes": 50458026
+      }
+    ]
+  },
+  "locomo_reconciliation": {
+    "expected_questions": 1986,
+    "ingestion_note": "Structured replay ('before'/'after') ingested supplied gold observations and event summaries; it does not establish live dialogue LLM extraction accuracy.",
+    "overall_correct": {
+      "closed_book": 397,
+      "raw_turns": 798,
+      "before": 887,
+      "after": 852
+    },
+    "overall_accuracy": {
+      "closed_book": 0.1999,
+      "raw_turns": 0.4018,
+      "before": 0.4466,
+      "after": 0.429
+    },
+    "retention_transitions": {
+      "kept_correct": 807,
+      "kept_incorrect": 1054,
+      "lost_after_retention": 80,
+      "gained_after_retention": 45
+    },
+    "retrieval_at_8": {
+      "raw_turns": {
+        "resolvable_questions": 1982,
+        "missing_or_unresolvable_gold": 4,
+        "macro_recall_at_8": 0.4065,
+        "macro_hit_at_8": 0.4591,
+        "macro_mrr_at_8": 0.2585,
+        "total_atom_candidates": 0,
+        "unmapped_atom_candidates": 0
+      },
+      "before": {
+        "resolvable_questions": 1982,
+        "missing_or_unresolvable_gold": 4,
+        "macro_recall_at_8": 0.5111,
+        "macro_hit_at_8": 0.5737,
+        "macro_mrr_at_8": 0.235,
+        "total_atom_candidates": 15856,
+        "unmapped_atom_candidates": 2776
+      },
+      "after": {
+        "resolvable_questions": 1982,
+        "missing_or_unresolvable_gold": 4,
+        "macro_recall_at_8": 0.5268,
+        "macro_hit_at_8": 0.5878,
+        "macro_mrr_at_8": 0.2073,
+        "total_atom_candidates": 15856,
+        "unmapped_atom_candidates": 0
+      }
+    }
+  },
+  "longmemeval_and_readers": {
+    "longmemeval_pilot": {
+      "n_cases": 7,
+      "categories": [
+        "temporal-reasoning",
+        "abstention",
+        "multi-session",
+        "knowledge-update",
+        "single-session-preference",
+        "single-session-assistant",
+        "single-session-user"
+      ],
+      "arms": {
+        "none": {
+          "n": 7,
+          "mean_f1": 0.0399,
+          "exact_correct": 0,
+          "mean_session_recall_at_8": null,
+          "recall_denominator": 0
+        },
+        "vector": {
+          "n": 7,
+          "mean_f1": 0.1058,
+          "exact_correct": 0,
+          "mean_session_recall_at_8": 1.0,
+          "recall_denominator": 7
+        },
+        "architecture": {
+          "n": 7,
+          "mean_f1": 0.2029,
+          "exact_correct": 1,
+          "mean_session_recall_at_8": 1.0,
+          "recall_denominator": 7
+        }
+      },
+      "dataset_files_present": {
+        "longmemeval_oracle": false,
+        "longmemeval_s": false,
+        "longmemeval_m": false
+      }
+    },
+    "local_readers": {
+      "format": "list",
+      "n_rows": 744
+    }
+  },
+  "pending_studies": [
+    {
+      "name": "Phase 3B Independent 30-Conversation Evaluation",
+      "status": "pending_independent_author_dataset",
+      "runner": "evaluation/phase3b/four_arm_runner.py"
+    },
+    {
+      "name": "Phase 5 Blinded Reply Review (72-reply & 120-reply)",
+      "status": "materials_ready_human_study_pending",
+      "script": "evaluation/controlled/report.py"
+    },
+    {
+      "name": "Phase 5 Developer Inspector Pilot (3\u20135 developers)",
+      "status": "materials_ready_human_study_pending",
+      "protocol": "evaluation/phase5/STUDY_PROTOCOL.md"
+    }
+  ]
+}
