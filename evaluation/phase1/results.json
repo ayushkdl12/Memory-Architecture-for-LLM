@@ -1,0 +1,285 @@
+{
+  "model": "llama3.2:3b",
+  "scenarios": {
+    "GOAL": [
+      {
+        "message": "My running distance goal is 5 km.",
+        "model_outputs": [
+          {
+            "memory_type": "FACT",
+            "category": "goal",
+            "subject": "user",
+            "attribute": "running distance goal",
+            "value": "5 km",
+            "content": "My running distance goal is 5 km",
+            "source_quote": "My running distance goal is 5 km.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ],
+        "actions": [
+          "INSERT"
+        ],
+        "active": [
+          [
+            "GOAL",
+            "user",
+            "running distance goal",
+            "5 km",
+            "0a6aa698-d901-4691-bfdb-8adfaf3ab269"
+          ]
+        ]
+      },
+      {
+        "message": "My reading target is 12 books.",
+        "model_outputs": [
+          {
+            "FACT": {
+              "category": "goal",
+              "subject": "user",
+              "attribute": "reading target",
+              "value": "12 books",
+              "content": "My reading target is 12 books.",
+              "source_quote": "Current user message: My reading target is 12 books.",
+              "priority": "MEDIUM",
+              "confidence_score": 0.5,
+              "expires_at": null
+            }
+          }
+        ],
+        "actions": [
+          "INSERT"
+        ],
+        "active": [
+          [
+            "GOAL",
+            "user",
+            "running distance goal",
+            "5 km",
+            "0a6aa698-d901-4691-bfdb-8adfaf3ab269"
+          ],
+          [
+            "GOAL",
+            "user",
+            "reading target",
+            "12 books",
+            "7010ba73-14d3-47c1-b165-d7214363191b"
+          ]
+        ]
+      },
+      {
+        "message": "My running distance goal is now 10 km.",
+        "model_outputs": [
+          {
+            "memory_type": "FACT",
+            "category": "goal",
+            "subject": "user",
+            "attribute": "running distance goal",
+            "value": "10 km",
+            "content": "My running distance goal is now 10 km",
+            "source_quote": "My running distance goal is now 10 km.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ],
+        "actions": [
+          "UPDATE_NEW"
+        ],
+        "active": [
+          [
+            "GOAL",
+            "user",
+            "reading target",
+            "12 books",
+            "7010ba73-14d3-47c1-b165-d7214363191b"
+          ],
+          [
+            "GOAL",
+            "user",
+            "running distance goal",
+            "10 km",
+            "a6fdc36d-0eff-4519-86c9-08e2b19ad96a"
+          ]
+        ]
+      }
+    ],
+    "PREFERENCE": [
+      {
+        "message": "I prefer Solarized for my editor theme.",
+        "model_outputs": [
+          {
+            "memory_type": "PREFERENCE",
+            "category": "preference",
+            "subject": "user",
+            "attribute": "editor theme",
+            "value": "Solarized",
+            "content": "I prefer Solarized for my editor theme.",
+            "source_quote": "I prefer Solarized for my editor theme.",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ],
+        "actions": [
+          "INSERT"
+        ],
+        "active": [
+          [
+            "PREFERENCE",
+            "user",
+            "editor theme",
+            "Solarized",
+            "2b6cf1be-638d-41ad-bc5f-f803b2d345cd"
+          ]
+        ]
+      },
+      {
+        "message": "I prefer Dracula for my terminal theme.",
+        "model_outputs": [
+          {
+            "memory_type": "FACT",
+            "category": "terminal theme",
+            "subject": "user",
+            "attribute": "editor theme",
+            "value": "Solarized",
+            "content": "I prefer Solarized for my editor theme",
+            "source_quote": "I prefer Solarized for my editor theme",
+            "priority": "MEDIUM",
+            "confidence_score": 0.5,
+            "expires_at": "2026-06-30T23:59:59"
+          }
+        ],
+        "actions": [
+          "INSERT"
+        ],
+        "active": [
+          [
+            "PREFERENCE",
+            "user",
+            "editor theme",
+            "Solarized",
+            "2b6cf1be-638d-41ad-bc5f-f803b2d345cd"
+          ],
+          [
+            "PREFERENCE",
+            "user",
+            "terminal theme",
+            "Dracula",
+            "0d26381a-38c8-4ec3-a6d4-9489032ad86f"
+          ]
+        ]
+      },
+      {
+        "message": "I now prefer Nord for my editor theme.",
+        "model_outputs": [
+          {
+            "FACT": [
+              {
+                "memory_type": "FACT",
+                "category": "editor theme",
+                "subject": "user",
+                "attribute": "editor theme",
+                "value": "Nord",
+                "content": "I now prefer Nord for my editor theme.",
+                "source_quote": "I now prefer Nord for my editor theme.",
+                "priority": "MEDIUM",
+                "confidence_score": 0.5
+              },
+              {
+                "memory_type": "FACT",
+                "category": "terminal theme",
+                "subject": "user",
+                "attribute": "terminal theme",
+                "value": "Dracula",
+                "content": "I prefer Dracula for my terminal theme.",
+                "source_quote": "I prefer Dracula for my terminal theme.",
+                "priority": "MEDIUM",
+                "confidence_score": 0.5
+              }
+            ]
+          }
+        ],
+        "actions": [
+          "UPDATE_NEW"
+        ],
+        "active": [
+          [
+            "PREFERENCE",
+            "user",
+            "terminal theme",
+            "Dracula",
+            "0d26381a-38c8-4ec3-a6d4-9489032ad86f"
+          ],
+          [
+            "PREFERENCE",
+            "user",
+            "editor theme",
+            "Nord",
+            "a43b699f-6b8b-42d2-92eb-379f7c0472f5"
+          ]
+        ]
+      }
+    ]
+  },
+  "model_digests": {
+    "gemma3:1b": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c",
+    "qwen2.5-coder:1.5b": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+    "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  "trivial": {
+    "hi": [],
+    "hello": [],
+    "hey": [],
+    "hiya": [],
+    "howdy": [],
+    "good morning": [],
+    "good evening": [],
+    "good afternoon": [],
+    "good night": [],
+    "bye": [],
+    "goodbye": [],
+    "see you": [],
+    "take care": [],
+    "thanks": [],
+    "thank you": [],
+    "many thanks": [],
+    "thanks a lot": [],
+    "cheers": [],
+    "ok": [],
+    "okay": [],
+    "okay then": [],
+    "alright": [],
+    "sure": [],
+    "yep": [],
+    "yeah": [],
+    "yes": [],
+    "no": [],
+    "nope": [],
+    "nah": [],
+    "fine": [],
+    "great": [],
+    "cool": [],
+    "nice": [],
+    "awesome": [],
+    "perfect": [],
+    "got it": [],
+    "understood": [],
+    "sounds good": [],
+    "all right": [],
+    "right": [],
+    "indeed": [],
+    "hmm": [],
+    "hm": [],
+    "uh": [],
+    "um": [],
+    "oh": [],
+    "aha": [],
+    "wow": [],
+    "lol": [],
+    "haha": []
+  }
+}

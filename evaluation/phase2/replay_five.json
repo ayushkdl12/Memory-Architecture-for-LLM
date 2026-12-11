@@ -1,0 +1,111 @@
+[
+  {
+    "id": 0,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 590.",
+      "memory": "Dune 590."
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      34.53138904200023,
+      25.062451916997816
+    ],
+    "active_atoms": 2,
+    "total_atoms": 2
+  },
+  {
+    "id": 1,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Cedar 417.",
+      "memory": "Unknown"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": false,
+    "injected": false,
+    "extraction_seconds": [
+      30.60394079100297
+    ],
+    "active_atoms": 0,
+    "total_atoms": 0
+  },
+  {
+    "id": 2,
+    "group": "clutter",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Lark 385.",
+      "memory": "Unknown."
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": false,
+    "injected": false,
+    "extraction_seconds": [
+      23.386372000000847,
+      54.37765637499979,
+      9.908100874999946
+    ],
+    "active_atoms": 2,
+    "total_atoms": 2
+  },
+  {
+    "id": 3,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Grove 676.",
+      "memory": "Unknown"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": false,
+    "injected": false,
+    "extraction_seconds": [
+      24.778548750000482,
+      35.26814487499723
+    ],
+    "active_atoms": 1,
+    "total_atoms": 3
+  },
+  {
+    "id": 4,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 277.",
+      "memory": "Unknown"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": false,
+    "injected": false,
+    "extraction_seconds": [
+      40.50924854200275
+    ],
+    "active_atoms": 0,
+    "total_atoms": 0
+  }
+]

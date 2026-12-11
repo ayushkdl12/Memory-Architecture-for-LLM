@@ -117,3 +117,26 @@ def test_events_accumulate_same_subject_attribute(db):
         )
     ).all()
     assert len(active) == 2
+
+
+@pytest.mark.parametrize("kind,first_key,second_key", [
+    ("GOAL", "running distance", "reading target"),
+    ("PREFERENCE", "editor theme", "terminal theme"),
+])
+def test_correction_preserves_independent_slot(db, kind, first_key, second_key):
+    first = dict(FAST, memory_type=kind, attribute=first_key)
+    second = dict(first, attribute=second_key, value="independent")
+    original, independent = _run(db, [first, second])
+    corrected, = _run(db, [dict(first, value="revised")])
+    assert corrected.closed_memory_id == original.memory_id
+    assert db.get(MemoryAtom, independent.memory_id).is_active
+    assert db.get(MemoryAtom, corrected.memory_id).is_active
+
+
+def test_event_does_not_close_fact_and_repeated_event_is_found(db):
+    event = dict(FAST, memory_type="EVENT", value="meeting", content="A meeting occurred.")
+    other = dict(event, value="workshop", content="A workshop occurred.")
+    first, fact, second, repeat = _run(db, [event, FAST, other, other])
+    assert [r.action for r in [first, fact, second, repeat]] == ["INSERT", "INSERT", "INSERT", "REINFORCE"]
+    assert repeat.memory_id == second.memory_id
+    assert all(db.get(MemoryAtom, r.memory_id).is_active for r in [first, fact, second])

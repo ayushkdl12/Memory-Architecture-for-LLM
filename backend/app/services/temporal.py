@@ -46,15 +46,21 @@ class TemporalManager:
         return results
 
     # -- helpers ----------------------------------------------------------------
-    def _find_active(self, user_id, subject, attribute, mtype=None) -> MemoryAtom | None:
+    def _find_active(self, user_id, subject, attribute, atom) -> MemoryAtom | None:
         stmt = select(MemoryAtom).where(
             MemoryAtom.user_id == user_id,
             MemoryAtom.subject == subject,
             MemoryAtom.attribute == attribute,
             MemoryAtom.is_active.is_(True),
         )
-        if mtype == "EVENT":
-            stmt = stmt.where(MemoryAtom.memory_type == "EVENT")
+        if atom["memory_type"] == "EVENT":
+            stmt = stmt.where(
+                MemoryAtom.memory_type == "EVENT",
+                MemoryAtom.value == atom["value"],
+                MemoryAtom.content == atom["content"],
+            )
+        else:
+            stmt = stmt.where(MemoryAtom.memory_type.in_(VERSIONED_TYPES))
         return self.db.scalar(stmt.limit(1))
 
     def _close(self, atom: MemoryAtom, reason: str):
@@ -112,7 +118,7 @@ class TemporalManager:
         attribute = atom["attribute"]
         value = atom["value"]
 
-        existing = self._find_active(user_id, subject, attribute)
+        existing = self._find_active(user_id, subject, attribute, atom)
 
         if existing is None:
             row = self._insert_new(user_id, session_id, source_message_id, atom)

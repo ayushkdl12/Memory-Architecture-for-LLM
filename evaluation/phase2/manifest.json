@@ -1,0 +1,16 @@
+{
+  "base_commit": "7516ebb1fa8eb05a07c092e71572439f2df88e11",
+  "note": "Working tree includes Phase 1 changes. File hashes identify the code used for this audit.",
+  "sha256": {
+    "evaluation/synthetic/test_cases.json": "7d06be339e751b0e40bb608e2f5451483e59f2e4aea65eb18fb635a59d496708",
+    "evaluation/synthetic/test_results.jsonl": "5c73a248de634c7ca18f38582a46989a4466ef899d11753ee46b7edcc857ec71",
+    "evaluation/synthetic/experiment.py": "35e62b4e529aa4d2d3f9d88d567b5a961040ed7ed6584a1f1a44d26ff3eacda3",
+    "backend/app/services/extractor.py": "23cd964f5e1228947fe449c128d9512676c814a7b2bb38300bebfd924c34f467",
+    "backend/app/services/temporal.py": "e74b2d54235385e57625d41003e10a71668615461878679a9bbecf519f673646",
+    "backend/app/services/retrieval.py": "3d6696eb8a8a0587fc663be7439676bfa01b07ffe89ff138ef47eabdc3a05c18",
+    "backend/app/services/context.py": "916827d293622af9c6079eb588c1158123ca2036bab2facc66c8b2226c8cdec2",
+    "backend/app/services/ollama.py": "cdc5ef3c98304f49058b85e80e65988162037a62519e89ff10f5613da5b1df05",
+    "evaluation/phase2/audit.py": "6d0e62e3f7c3366a3544e8143f19416e8bee5b4676277739e9b04ff60b475fb6",
+    "evaluation/phase2/replay_five.py": "4c6c7b664adcbdb333ab7aca32a82e7c6c46e39cb7f3921cdc3976693b63224c"
+  }
+}

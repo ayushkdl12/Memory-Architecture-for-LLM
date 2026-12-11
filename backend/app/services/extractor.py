@@ -37,6 +37,23 @@ PRIORITY_CONFIDENCE = {
 
 MAX_PASSES = 3
 
+# Both supported providers accept JSON Schema. Keep optional fields optional
+# so a missing deadline does not require the model to invent one.
+ATOM_LIST_SCHEMA = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "properties": {
+            **{key: {"type": "string"} for key in
+               ("subject", "attribute", "value", "content", "source_quote", "category", "expires_at")},
+            "memory_type": {"type": "string", "enum": sorted(ALLOWED_TYPES)},
+            "priority": {"type": "string", "enum": sorted(ALLOWED_PRIORITY)},
+            "confidence_score": {"type": "number"},
+        },
+        "required": ["memory_type", "subject", "attribute", "value", "content", "source_quote"],
+    },
+}
+
 # Canonicalize attribute synonyms so the same fact always maps to the same
 # (subject, attribute) key — required for reliable temporal versioning.
 ATTRIBUTE_SYNONYMS = {
@@ -104,6 +121,10 @@ Rules:
 - Use a stable subject and attribute across corrections. Reuse the prior entity
   when the current message refers to it. Use a specific attribute such as
   rehearsal venue or paper supplier when a generic location would be ambiguous.
+- Give independent goals and compatible preferences distinct stable attributes.
+  For example, use running distance and reading target for separate goals,
+  or editor theme and terminal theme for preferences. When just one changes,
+  reuse that attribute and keep the other one separate.
 - Copy the value from the user's current wording. Extract declarations inside
   a mixed request. Never turn a question, suggestion or hypothetical into a fact.
 - Earlier turns below are for resolving references only. Every new value must
@@ -328,6 +349,16 @@ def _dedup_key(atom: dict) -> tuple:
     )
 
 
+# Match a complete social turn only. A greeting followed by a declaration
+# must still reach the extractor.
+_SOCIAL_TURN = re.compile(
+    r"(?:hi|hello|hey|hiya|howdy|good (?:morning|evening|afternoon|night)|"
+    r"bye|goodbye|see you|take care|thanks(?: a lot)?|thank you|many thanks|cheers|"
+    r"ok(?:ay)?(?: then)?|alright|sure|yep|yeah|yes|no|nope|nah|fine|great|cool|"
+    r"nice|awesome|perfect|got it|understood|sounds good|all right|right|indeed|"
+    r"h+m+|uh|um|oh|aha|wow|lol|haha)[.!?]*", re.I
+)
+
 _QUESTION_RE = re.compile(
     r"^(what|when|where|which|who|whose|whom|how|why|do|does|did|is|are|was|"
     r"were|can|could|will|would|should|shall|may|might|have|has|had|"
@@ -342,6 +373,34 @@ def is_question(message: str) -> bool:
     if text.endswith("?"):
         return True
     return bool(_QUESTION_RE.match(text))
+
+
+def _explicit_slot(clause: str) -> dict | None:
+    """Ground simple, explicitly named personal slots in the user's own words."""
+    text = clause.strip().rstrip(".!")
+    if re.search(r"\b(and|but|if|unless|because|or)\b|[,;]", text, re.I):
+        return None
+    goal = re.fullmatch(r"my ([\w -]+?) (goal|target) is (?:now )?(.+)", text, re.I)
+    preference = re.fullmatch(r"i (?:now )?prefer (.+?) for my ([\w -]+)", text, re.I)
+    named_preference = re.fullmatch(
+        r"my preferred ([\w -]+?) is (?:now )?([\w][\w -]*)", text, re.I
+    )
+    if named_preference and not re.search(
+        r"\b(not|no longer|either|probably|maybe|until|unless|when)\b", text, re.I
+    ):
+        attribute, value = named_preference.groups()
+        kind = "PREFERENCE"
+    elif goal:
+        name, label, value = goal.groups()
+        kind, attribute = "GOAL", name + " " + label
+    elif preference:
+        value, attribute = preference.groups()
+        kind = "PREFERENCE"
+    else:
+        return None
+    return _normalize_atom(dict(memory_type=kind, subject="user", attribute=attribute,
+                                category=kind.lower(), value=value, content=text,
+                                source_quote=clause, priority="MEDIUM"))
 
 
 class MemoryExtractor:
@@ -378,13 +437,16 @@ class MemoryExtractor:
         turn_context: str,
         expires_at: datetime | None = None,
     ) -> list[dict]:
+        if _SOCIAL_TURN.fullmatch(message.strip()):
+            return []
         clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|;\s*", message) if c.strip()]
         declarations = [c for c in clauses if not is_question(c)]
         if not declarations:
             return []
 
-        collected: list[dict] = []
-        seen_keys: set[tuple] = set()
+        explicit = {c: atom for c in declarations if (atom := _explicit_slot(c))}
+        collected = list(explicit.values())
+        seen_keys = {_dedup_key(atom) for atom in collected}
 
         for i in range(self.max_passes):
             already = collected if collected else "none yet"
@@ -392,7 +454,7 @@ class MemoryExtractor:
                 already=str(already), context=turn_context[-1600:], message=message
             )
             try:
-                data = self.llm.complete_json(prompt)
+                data = self.llm.complete_json(prompt, schema=ATOM_LIST_SCHEMA)
             except Exception as exc:  # extraction must never break chat
                 logger.warning("Extraction pass %d failed: %s", i + 1, exc)
                 break
@@ -407,7 +469,11 @@ class MemoryExtractor:
                     quote = next((c for c in declarations if re.search(value_pattern, c, re.IGNORECASE)), "")
                 if not quote:
                     continue
+                if any(quote in clause for clause in explicit):
+                    continue
                 a["source_quote"] = quote
+                if not re.search(value_pattern, a["content"], re.IGNORECASE):
+                    a["content"] = quote
                 key = _dedup_key(a)
                 if key in seen_keys:
                     continue

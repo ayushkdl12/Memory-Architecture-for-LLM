@@ -36,7 +36,7 @@ class StubLLM:
             out.append([b / 255.0 for b in h])
         return out
 
-    def complete_json(self, prompt):
+    def complete_json(self, prompt, *, schema=None):
         """Message-driven extraction: emit a known atom for each mentioned fact."""
         self.calls += 1
         atoms = []

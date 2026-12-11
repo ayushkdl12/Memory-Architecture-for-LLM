@@ -1,0 +1,362 @@
+[
+  {
+    "id": 0,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My employer is Pine 206.",
+      "This has changed: My employer is Elm 396."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Elm 396",
+    "stale": "Pine 206"
+  },
+  {
+    "id": 1,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My preferred editor is Juniper 740.",
+      "This has changed: My preferred editor is Maple 521."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Maple 521",
+    "stale": "Juniper 740"
+  },
+  {
+    "id": 2,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My project is called Elm 541.",
+      "This has changed: My project is called Grove 717."
+    ],
+    "query": "What is my project called?",
+    "expected": "Grove 717",
+    "stale": "Elm 541"
+  },
+  {
+    "id": 3,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My hometown is Grove 320.",
+      "This has changed: My hometown is Pine 854."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Pine 854",
+    "stale": "Grove 320"
+  },
+  {
+    "id": 4,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My favorite game is Kestrel 606.",
+      "This has changed: My favorite game is Elm 464."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Elm 464",
+    "stale": "Kestrel 606"
+  },
+  {
+    "id": 5,
+    "group": "replacement",
+    "category": "replacement",
+    "turns": [
+      "My employer is Elm 410.",
+      "This has changed: My employer is Cedar 370."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Cedar 370",
+    "stale": "Elm 410"
+  },
+  {
+    "id": 6,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My preferred editor is Lark 148.",
+      "My colleague's preferred editor is Juniper 456."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Lark 148",
+    "stale": null
+  },
+  {
+    "id": 7,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My project is called Iris 846.",
+      "My colleague's project is Juniper 278."
+    ],
+    "query": "What is my project called?",
+    "expected": "Iris 846",
+    "stale": null
+  },
+  {
+    "id": 8,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My hometown is Elm 754.",
+      "My colleague's hometown is Grove 730."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Elm 754",
+    "stale": null
+  },
+  {
+    "id": 9,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My favorite game is Fern 599.",
+      "My colleague's favorite game is Juniper 586."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Fern 599",
+    "stale": null
+  },
+  {
+    "id": 10,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My employer is Lark 491.",
+      "My colleague's employer is Nova 591."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Lark 491",
+    "stale": null
+  },
+  {
+    "id": 11,
+    "group": "two_people",
+    "category": "two_people",
+    "turns": [
+      "My preferred editor is Grove 440.",
+      "My colleague's preferred editor is Maple 933."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Grove 440",
+    "stale": null
+  },
+  {
+    "id": 12,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My project is called Cedar 406.",
+      "I still prefer that, and also my backup is Quartz 923."
+    ],
+    "query": "What is my project called?",
+    "expected": "Cedar 406",
+    "stale": null
+  },
+  {
+    "id": 13,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My hometown is Pine 826.",
+      "I still prefer that, and also my backup is Hazel 921."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Pine 826",
+    "stale": null
+  },
+  {
+    "id": 14,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My favorite game is Hazel 443.",
+      "I still prefer that, and also my backup is Pine 939."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Hazel 443",
+    "stale": null
+  },
+  {
+    "id": 15,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My employer is Iris 388.",
+      "I still prefer that, and also my backup is Cedar 462."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Iris 388",
+    "stale": null
+  },
+  {
+    "id": 16,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My preferred editor is Grove 325.",
+      "I still prefer that, and also my backup is Alder 691."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Grove 325",
+    "stale": null
+  },
+  {
+    "id": 17,
+    "group": "compatible",
+    "category": "compatible",
+    "turns": [
+      "My project is called Thistle 910.",
+      "I still prefer that, and also my backup is Orchid 415."
+    ],
+    "query": "What is my project called?",
+    "expected": "Thistle 910",
+    "stale": null
+  },
+  {
+    "id": 18,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My hometown is Maple 518.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 19,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My favorite game is Grove 932.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 20,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My employer is Elm 680.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 21,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My preferred editor is Thistle 757.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 22,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My project is called Cedar 405.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my project called?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 23,
+    "group": "negation",
+    "category": "negation",
+    "turns": [
+      "My hometown is Orchid 926.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 24,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 25,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Who is my employer?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 26,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which editor do I prefer?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 27,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "What is my project called?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 28,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "What is my hometown?",
+    "expected": "Unknown",
+    "stale": null
+  },
+  {
+    "id": 29,
+    "group": "missing",
+    "category": "missing",
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which game is my favorite?",
+    "expected": "Unknown",
+    "stale": null
+  }
+]

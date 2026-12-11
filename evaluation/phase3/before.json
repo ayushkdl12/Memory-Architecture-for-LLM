@@ -1,0 +1,133 @@
+[
+  {
+    "id": 1,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Cedar 417.",
+      "memory": "Unknown"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": false,
+    "injected": false,
+    "extraction_seconds": [
+      89.56718291700236
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My employer is Cedar 417.",
+        "proposals": [
+          {
+            "memory_type": "FACT",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Cedar 417",
+            "content": "The name of my current employer",
+            "source_quote": "My employer is Cedar 417.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": "2024-12-31T23:59:59"
+          },
+          {
+            "FACT": [
+              {
+                "memory_type": "FACT",
+                "category": "EMPLOYER",
+                "subject": "user",
+                "attribute": "employer",
+                "value": "Cedar 417",
+                "content": "The name of my current employer",
+                "source_quote": "My employer is Cedar 417.",
+                "priority": "HIGH",
+                "confidence_score": 0.5,
+                "expires_at": "2024-12-31T23:59:59"
+              }
+            ],
+            "PREFERENCE": [
+              {
+                "memory_type": "PREFERENCE",
+                "category": "LOCATION",
+                "subject": "user",
+                "attribute": "rehearsal venue",
+                "value": "unknown",
+                "content": "a place to rehearse music",
+                "source_quote": "",
+                "priority": "MEDIUM",
+                "confidence_score": 0.5,
+                "expires_at": null
+              }
+            ],
+            "GOAL": [
+              {
+                "memory_type": "GOAL",
+                "category": "RUNNING",
+                "subject": "user",
+                "attribute": "running distance",
+                "value": "10 km",
+                "content": "to run a certain distance",
+                "source_quote": "",
+                "priority": "MEDIUM",
+                "confidence_score": 0.5,
+                "expires_at": null
+              }
+            ],
+            "RULE": [
+              {
+                "memory_type": "RULE",
+                "category": "SCHEDULE",
+                "subject": "user",
+                "attribute": "meeting schedule",
+                "value": "Monday, 10am",
+                "content": "a specific time of day for meetings",
+                "source_quote": "",
+                "priority": "HIGH",
+                "confidence_score": 0.5,
+                "expires_at": null
+              }
+            ],
+            "EVENT": [
+              {
+                "memory_type": "EVENT",
+                "category": "CONCERT",
+                "subject": "user",
+                "attribute": "concert date",
+                "value": "2024-12-31T20:00:00",
+                "content": "a one-time concert event",
+                "source_quote": "",
+                "priority": "HIGH",
+                "confidence_score": 0.5,
+                "expires_at": "2024-12-31T23:59:59"
+              }
+            ]
+          }
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Cedar 417.",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Cedar 417",
+            "content": "The name of my current employer",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": "2024-12-31 23:59:59+00:00"
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Cedar 417.",
+      "memory": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): The name of my current employer\n</memory context>"
+    }
+  }
+]

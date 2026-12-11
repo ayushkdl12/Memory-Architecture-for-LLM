@@ -54,7 +54,7 @@ def test_llm_confidence_still_wins_over_priority_default():
 def test_mixed_correction_uses_prior_context_and_current_evidence():
     from app.services.extractor import MemoryExtractor
     class Model:
-        def complete_json(self, prompt):
+        def complete_json(self, prompt, *, schema=None):
             assert "choir rehearses at Flint Hall" in prompt
             return [dict(memory_type="FACT", subject="choir", attribute="rehearsal location",
                          value=value, content="The choir venue is "+value) for value in ("Pearl Hall","Flint Hall")]
@@ -62,3 +62,50 @@ def test_mixed_correction_uses_prior_context_and_current_evidence():
                                                "user: Our choir rehearses at Flint Hall.")
     assert [(a["attribute"],a["value"],a["source_quote"]) for a in result] == [
         ("rehearsal venue","Pearl Hall","We moved to Pearl Hall.")]
+
+
+def test_trivial_turn_bypasses_model():
+    from unittest.mock import Mock
+    from app.services.extractor import MemoryExtractor
+    model = Mock()
+    for message in ["Hi!", "thanks a lot", "okay then", "HMM", "Yep."]:
+        assert MemoryExtractor(model).extract(message, "") == []
+    model.complete_json.assert_not_called()
+
+
+def test_explicit_slot_does_not_swallow_another_declaration():
+    from app.services.extractor import MemoryExtractor
+
+    class Model:
+        def complete_json(self, prompt, *, schema=None):
+            return [dict(memory_type="FACT", subject="user", attribute="city",
+                         value="Paris", content="Lives in Paris.", source_quote="I live in Paris.")]
+
+    atoms = MemoryExtractor(Model()).extract("I prefer blue for my editor theme. I live in Paris.", "")
+    assert [(a["attribute"], a["value"]) for a in atoms] == [("editor theme", "blue"), ("city", "Paris")]
+
+
+def test_generic_description_uses_grounded_clause_as_reader_text():
+    from app.services.extractor import MemoryExtractor
+
+    class Model:
+        def complete_json(self, prompt, *, schema):
+            assert schema["type"] == "array"
+            return [dict(memory_type="FACT", subject="user", attribute="employer",
+                         value="Cedar 417", content="The name of my current employer",
+                         source_quote="My employer is Cedar 417.")]
+
+    atom, = MemoryExtractor(Model()).extract("My employer is Cedar 417.", "")
+    assert atom["content"] == atom["source_quote"] == "My employer is Cedar 417."
+
+
+def test_named_preference_keeps_full_value_when_model_splits_it():
+    from app.services.extractor import MemoryExtractor
+
+    class SplitModel:
+        def complete_json(self, prompt, *, schema):
+            return [dict(memory_type="PREFERENCE", subject="user", attribute=key,
+                         value=v, content=v) for key, v in [("tool", "Oak"), ("tool code", "912")]]
+
+    atoms = MemoryExtractor(SplitModel()).extract("My preferred tool is Oak 912.", "")
+    assert [(a["attribute"], a["value"]) for a in atoms] == [("tool", "Oak 912")]

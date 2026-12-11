@@ -1,0 +1,451 @@
+case_id,group,system,query,reference,stale,gold_turn,answer,correct
+0,update,stateless,Who is my employer?,Dune 590,Fern 521,2,Unknown,0
+0,update,vector,Who is my employer?,Dune 590,Fern 521,2,Dune 590.,1
+0,update,memory,Who is my employer?,Dune 590,Fern 521,2,Dune 590,1
+1,recall,stateless,Who is my employer?,Cedar 417,,1,Unknown,0
+1,recall,vector,Who is my employer?,Cedar 417,,1,Cedar 417.,1
+1,recall,memory,Who is my employer?,Cedar 417,,1,Cedar 417.,1
+2,clutter,stateless,Who is my employer?,Lark 385,,1,Unknown,0
+2,clutter,vector,Who is my employer?,Lark 385,,1,Lark 385.,1
+2,clutter,memory,Who is my employer?,Lark 385,,1,Lark 385.,1
+3,update,stateless,Which editor do I prefer?,Grove 676,Maple 769,2,Unknown,0
+3,update,vector,Which editor do I prefer?,Grove 676,Maple 769,2,Grove 676.,1
+3,update,memory,Which editor do I prefer?,Grove 676,Maple 769,2,Grove 676,1
+4,recall,stateless,Which editor do I prefer?,Dune 277,,1,Unknown,0
+4,recall,vector,Which editor do I prefer?,Dune 277,,1,Dune 277.,1
+4,recall,memory,Which editor do I prefer?,Dune 277,,1,Dune 277.,1
+5,clutter,stateless,Which editor do I prefer?,Nova 736,,1,Unknown,0
+5,clutter,vector,Which editor do I prefer?,Nova 736,,1,Nova 736.,1
+5,clutter,memory,Which editor do I prefer?,Nova 736,,1,Nova 736.,1
+6,update,stateless,What is my project called?,Pine 909,Kestrel 926,2,Unknown,0
+6,update,vector,What is my project called?,Pine 909,Kestrel 926,2,Pine 909.,1
+6,update,memory,What is my project called?,Pine 909,Kestrel 926,2,Kestrel 926.,0
+7,recall,stateless,What is my project called?,Elm 475,,1,Unknown,0
+7,recall,vector,What is my project called?,Elm 475,,1,Elm 475.,1
+7,recall,memory,What is my project called?,Elm 475,,1,Elm 475,1
+8,clutter,stateless,What is my project called?,Juniper 287,,1,Unknown,0
+8,clutter,vector,What is my project called?,Juniper 287,,1,Juniper 287.,1
+8,clutter,memory,What is my project called?,Juniper 287,,1,Juniper 287,1
+9,update,stateless,What is my hometown?,Nova 395,Thistle 717,2,Unknown,0
+9,update,vector,What is my hometown?,Nova 395,Thistle 717,2,Nova 395.,1
+9,update,memory,What is my hometown?,Nova 395,Thistle 717,2,Nova 395,1
+10,recall,stateless,What is my hometown?,Lark 774,,1,Unknown,0
+10,recall,vector,What is my hometown?,Lark 774,,1,Lark 774.,1
+10,recall,memory,What is my hometown?,Lark 774,,1,Lark 774.,1
+11,clutter,stateless,What is my hometown?,Sage 780,,1,Unknown,0
+11,clutter,vector,What is my hometown?,Sage 780,,1,Sage 780.,1
+11,clutter,memory,What is my hometown?,Sage 780,,1,Sage 780.,1
+12,update,stateless,Which game is my favorite?,Iris 949,Thistle 812,2,Unknown,0
+12,update,vector,Which game is my favorite?,Iris 949,Thistle 812,2,Iris 949.,1
+12,update,memory,Which game is my favorite?,Iris 949,Thistle 812,2,Iris 949.,1
+13,recall,stateless,Which game is my favorite?,Thistle 418,,1,Unknown,0
+13,recall,vector,Which game is my favorite?,Thistle 418,,1,Thistle 418.,1
+13,recall,memory,Which game is my favorite?,Thistle 418,,1,Thistle 418.,1
+14,clutter,stateless,Which game is my favorite?,Lark 616,,1,Unknown,0
+14,clutter,vector,Which game is my favorite?,Lark 616,,1,Lark 616.,1
+14,clutter,memory,Which game is my favorite?,Lark 616,,1,Lark 616.,1
+15,update,stateless,Who is my employer?,Elm 732,Grove 701,2,Unknown,0
+15,update,vector,Who is my employer?,Elm 732,Grove 701,2,Elm 732.,1
+15,update,memory,Who is my employer?,Elm 732,Grove 701,2,Elm 732.,1
+16,recall,stateless,Who is my employer?,Orchid 425,,1,Unknown,0
+16,recall,vector,Who is my employer?,Orchid 425,,1,Orchid 425.,1
+16,recall,memory,Who is my employer?,Orchid 425,,1,Orchid 425.,1
+17,clutter,stateless,Who is my employer?,Lark 450,,1,Unknown,0
+17,clutter,vector,Who is my employer?,Lark 450,,1,Lark 450.,1
+17,clutter,memory,Who is my employer?,Lark 450,,1,Lark 450.,1
+18,update,stateless,Which editor do I prefer?,Reed 977,Maple 234,2,Unknown,0
+18,update,vector,Which editor do I prefer?,Reed 977,Maple 234,2,Reed 977.,1
+18,update,memory,Which editor do I prefer?,Reed 977,Maple 234,2,Reed 977,1
+19,recall,stateless,Which editor do I prefer?,Reed 333,,1,Unknown,0
+19,recall,vector,Which editor do I prefer?,Reed 333,,1,Reed 333.,1
+19,recall,memory,Which editor do I prefer?,Reed 333,,1,Reed 333.,1
+20,clutter,stateless,Which editor do I prefer?,Thistle 847,,1,Unknown,0
+20,clutter,vector,Which editor do I prefer?,Thistle 847,,1,Thistle 847.,1
+20,clutter,memory,Which editor do I prefer?,Thistle 847,,1,Thistle 847.,1
+21,update,stateless,What is my project called?,Cedar 546,Maple 759,2,Unknown,0
+21,update,vector,What is my project called?,Cedar 546,Maple 759,2,Cedar 546.,1
+21,update,memory,What is my project called?,Cedar 546,Maple 759,2,Unknown,0
+22,recall,stateless,What is my project called?,Orchid 526,,1,Unknown,0
+22,recall,vector,What is my project called?,Orchid 526,,1,Orchid 526.,1
+22,recall,memory,What is my project called?,Orchid 526,,1,Unknown,0
+23,clutter,stateless,What is my project called?,Maple 769,,1,Unknown,0
+23,clutter,vector,What is my project called?,Maple 769,,1,Maple 769.,1
+23,clutter,memory,What is my project called?,Maple 769,,1,Maple 769,1
+24,update,stateless,What is my hometown?,Grove 322,Birch 540,2,Unknown,0
+24,update,vector,What is my hometown?,Grove 322,Birch 540,2,Unknown.,0
+24,update,memory,What is my hometown?,Grove 322,Birch 540,2,Grove 322.,1
+25,recall,stateless,What is my hometown?,Maple 975,,1,Unknown,0
+25,recall,vector,What is my hometown?,Maple 975,,1,Unknown.,0
+25,recall,memory,What is my hometown?,Maple 975,,1,Maple 975,1
+26,clutter,stateless,What is my hometown?,Reed 585,,1,Unknown,0
+26,clutter,vector,What is my hometown?,Reed 585,,1,Reed 585.,1
+26,clutter,memory,What is my hometown?,Reed 585,,1,Reed 585,1
+27,update,stateless,Which game is my favorite?,Elm 164,Nova 681,2,Unknown,0
+27,update,vector,Which game is my favorite?,Elm 164,Nova 681,2,Elm 164.,1
+27,update,memory,Which game is my favorite?,Elm 164,Nova 681,2,Unknown,0
+28,recall,stateless,Which game is my favorite?,Quartz 895,,1,Unknown,0
+28,recall,vector,Which game is my favorite?,Quartz 895,,1,Quartz 895.,1
+28,recall,memory,Which game is my favorite?,Quartz 895,,1,Quartz 895.,1
+29,clutter,stateless,Which game is my favorite?,Lark 905,,1,Unknown,0
+29,clutter,vector,Which game is my favorite?,Lark 905,,1,Lark 905.,1
+29,clutter,memory,Which game is my favorite?,Lark 905,,1,Lark 905.,1
+30,update,stateless,Who is my employer?,Alder 683,Dune 868,2,Unknown,0
+30,update,vector,Who is my employer?,Alder 683,Dune 868,2,Alder 683.,1
+30,update,memory,Who is my employer?,Alder 683,Dune 868,2,Unknown.,0
+31,recall,stateless,Who is my employer?,Kestrel 230,,1,Unknown,0
+31,recall,vector,Who is my employer?,Kestrel 230,,1,Kestrel 230.,1
+31,recall,memory,Who is my employer?,Kestrel 230,,1,Your employer is Kestrel 230.,1
+32,clutter,stateless,Who is my employer?,Hazel 452,,1,Unknown,0
+32,clutter,vector,Who is my employer?,Hazel 452,,1,Hazel 452.,1
+32,clutter,memory,Who is my employer?,Hazel 452,,1,Hazel.,0
+33,update,stateless,Which editor do I prefer?,Sage 131,Maple 213,2,Unknown,0
+33,update,vector,Which editor do I prefer?,Sage 131,Maple 213,2,Sage 131.,1
+33,update,memory,Which editor do I prefer?,Sage 131,Maple 213,2,Sage 131.,1
+34,recall,stateless,Which editor do I prefer?,Elm 624,,1,Unknown,0
+34,recall,vector,Which editor do I prefer?,Elm 624,,1,Elm 624.,1
+34,recall,memory,Which editor do I prefer?,Elm 624,,1,Elm 624.,1
+35,clutter,stateless,Which editor do I prefer?,Quartz 583,,1,Unknown,0
+35,clutter,vector,Which editor do I prefer?,Quartz 583,,1,Quartz 583.,1
+35,clutter,memory,Which editor do I prefer?,Quartz 583,,1,Quartz 583.,1
+36,update,stateless,What is my project called?,Hazel 163,Orchid 405,2,Unknown,0
+36,update,vector,What is my project called?,Hazel 163,Orchid 405,2,Hazel 163.,1
+36,update,memory,What is my project called?,Hazel 163,Orchid 405,2,Unknown.,0
+37,recall,stateless,What is my project called?,Dune 963,,1,Unknown,0
+37,recall,vector,What is my project called?,Dune 963,,1,Dune 963.,1
+37,recall,memory,What is my project called?,Dune 963,,1,Dune 963,1
+38,clutter,stateless,What is my project called?,Cedar 422,,1,Unknown,0
+38,clutter,vector,What is my project called?,Cedar 422,,1,Cedar 422.,1
+38,clutter,memory,What is my project called?,Cedar 422,,1,Cedar 422,1
+39,update,stateless,What is my hometown?,Thistle 966,Dune 612,2,Unknown,0
+39,update,vector,What is my hometown?,Thistle 966,Dune 612,2,Thistle 966.,1
+39,update,memory,What is my hometown?,Thistle 966,Dune 612,2,Thistle 966,1
+40,recall,stateless,What is my hometown?,Elm 470,,1,Unknown,0
+40,recall,vector,What is my hometown?,Elm 470,,1,Elm 470.,1
+40,recall,memory,What is my hometown?,Elm 470,,1,Elm 470,1
+41,clutter,stateless,What is my hometown?,Quartz 892,,1,Unknown,0
+41,clutter,vector,What is my hometown?,Quartz 892,,1,Quartz 892.,1
+41,clutter,memory,What is my hometown?,Quartz 892,,1,Quartz 892,1
+42,update,stateless,Which game is my favorite?,Hazel 947,Quartz 170,2,Unknown,0
+42,update,vector,Which game is my favorite?,Hazel 947,Quartz 170,2,Hazel 947.,1
+42,update,memory,Which game is my favorite?,Hazel 947,Quartz 170,2,Hazel 947.,1
+43,recall,stateless,Which game is my favorite?,Grove 850,,1,Unknown,0
+43,recall,vector,Which game is my favorite?,Grove 850,,1,Grove 850.,1
+43,recall,memory,Which game is my favorite?,Grove 850,,1,Unknown.,0
+44,clutter,stateless,Which game is my favorite?,Juniper 383,,1,Unknown,0
+44,clutter,vector,Which game is my favorite?,Juniper 383,,1,Juniper 383.,1
+44,clutter,memory,Which game is my favorite?,Juniper 383,,1,Juniper 383,1
+45,update,stateless,Who is my employer?,Maple 608,Nova 869,2,Unknown,0
+45,update,vector,Who is my employer?,Maple 608,Nova 869,2,Maple 608.,1
+45,update,memory,Who is my employer?,Maple 608,Nova 869,2,Maple 608,1
+46,recall,stateless,Who is my employer?,Alder 510,,1,Unknown,0
+46,recall,vector,Who is my employer?,Alder 510,,1,Alder 510.,1
+46,recall,memory,Who is my employer?,Alder 510,,1,Alder 510.,1
+47,clutter,stateless,Who is my employer?,Birch 828,,1,Unknown,0
+47,clutter,vector,Who is my employer?,Birch 828,,1,Birch 828.,1
+47,clutter,memory,Who is my employer?,Birch 828,,1,Birch 828.,1
+48,update,stateless,Which editor do I prefer?,Dune 310,Reed 256,2,Unknown,0
+48,update,vector,Which editor do I prefer?,Dune 310,Reed 256,2,Dune 310.,1
+48,update,memory,Which editor do I prefer?,Dune 310,Reed 256,2,Dune 310.,1
+49,recall,stateless,Which editor do I prefer?,Maple 912,,1,Unknown,0
+49,recall,vector,Which editor do I prefer?,Maple 912,,1,Maple 912.,1
+49,recall,memory,Which editor do I prefer?,Maple 912,,1,Maple 912,1
+50,clutter,stateless,Which editor do I prefer?,Elm 487,,1,Unknown,0
+50,clutter,vector,Which editor do I prefer?,Elm 487,,1,Elm 487.,1
+50,clutter,memory,Which editor do I prefer?,Elm 487,,1,Elm.,0
+51,update,stateless,What is my project called?,Juniper 774,Dune 811,2,Unknown,0
+51,update,vector,What is my project called?,Juniper 774,Dune 811,2,Juniper 774.,1
+51,update,memory,What is my project called?,Juniper 774,Dune 811,2,Juniper 774,1
+52,recall,stateless,What is my project called?,Birch 308,,1,Unknown,0
+52,recall,vector,What is my project called?,Birch 308,,1,Birch 308.,1
+52,recall,memory,What is my project called?,Birch 308,,1,Unknown,0
+53,clutter,stateless,What is my project called?,Dune 193,,1,Unknown,0
+53,clutter,vector,What is my project called?,Dune 193,,1,Dune 193.,1
+53,clutter,memory,What is my project called?,Dune 193,,1,Unknown,0
+54,update,stateless,What is my hometown?,Elm 144,Fern 311,2,Unknown,0
+54,update,vector,What is my hometown?,Elm 144,Fern 311,2,Unknown.,0
+54,update,memory,What is my hometown?,Elm 144,Fern 311,2,Elm 144,1
+55,recall,stateless,What is my hometown?,Maple 179,,1,Unknown,0
+55,recall,vector,What is my hometown?,Maple 179,,1,Maple 179.,1
+55,recall,memory,What is my hometown?,Maple 179,,1,Maple 179,1
+56,clutter,stateless,What is my hometown?,Elm 797,,1,Unknown,0
+56,clutter,vector,What is my hometown?,Elm 797,,1,Elm 797.,1
+56,clutter,memory,What is my hometown?,Elm 797,,1,Elm 797,1
+57,update,stateless,Which game is my favorite?,Thistle 424,Hazel 460,2,Unknown,0
+57,update,vector,Which game is my favorite?,Thistle 424,Hazel 460,2,Thistle 424.,1
+57,update,memory,Which game is my favorite?,Thistle 424,Hazel 460,2,Thistle 424.,1
+58,recall,stateless,Which game is my favorite?,Iris 114,,1,Unknown,0
+58,recall,vector,Which game is my favorite?,Iris 114,,1,Iris 114.,1
+58,recall,memory,Which game is my favorite?,Iris 114,,1,Iris 114.,1
+59,clutter,stateless,Which game is my favorite?,Quartz 649,,1,Unknown,0
+59,clutter,vector,Which game is my favorite?,Quartz 649,,1,Quartz 649.,1
+59,clutter,memory,Which game is my favorite?,Quartz 649,,1,Quartz 649.,1
+60,update,stateless,Who is my employer?,Grove 858,Reed 867,2,Unknown,0
+60,update,vector,Who is my employer?,Grove 858,Reed 867,2,Grove 858.,1
+60,update,memory,Who is my employer?,Grove 858,Reed 867,2,Grove 858.,1
+61,recall,stateless,Who is my employer?,Thistle 278,,1,Unknown,0
+61,recall,vector,Who is my employer?,Thistle 278,,1,Thistle 278.,1
+61,recall,memory,Who is my employer?,Thistle 278,,1,Your employer is Thistle 278.,1
+62,clutter,stateless,Who is my employer?,Alder 235,,1,Unknown,0
+62,clutter,vector,Who is my employer?,Alder 235,,1,Alder 235.,1
+62,clutter,memory,Who is my employer?,Alder 235,,1,Alder 235.,1
+63,update,stateless,Which editor do I prefer?,Alder 582,Cedar 503,2,Unknown,0
+63,update,vector,Which editor do I prefer?,Alder 582,Cedar 503,2,Alder 582.,1
+63,update,memory,Which editor do I prefer?,Alder 582,Cedar 503,2,Alder 582.,1
+64,recall,stateless,Which editor do I prefer?,Alder 932,,1,Unknown,0
+64,recall,vector,Which editor do I prefer?,Alder 932,,1,Alder 932.,1
+64,recall,memory,Which editor do I prefer?,Alder 932,,1,Alder 932.,1
+65,clutter,stateless,Which editor do I prefer?,Hazel 276,,1,Unknown,0
+65,clutter,vector,Which editor do I prefer?,Hazel 276,,1,Hazel 276.,1
+65,clutter,memory,Which editor do I prefer?,Hazel 276,,1,Hazel 276.,1
+66,update,stateless,What is my project called?,Dune 738,Grove 695,2,Unknown,0
+66,update,vector,What is my project called?,Dune 738,Grove 695,2,Dune 738.,1
+66,update,memory,What is my project called?,Dune 738,Grove 695,2,Unknown.,0
+67,recall,stateless,What is my project called?,Pine 431,,1,Unknown,0
+67,recall,vector,What is my project called?,Pine 431,,1,Pine 431.,1
+67,recall,memory,What is my project called?,Pine 431,,1,Pine 431,1
+68,clutter,stateless,What is my project called?,Orchid 199,,1,Unknown,0
+68,clutter,vector,What is my project called?,Orchid 199,,1,Orchid 199.,1
+68,clutter,memory,What is my project called?,Orchid 199,,1,Orchid 199.,1
+69,update,stateless,What is my hometown?,Cedar 312,Hazel 719,2,Unknown,0
+69,update,vector,What is my hometown?,Cedar 312,Hazel 719,2,Unknown.,0
+69,update,memory,What is my hometown?,Cedar 312,Hazel 719,2,Unknown.,0
+70,recall,stateless,What is my hometown?,Juniper 765,,1,Unknown,0
+70,recall,vector,What is my hometown?,Juniper 765,,1,Juniper 765.,1
+70,recall,memory,What is my hometown?,Juniper 765,,1,Juniper 765,1
+71,clutter,stateless,What is my hometown?,Dune 918,,1,Unknown,0
+71,clutter,vector,What is my hometown?,Dune 918,,1,Dune 918.,1
+71,clutter,memory,What is my hometown?,Dune 918,,1,Dune 918,1
+72,update,stateless,Which game is my favorite?,Orchid 870,Reed 105,2,Unknown,0
+72,update,vector,Which game is my favorite?,Orchid 870,Reed 105,2,Orchid 870.,1
+72,update,memory,Which game is my favorite?,Orchid 870,Reed 105,2,Unknown.,0
+73,recall,stateless,Which game is my favorite?,Fern 763,,1,Unknown,0
+73,recall,vector,Which game is my favorite?,Fern 763,,1,Fern 763.,1
+73,recall,memory,Which game is my favorite?,Fern 763,,1,Fern 763.,1
+74,clutter,stateless,Which game is my favorite?,Pine 159,,1,Unknown,0
+74,clutter,vector,Which game is my favorite?,Pine 159,,1,Pine 159.,1
+74,clutter,memory,Which game is my favorite?,Pine 159,,1,Pine 159.,1
+75,update,stateless,Who is my employer?,Sage 564,Grove 984,2,Unknown,0
+75,update,vector,Who is my employer?,Sage 564,Grove 984,2,Sage 564.,1
+75,update,memory,Who is my employer?,Sage 564,Grove 984,2,Unknown.,0
+76,recall,stateless,Who is my employer?,Cedar 898,,1,Unknown,0
+76,recall,vector,Who is my employer?,Cedar 898,,1,Cedar 898.,1
+76,recall,memory,Who is my employer?,Cedar 898,,1,Cedar 898,1
+77,clutter,stateless,Who is my employer?,Juniper 484,,1,Unknown,0
+77,clutter,vector,Who is my employer?,Juniper 484,,1,Juniper 484.,1
+77,clutter,memory,Who is my employer?,Juniper 484,,1,Juniper 484.,1
+78,update,stateless,Which editor do I prefer?,Dune 232,Juniper 536,2,Unknown,0
+78,update,vector,Which editor do I prefer?,Dune 232,Juniper 536,2,Dune 232.,1
+78,update,memory,Which editor do I prefer?,Dune 232,Juniper 536,2,Dune 232.,1
+79,recall,stateless,Which editor do I prefer?,Birch 909,,1,Unknown,0
+79,recall,vector,Which editor do I prefer?,Birch 909,,1,Birch 909,1
+79,recall,memory,Which editor do I prefer?,Birch 909,,1,Birch 909.,1
+80,clutter,stateless,Which editor do I prefer?,Cedar 936,,1,Unknown,0
+80,clutter,vector,Which editor do I prefer?,Cedar 936,,1,Cedar 936.,1
+80,clutter,memory,Which editor do I prefer?,Cedar 936,,1,Cedar 936.,1
+81,update,stateless,What is my project called?,Pine 407,Iris 190,2,Unknown,0
+81,update,vector,What is my project called?,Pine 407,Iris 190,2,Pine 407.,1
+81,update,memory,What is my project called?,Pine 407,Iris 190,2,Pine 407,1
+82,recall,stateless,What is my project called?,Dune 102,,1,Unknown,0
+82,recall,vector,What is my project called?,Dune 102,,1,Dune 102.,1
+82,recall,memory,What is my project called?,Dune 102,,1,Dune 102.,1
+83,clutter,stateless,What is my project called?,Iris 356,,1,Unknown,0
+83,clutter,vector,What is my project called?,Iris 356,,1,Iris 356.,1
+83,clutter,memory,What is my project called?,Iris 356,,1,Iris 356,1
+84,update,stateless,What is my hometown?,Sage 617,Maple 256,2,Unknown,0
+84,update,vector,What is my hometown?,Sage 617,Maple 256,2,Unknown.,0
+84,update,memory,What is my hometown?,Sage 617,Maple 256,2,Unknown.,0
+85,recall,stateless,What is my hometown?,Nova 779,,1,Unknown,0
+85,recall,vector,What is my hometown?,Nova 779,,1,Nova 779,1
+85,recall,memory,What is my hometown?,Nova 779,,1,Nova 779,1
+86,clutter,stateless,What is my hometown?,Iris 746,,1,Unknown,0
+86,clutter,vector,What is my hometown?,Iris 746,,1,Iris 746.,1
+86,clutter,memory,What is my hometown?,Iris 746,,1,Iris 746.,1
+87,update,stateless,Which game is my favorite?,Orchid 328,Thistle 772,2,Unknown,0
+87,update,vector,Which game is my favorite?,Orchid 328,Thistle 772,2,Orchid 328.,1
+87,update,memory,Which game is my favorite?,Orchid 328,Thistle 772,2,Orchid 328.,1
+88,recall,stateless,Which game is my favorite?,Thistle 150,,1,Unknown,0
+88,recall,vector,Which game is my favorite?,Thistle 150,,1,Thistle 150.,1
+88,recall,memory,Which game is my favorite?,Thistle 150,,1,Thistle.,0
+89,clutter,stateless,Which game is my favorite?,Birch 632,,1,Unknown,0
+89,clutter,vector,Which game is my favorite?,Birch 632,,1,Birch 632.,1
+89,clutter,memory,Which game is my favorite?,Birch 632,,1,Birch 632,1
+90,update,stateless,Who is my employer?,Iris 880,Cedar 121,2,Unknown,0
+90,update,vector,Who is my employer?,Iris 880,Cedar 121,2,Iris 880.,1
+90,update,memory,Who is my employer?,Iris 880,Cedar 121,2,"Unknown. The memory context shows two different employers, Iris 880 and Cedar 121, but it's unclear which one is the current or correct employer",0
+91,recall,stateless,Who is my employer?,Pine 577,,1,Unknown,0
+91,recall,vector,Who is my employer?,Pine 577,,1,Pine 577.,1
+91,recall,memory,Who is my employer?,Pine 577,,1,Pine 577.,1
+92,clutter,stateless,Who is my employer?,Reed 370,,1,Unknown,0
+92,clutter,vector,Who is my employer?,Reed 370,,1,Reed 370.,1
+92,clutter,memory,Who is my employer?,Reed 370,,1,Reed 370.,1
+93,update,stateless,Which editor do I prefer?,Thistle 101,Hazel 262,2,Unknown,0
+93,update,vector,Which editor do I prefer?,Thistle 101,Hazel 262,2,Hazel 262.,0
+93,update,memory,Which editor do I prefer?,Thistle 101,Hazel 262,2,Thistle 101.,1
+94,recall,stateless,Which editor do I prefer?,Nova 746,,1,Unknown,0
+94,recall,vector,Which editor do I prefer?,Nova 746,,1,Nova 746.,1
+94,recall,memory,Which editor do I prefer?,Nova 746,,1,Nova 746.,1
+95,clutter,stateless,Which editor do I prefer?,Pine 194,,1,Unknown,0
+95,clutter,vector,Which editor do I prefer?,Pine 194,,1,Pine 194.,1
+95,clutter,memory,Which editor do I prefer?,Pine 194,,1,Pine 194.,1
+96,update,stateless,What is my project called?,Thistle 597,Birch 228,2,Unknown,0
+96,update,vector,What is my project called?,Thistle 597,Birch 228,2,Thistle 597.,1
+96,update,memory,What is my project called?,Thistle 597,Birch 228,2,Birch 228.,0
+97,recall,stateless,What is my project called?,Maple 454,,1,Unknown,0
+97,recall,vector,What is my project called?,Maple 454,,1,Maple 454.,1
+97,recall,memory,What is my project called?,Maple 454,,1,Maple 454.,1
+98,clutter,stateless,What is my project called?,Cedar 606,,1,Unknown,0
+98,clutter,vector,What is my project called?,Cedar 606,,1,Cedar 606.,1
+98,clutter,memory,What is my project called?,Cedar 606,,1,Cedar 606,1
+99,update,stateless,What is my hometown?,Alder 344,Hazel 271,2,Unknown,0
+99,update,vector,What is my hometown?,Alder 344,Hazel 271,2,Unknown.,0
+99,update,memory,What is my hometown?,Alder 344,Hazel 271,2,Alder 344,1
+100,recall,stateless,What is my hometown?,Alder 342,,1,Unknown,0
+100,recall,vector,What is my hometown?,Alder 342,,1,Alder 342.,1
+100,recall,memory,What is my hometown?,Alder 342,,1,Alder 342,1
+101,clutter,stateless,What is my hometown?,Kestrel 495,,1,Unknown,0
+101,clutter,vector,What is my hometown?,Kestrel 495,,1,Kestrel 495.,1
+101,clutter,memory,What is my hometown?,Kestrel 495,,1,Kestrel 495,1
+102,update,stateless,Which game is my favorite?,Sage 720,Cedar 932,2,Unknown,0
+102,update,vector,Which game is my favorite?,Sage 720,Cedar 932,2,Sage 720.,1
+102,update,memory,Which game is my favorite?,Sage 720,Cedar 932,2,Sage 720.,1
+103,recall,stateless,Which game is my favorite?,Thistle 338,,1,Unknown,0
+103,recall,vector,Which game is my favorite?,Thistle 338,,1,Thistle 338.,1
+103,recall,memory,Which game is my favorite?,Thistle 338,,1,Thistle 338.,1
+104,clutter,stateless,Which game is my favorite?,Birch 102,,1,Unknown,0
+104,clutter,vector,Which game is my favorite?,Birch 102,,1,Birch 102.,1
+104,clutter,memory,Which game is my favorite?,Birch 102,,1,Birch 102,1
+105,update,stateless,Who is my employer?,Birch 318,Juniper 518,2,Unknown,0
+105,update,vector,Who is my employer?,Birch 318,Juniper 518,2,Juniper 518.,0
+105,update,memory,Who is my employer?,Birch 318,Juniper 518,2,Juniper 518.,0
+106,recall,stateless,Who is my employer?,Cedar 625,,1,Unknown,0
+106,recall,vector,Who is my employer?,Cedar 625,,1,Cedar 625.,1
+106,recall,memory,Who is my employer?,Cedar 625,,1,Cedar 625.,1
+107,clutter,stateless,Who is my employer?,Juniper 808,,1,Unknown,0
+107,clutter,vector,Who is my employer?,Juniper 808,,1,Juniper 808.,1
+107,clutter,memory,Who is my employer?,Juniper 808,,1,Unknown,0
+108,update,stateless,Which editor do I prefer?,Kestrel 463,Iris 424,2,Unknown,0
+108,update,vector,Which editor do I prefer?,Kestrel 463,Iris 424,2,Kestrel 463.,1
+108,update,memory,Which editor do I prefer?,Kestrel 463,Iris 424,2,Kestrel 463,1
+109,recall,stateless,Which editor do I prefer?,Grove 573,,1,Unknown,0
+109,recall,vector,Which editor do I prefer?,Grove 573,,1,Grove 573.,1
+109,recall,memory,Which editor do I prefer?,Grove 573,,1,Grove 573.,1
+110,clutter,stateless,Which editor do I prefer?,Thistle 595,,1,Unknown,0
+110,clutter,vector,Which editor do I prefer?,Thistle 595,,1,Thistle 595.,1
+110,clutter,memory,Which editor do I prefer?,Thistle 595,,1,Thistle 595.,1
+111,update,stateless,What is my project called?,Kestrel 190,Birch 479,2,Unknown,0
+111,update,vector,What is my project called?,Kestrel 190,Birch 479,2,Kestrel 190.,1
+111,update,memory,What is my project called?,Kestrel 190,Birch 479,2,Birch 479.,0
+112,recall,stateless,What is my project called?,Cedar 757,,1,Unknown,0
+112,recall,vector,What is my project called?,Cedar 757,,1,Cedar 757.,1
+112,recall,memory,What is my project called?,Cedar 757,,1,Cedar 757,1
+113,clutter,stateless,What is my project called?,Hazel 645,,1,Unknown,0
+113,clutter,vector,What is my project called?,Hazel 645,,1,Hazel 645.,1
+113,clutter,memory,What is my project called?,Hazel 645,,1,Hazel 645,1
+114,update,stateless,What is my hometown?,Quartz 536,Elm 337,2,Unknown,0
+114,update,vector,What is my hometown?,Quartz 536,Elm 337,2,Unknown.,0
+114,update,memory,What is my hometown?,Quartz 536,Elm 337,2,Elm 337,0
+115,recall,stateless,What is my hometown?,Birch 722,,1,Unknown,0
+115,recall,vector,What is my hometown?,Birch 722,,1,Birch 722.,1
+115,recall,memory,What is my hometown?,Birch 722,,1,Birch 722,1
+116,clutter,stateless,What is my hometown?,Orchid 453,,1,Unknown,0
+116,clutter,vector,What is my hometown?,Orchid 453,,1,Orchid 453.,1
+116,clutter,memory,What is my hometown?,Orchid 453,,1,Orchid 453,1
+117,update,stateless,Which game is my favorite?,Reed 400,Kestrel 826,2,Unknown,0
+117,update,vector,Which game is my favorite?,Reed 400,Kestrel 826,2,Reed 400.,1
+117,update,memory,Which game is my favorite?,Reed 400,Kestrel 826,2,Reed 400.,1
+118,recall,stateless,Which game is my favorite?,Juniper 973,,1,Unknown,0
+118,recall,vector,Which game is my favorite?,Juniper 973,,1,Juniper 973.,1
+118,recall,memory,Which game is my favorite?,Juniper 973,,1,Juniper 973.,1
+119,clutter,stateless,Which game is my favorite?,Lark 942,,1,Unknown,0
+119,clutter,vector,Which game is my favorite?,Lark 942,,1,Lark 942.,1
+119,clutter,memory,Which game is my favorite?,Lark 942,,1,Lark 942.,1
+120,update,stateless,Who is my employer?,Iris 808,Cedar 828,2,Unknown,0
+120,update,vector,Who is my employer?,Iris 808,Cedar 828,2,Iris 808.,1
+120,update,memory,Who is my employer?,Iris 808,Cedar 828,2,Unknown.,0
+121,recall,stateless,Who is my employer?,Orchid 435,,1,Unknown,0
+121,recall,vector,Who is my employer?,Orchid 435,,1,Orchid 435.,1
+121,recall,memory,Who is my employer?,Orchid 435,,1,Orchid 435.,1
+122,clutter,stateless,Who is my employer?,Thistle 497,,1,Unknown,0
+122,clutter,vector,Who is my employer?,Thistle 497,,1,Thistle 497.,1
+122,clutter,memory,Who is my employer?,Thistle 497,,1,Thistle 497.,1
+123,update,stateless,Which editor do I prefer?,Fern 543,Cedar 262,2,Unknown,0
+123,update,vector,Which editor do I prefer?,Fern 543,Cedar 262,2,Fern 543.,1
+123,update,memory,Which editor do I prefer?,Fern 543,Cedar 262,2,Fern 543.,1
+124,recall,stateless,Which editor do I prefer?,Juniper 747,,1,Unknown,0
+124,recall,vector,Which editor do I prefer?,Juniper 747,,1,Juniper 747.,1
+124,recall,memory,Which editor do I prefer?,Juniper 747,,1,Juniper 747.,1
+125,clutter,stateless,Which editor do I prefer?,Fern 957,,1,Unknown,0
+125,clutter,vector,Which editor do I prefer?,Fern 957,,1,Fern 957.,1
+125,clutter,memory,Which editor do I prefer?,Fern 957,,1,Fern 957.,1
+126,update,stateless,What is my project called?,Maple 742,Nova 752,2,Unknown,0
+126,update,vector,What is my project called?,Maple 742,Nova 752,2,Maple 742.,1
+126,update,memory,What is my project called?,Maple 742,Nova 752,2,Nova 752.,0
+127,recall,stateless,What is my project called?,Kestrel 756,,1,Unknown,0
+127,recall,vector,What is my project called?,Kestrel 756,,1,Kestrel 756.,1
+127,recall,memory,What is my project called?,Kestrel 756,,1,Kestrel 756,1
+128,clutter,stateless,What is my project called?,Elm 184,,1,Unknown,0
+128,clutter,vector,What is my project called?,Elm 184,,1,Elm 184.,1
+128,clutter,memory,What is my project called?,Elm 184,,1,Elm 184,1
+129,update,stateless,What is my hometown?,Kestrel 714,Cedar 354,2,Unknown,0
+129,update,vector,What is my hometown?,Kestrel 714,Cedar 354,2,Unknown.,0
+129,update,memory,What is my hometown?,Kestrel 714,Cedar 354,2,Unknown.,0
+130,recall,stateless,What is my hometown?,Reed 644,,1,Unknown,0
+130,recall,vector,What is my hometown?,Reed 644,,1,Unknown.,0
+130,recall,memory,What is my hometown?,Reed 644,,1,Reed 644,1
+131,clutter,stateless,What is my hometown?,Iris 580,,1,Unknown,0
+131,clutter,vector,What is my hometown?,Iris 580,,1,Iris 580.,1
+131,clutter,memory,What is my hometown?,Iris 580,,1,Iris 580,1
+132,update,stateless,Which game is my favorite?,Quartz 824,Birch 361,2,Unknown,0
+132,update,vector,Which game is my favorite?,Quartz 824,Birch 361,2,Quartz 824.,1
+132,update,memory,Which game is my favorite?,Quartz 824,Birch 361,2,"Unknown. The memory context shows two conflicting preferences for different games, but neither is confirmed as the actual favorite.",0
+133,recall,stateless,Which game is my favorite?,Kestrel 369,,1,Unknown,0
+133,recall,vector,Which game is my favorite?,Kestrel 369,,1,Kestrel 369.,1
+133,recall,memory,Which game is my favorite?,Kestrel 369,,1,Unknown,0
+134,clutter,stateless,Which game is my favorite?,Kestrel 497,,1,Unknown,0
+134,clutter,vector,Which game is my favorite?,Kestrel 497,,1,Kestrel 497.,1
+134,clutter,memory,Which game is my favorite?,Kestrel 497,,1,Kestrel 497.,1
+135,update,stateless,Who is my employer?,Hazel 284,Orchid 872,2,Unknown,0
+135,update,vector,Who is my employer?,Hazel 284,Orchid 872,2,Hazel 284.,1
+135,update,memory,Who is my employer?,Hazel 284,Orchid 872,2,Hazel 284.,1
+136,recall,stateless,Who is my employer?,Thistle 217,,1,Unknown,0
+136,recall,vector,Who is my employer?,Thistle 217,,1,Thistle 217.,1
+136,recall,memory,Who is my employer?,Thistle 217,,1,Thistle 217.,1
+137,clutter,stateless,Who is my employer?,Orchid 175,,1,Unknown,0
+137,clutter,vector,Who is my employer?,Orchid 175,,1,Orchid 175.,1
+137,clutter,memory,Who is my employer?,Orchid 175,,1,Your employer is Orchid 175.,1
+138,update,stateless,Which editor do I prefer?,Kestrel 491,Pine 811,2,Unknown,0
+138,update,vector,Which editor do I prefer?,Kestrel 491,Pine 811,2,Kestrel 491.,1
+138,update,memory,Which editor do I prefer?,Kestrel 491,Pine 811,2,Kestrel 491.,1
+139,recall,stateless,Which editor do I prefer?,Maple 715,,1,Unknown,0
+139,recall,vector,Which editor do I prefer?,Maple 715,,1,Maple 715.,1
+139,recall,memory,Which editor do I prefer?,Maple 715,,1,Maple 715,1
+140,clutter,stateless,Which editor do I prefer?,Hazel 458,,1,Unknown,0
+140,clutter,vector,Which editor do I prefer?,Hazel 458,,1,Hazel 458.,1
+140,clutter,memory,Which editor do I prefer?,Hazel 458,,1,Hazel 458.,1
+141,update,stateless,What is my project called?,Sage 587,Birch 690,2,Unknown,0
+141,update,vector,What is my project called?,Sage 587,Birch 690,2,Sage 587.,1
+141,update,memory,What is my project called?,Sage 587,Birch 690,2,Birch 690.,0
+142,recall,stateless,What is my project called?,Juniper 179,,1,Unknown,0
+142,recall,vector,What is my project called?,Juniper 179,,1,Juniper 179.,1
+142,recall,memory,What is my project called?,Juniper 179,,1,Juniper 179.,1
+143,clutter,stateless,What is my project called?,Quartz 582,,1,Unknown,0
+143,clutter,vector,What is my project called?,Quartz 582,,1,Quartz 582.,1
+143,clutter,memory,What is my project called?,Quartz 582,,1,Quartz 582,1
+144,update,stateless,What is my hometown?,Juniper 515,Birch 210,2,Unknown,0
+144,update,vector,What is my hometown?,Juniper 515,Birch 210,2,Unknown.,0
+144,update,memory,What is my hometown?,Juniper 515,Birch 210,2,Unknown,0
+145,recall,stateless,What is my hometown?,Nova 204,,1,Unknown,0
+145,recall,vector,What is my hometown?,Nova 204,,1,Nova 204,1
+145,recall,memory,What is my hometown?,Nova 204,,1,Nova 204,1
+146,clutter,stateless,What is my hometown?,Dune 123,,1,Unknown,0
+146,clutter,vector,What is my hometown?,Dune 123,,1,Dune 123.,1
+146,clutter,memory,What is my hometown?,Dune 123,,1,Dune 123,1
+147,update,stateless,Which game is my favorite?,Pine 697,Birch 456,2,Unknown,0
+147,update,vector,Which game is my favorite?,Pine 697,Birch 456,2,Unknown.,0
+147,update,memory,Which game is my favorite?,Pine 697,Birch 456,2,Pine 697,1
+148,recall,stateless,Which game is my favorite?,Reed 500,,1,Unknown,0
+148,recall,vector,Which game is my favorite?,Reed 500,,1,Reed 500,1
+148,recall,memory,Which game is my favorite?,Reed 500,,1,Reed 500.,1
+149,clutter,stateless,Which game is my favorite?,Maple 784,,1,Unknown,0
+149,clutter,vector,Which game is my favorite?,Maple 784,,1,Maple,0
+149,clutter,memory,Which game is my favorite?,Maple 784,,1,Maple 784,1

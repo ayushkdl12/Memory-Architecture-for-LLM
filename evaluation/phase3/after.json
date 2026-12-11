@@ -1,0 +1,586 @@
+[
+  {
+    "id": 0,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 590.",
+      "memory": "Dune 590"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      38.896077208999486,
+      42.522928250000405
+    ],
+    "active_atoms": 1,
+    "total_atoms": 3,
+    "turns": [
+      {
+        "message": "My employer is Fern 521.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Fern 521",
+              "content": "My current employer",
+              "source_quote": "My employer is Fern 521",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH"
+            },
+            {
+              "subject": "project",
+              "attribute": "name",
+              "value": "",
+              "content": "",
+              "source_quote": "",
+              "memory_type": "RULE",
+              "category": "PROJECT",
+              "priority": "LOW",
+              "confidence_score": 0.5
+            },
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Fern 521",
+              "content": "My current employer",
+              "source_quote": "My employer is Fern 521",
+              "memory_type": "PREFERENCE",
+              "category": "EMPLOYER",
+              "priority": "MEDIUM"
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Fern 521",
+              "content": "My employer is Fern 521",
+              "source_quote": "My employer is Fern 521",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.9
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Fern 521",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Fern 521",
+            "content": "My employer is Fern 521",
+            "priority": "HIGH",
+            "confidence_score": 0.9,
+            "expires_at": null
+          },
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My employer is Fern 521",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Fern 521",
+            "content": "My employer is Fern 521",
+            "priority": "MEDIUM",
+            "confidence_score": 0.75,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "That has changed. My employer is Dune 590.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Dune 590",
+              "content": "My employer is Dune 590.",
+              "source_quote": "That has changed. My employer is Dune 590.",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Dune 590",
+              "content": "My employer is Dune 590.",
+              "source_quote": "My employer is Dune 590.",
+              "memory_type": "FACT",
+              "category": "",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            },
+            {
+              "subject": "user",
+              "attribute": "job_title",
+              "value": "",
+              "content": "",
+              "source_quote": "",
+              "memory_type": "PREFERENCE",
+              "category": "",
+              "priority": "LOW",
+              "confidence_score": 0.0
+            },
+            {
+              "subject": "user",
+              "attribute": "rehearsal_venue",
+              "value": "",
+              "content": "",
+              "source_quote": "",
+              "memory_type": "RULE",
+              "category": "",
+              "priority": "MEDIUM",
+              "confidence_score": 0.0
+            },
+            {
+              "subject": "project",
+              "attribute": "deadline",
+              "value": "",
+              "content": "",
+              "source_quote": "",
+              "memory_type": "GOAL",
+              "category": "",
+              "priority": "LOW",
+              "confidence_score": 0.0
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Dune 590.",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Dune 590",
+            "content": "My employer is Dune 590.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Fern 521.\nThat has changed. My employer is Dune 590.",
+      "memory": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): My employer is Dune 590.\n</memory context>"
+    }
+  },
+  {
+    "id": 1,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Cedar 417.",
+      "memory": "Cedar 417"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      25.31526191699959
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My employer is Cedar 417.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Cedar 417",
+              "content": "My current job employer",
+              "source_quote": "My employer is Cedar 417",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Cedar 417",
+              "content": "My employer is Cedar 417",
+              "source_quote": "My employer is Cedar 417",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "My employer is Cedar 417",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Cedar 417",
+            "content": "My employer is Cedar 417",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Cedar 417.",
+      "memory": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): My employer is Cedar 417\n</memory context>"
+    }
+  },
+  {
+    "id": 2,
+    "group": "clutter",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Lark 385.",
+      "memory": "Lark 385."
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      25.197001750002528,
+      11.4093908750001,
+      13.28457008300029
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My employer is Lark 385.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Lark 385",
+              "content": "My employer is Lark 385.",
+              "source_quote": "Lark 385",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "employer",
+              "value": "Lark 385",
+              "content": "My employer is Lark 385.",
+              "source_quote": "My employer is Lark 385.",
+              "memory_type": "FACT",
+              "category": "EMPLOYER",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "FACT",
+            "source_quote": "Lark 385",
+            "category": "EMPLOYER",
+            "subject": "user",
+            "attribute": "employer",
+            "value": "Lark 385",
+            "content": "My employer is Lark 385.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "Hello again!",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "name",
+              "value": "John Doe",
+              "content": "Hello again!",
+              "source_quote": "",
+              "memory_type": "FACT",
+              "category": "N/A",
+              "priority": "MEDIUM",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": []
+      },
+      {
+        "message": "Thanks, see you later.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "greeting_sentiment",
+              "value": "POSITIVE",
+              "content": "Thanks, see you later.",
+              "source_quote": "Thanks, see you later.",
+              "memory_type": "PREFERENCE",
+              "category": "FEELING",
+              "priority": "MEDIUM",
+              "confidence_score": 0.8
+            }
+          ]
+        ],
+        "accepted": []
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My employer is Lark 385.\nHello again!\nThanks, see you later.",
+      "memory": "<memory context>\n[Fact|HIGH] (unconfirmed) (since Dec 2026): My employer is Lark 385.\n</memory context>"
+    }
+  },
+  {
+    "id": 3,
+    "group": "update",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Grove 676.",
+      "memory": "Unknown. The preference for the editor \"Grove 676\" and \"Maple 769\" are both unconfirmed since December 2026,"
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": false
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      31.426547208000557,
+      22.51472074999765
+    ],
+    "active_atoms": 2,
+    "total_atoms": 3,
+    "turns": [
+      {
+        "message": "My preferred editor is Maple 769.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Maple",
+              "content": "My preferred editor is Maple",
+              "source_quote": "Maple",
+              "memory_type": "PREFERENCE",
+              "category": "editor",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            },
+            {
+              "subject": "user",
+              "attribute": "preferring_editor",
+              "value": "769",
+              "content": "My preferred editor is Maple 769",
+              "source_quote": "769",
+              "memory_type": "PREFERENCE",
+              "category": "editor_number",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Maple",
+              "content": "My preferred editor is Maple 769.",
+              "source_quote": "My preferred editor is Maple 769.",
+              "memory_type": "PREFERENCE",
+              "category": "editor",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "Maple",
+            "category": "editor",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Maple",
+            "content": "My preferred editor is Maple",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          },
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "769",
+            "category": "editor_number",
+            "subject": "user",
+            "attribute": "preferring editor",
+            "value": "769",
+            "content": "My preferred editor is Maple 769",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      },
+      {
+        "message": "That has changed. My preferred editor is Grove 676.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "preferred_editor",
+              "value": "Grove 676",
+              "content": "My preferred editor is Grove 676.",
+              "source_quote": "My preferred editor is Grove 676.",
+              "memory_type": "PREFERENCE",
+              "category": "editor",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Grove 676",
+              "content": "My preferred editor is Grove 676.",
+              "source_quote": "My preferred editor is Grove 676.",
+              "memory_type": "PREFERENCE",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My preferred editor is Grove 676.",
+            "category": "editor",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Grove 676",
+            "content": "My preferred editor is Grove 676.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My preferred editor is Maple 769.\nThat has changed. My preferred editor is Grove 676.",
+      "memory": "<memory context>\n[Preference|HIGH] (unconfirmed) (since Dec 2026): My preferred editor is Grove 676.\n[Preference|HIGH] (unconfirmed) (since Dec 2026): My preferred editor is Maple 769\n</memory context>"
+    }
+  },
+  {
+    "id": 4,
+    "group": "recall",
+    "answers": {
+      "stateless": "Unknown",
+      "vector": "Dune 277.",
+      "memory": "Dune 277."
+    },
+    "correct": {
+      "stateless": false,
+      "vector": true,
+      "memory": true
+    },
+    "stored": true,
+    "injected": true,
+    "extraction_seconds": [
+      22.590899291000824
+    ],
+    "active_atoms": 1,
+    "total_atoms": 1,
+    "turns": [
+      {
+        "message": "My preferred editor is Dune 277.",
+        "proposals": [
+          [
+            {
+              "subject": "user",
+              "attribute": "preferred_editor",
+              "value": "Dune 277",
+              "content": "My preferred editor is Dune 277.",
+              "source_quote": "preferred editor",
+              "memory_type": "PREFERENCE",
+              "category": "editor",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ],
+          [
+            {
+              "subject": "user",
+              "attribute": "editor",
+              "value": "Dune 277",
+              "content": "My preferred editor is Dune 277.",
+              "source_quote": "My preferred editor is Dune 277.",
+              "memory_type": "PREFERENCE",
+              "category": "editor",
+              "priority": "HIGH",
+              "confidence_score": 0.5
+            }
+          ]
+        ],
+        "accepted": [
+          {
+            "memory_type": "PREFERENCE",
+            "source_quote": "My preferred editor is Dune 277.",
+            "category": "editor",
+            "subject": "user",
+            "attribute": "editor",
+            "value": "Dune 277",
+            "content": "My preferred editor is Dune 277.",
+            "priority": "HIGH",
+            "confidence_score": 0.5,
+            "expires_at": null
+          }
+        ]
+      }
+    ],
+    "contexts": {
+      "stateless": "",
+      "vector": "My preferred editor is Dune 277.",
+      "memory": "<memory context>\n[Preference|HIGH] (unconfirmed) (since Dec 2026): My preferred editor is Dune 277.\n</memory context>"
+    }
+  }
+]

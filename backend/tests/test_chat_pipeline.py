@@ -27,7 +27,7 @@ class StubLLM:
             out.append([b / 255.0 for b in h])
         return out
 
-    def complete_json(self, prompt):
+    def complete_json(self, prompt, *, schema=None):
         self.calls += 1
         if self.calls == 1:
             return [
@@ -144,6 +144,8 @@ def test_chat_versions_changed_fact(stubbed_app):
     app, _ = stubbed_app
     client = TestClient(app)
 
+    before_versions = client.get("/api/memory/fact-versions").json()
+    before_ids = {v["version_id"] for v in before_versions}
     first = client.post("/api/chat", json={
         "session_id": None,
         "text": "My name is Bibek and I prefer Python.",
@@ -166,7 +168,7 @@ def test_chat_versions_changed_fact(stubbed_app):
     # temporal versioning: language fact changed to Go, history logged
     # (seed data already has an employer fact-version, so scope to "language")
     versions = client.get("/api/memory/fact-versions").json()
-    lang_versions = [v for v in versions if v["attribute"] == "language"]
+    lang_versions = [v for v in versions if v["attribute"] == "language" and v["version_id"] not in before_ids]
     assert len(lang_versions) == 1
     assert lang_versions[0]["subject"] == "user"
     assert lang_versions[0]["attribute"] == "language"

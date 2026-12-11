@@ -89,8 +89,14 @@ def evaluate(case):
         index=IndexedVectors(active,vectors,vectors)
         kept=RetrievalEngine(db,index,index).retrieve(user.user_id,q)
         block,included=assemble_memory_context(kept)
+        quote_lines=[]
+        for item in included:
+            atom=item["atom"]
+            quote=atom.source_quote or "[source quote unavailable]"
+            quote_lines.append(f"{atom.content} [source: {quote}]")
+        quote_block="\n".join(["<memory context>", *quote_lines, "</memory context>"]) if quote_lines else ""
         raw=sorted(case["turns"],key=lambda t:float(vectors[q]@vectors[t]),reverse=True)[:8]
-        contexts={"stateless":"","vector":"\n".join(raw),"memory":block}
+        contexts={"stateless":"","vector":"\n".join(raw),"memory":block,"memory_quotes":quote_block}
         answers={name:answer(q,ctx) for name,ctx in contexts.items()}
         expected=normalized(case["expected"])
         def correct(text):

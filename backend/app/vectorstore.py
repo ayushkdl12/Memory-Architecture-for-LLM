@@ -140,23 +140,22 @@ class ChromaVectorStore(VectorStore):
             pass
 
     def query(self, embedding: list[float], top_k: int) -> list[dict]:
-        e = embedding if embedding else self.llm.embed([""])[0]
+        vector = np.asarray(embedding, dtype=np.float32)
+        norm = np.linalg.norm(vector)
+        count = min(top_k, self.collection.count())
+        if not norm or count <= 0:
+            return []
         res = self.collection.query(
-            query_embeddings=[e], n_results=min(top_k, 1000)
+            query_embeddings=[vector.tolist()], n_results=count,
+            include=["documents", "metadatas", "embeddings"],
         )
-        ids = res["ids"][0]
-        metas = res["metadatas"][0]
-        docs = res["documents"][0]
-        dists = res["distances"][0]
-        return [
-            {
-                "id": ids[i],
-                "content": docs[i],
-                "metadata": metas[i],
-                "score": float(-dists[i]),  # higher = better
-            }
-            for i in range(len(ids))
-        ]
+        rows = []
+        for mid, content, meta, stored in zip(res["ids"][0], res["documents"][0],
+                                              res["metadatas"][0], res["embeddings"][0], strict=True):
+            denominator = norm * np.linalg.norm(stored)
+            score = float(vector @ stored / denominator) if denominator else 0.0
+            rows.append(dict(memory_id=mid, content=content, metadata=meta, score=score))
+        return sorted(rows, key=lambda row: row["score"], reverse=True)
 
 
 def build_vector_store(provider: str, directory: str, llm: LLMService) -> VectorStore:
