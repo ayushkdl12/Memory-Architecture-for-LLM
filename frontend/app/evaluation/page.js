@@ -23,6 +23,7 @@ export default function Evaluation() {
   const [traces, setTraces] = useState(null);
   const [traceError, setTraceError] = useState("");
   const [report, setReport] = useState(null);
+  const [summary, setSummary] = useState(null);
   const rows = report?.questions ?? [];
   const [error, setError] = useState("");
   const [group, setGroup] = useState(groups[0]);
@@ -37,6 +38,7 @@ export default function Evaluation() {
       if (!response.ok) throw Error("Evaluation data unavailable. Run the comparison exporter.");
       return response.json();
     }).then(setReport).catch(e => setError(e.message));
+    fetch("/phase3b-to-6-summary.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(setSummary).catch(() => {});
   }, []);
   const conversations = [...new Set(rows.map(r => r.id.split("_q")[0]))];
   const activeConversation = conversation || conversations[0];
@@ -49,6 +51,18 @@ export default function Evaluation() {
   return <div className="app"><WorkspaceNav/><main className={styles.page}>
     <header><small>LoCoMo-MC10 · Saved Replay · Supplied Observations &amp; Events</small><h1>Memory evaluation</h1>
       <p>Compare three ways of answering {rows.length ? rows.length.toLocaleString() : "1,986"} ten-choice questions across {conversations.length || 10} conversations with Llama 3.2 3B (10-choice exact match).</p><Link href="/evaluation/phase3b">Phases 3B–6 summary, ablations &amp; scale</Link> · <Link href="/evaluation/controlled">View the controlled free-response experiment</Link> · <Link href="/evaluation/longmemeval">LongMemEval results and memory traces</Link> · <Link href="/evaluation/grounding">Corrected facts pilot</Link> · <Link href="/evaluation/readers">Compare local answer models</Link></header>
+    {summary && <>
+      <section><h2>All Project Benchmarks &amp; Phases 3A–6 Results</h2>
+        <p>Verified results across development replays, ablations, scale benchmarks, and reconciled external benchmarks. <Link href="/evaluation/phase3b">Open full Phases 3B–6 details →</Link></p>
+        <div className={styles.scroll}><table><thead><tr><th>Study / Benchmark</th><th>No memory</th><th>Vector memory</th><th>Memory architecture</th><th>Architecture + quotes</th></tr></thead><tbody>
+          <tr><th scope="row">Phase 3A Development (30 cases)</th><td>{summary.phase3a_development.scores.stateless}/30</td><td>{summary.phase3a_development.scores.vector}/30</td><td>{summary.phase3a_development.scores.memory}/30</td><td>{summary.phase3a_development.scores.memory_quotes}/30</td></tr>
+          <tr><th scope="row">Phase 3B 150-Case Development Replay</th><td>{summary.phase3b_150_development.scores_out_of_150.stateless}/150</td><td>{summary.phase3b_150_development.scores_out_of_150.vector}/150</td><td>{summary.phase3b_150_development.scores_out_of_150.memory}/150</td><td>{summary.phase3b_150_development.scores_out_of_150.memory_quotes}/150</td></tr>
+          <tr><th scope="row">LoCoMo-MC10 ({summary.locomo_reconciliation.expected_questions.toLocaleString()} questions)</th><td>{summary.locomo_reconciliation.overall_correct.closed_book} ({(100*summary.locomo_reconciliation.overall_accuracy.closed_book).toFixed(1)}%)</td><td>{summary.locomo_reconciliation.overall_correct.raw_turns} ({(100*summary.locomo_reconciliation.overall_accuracy.raw_turns).toFixed(1)}%)</td><td>{summary.locomo_reconciliation.overall_correct.before} ({(100*summary.locomo_reconciliation.overall_accuracy.before).toFixed(1)}%) before · {summary.locomo_reconciliation.overall_correct.after} ({(100*summary.locomo_reconciliation.overall_accuracy.after).toFixed(1)}%) after</td><td>—</td></tr>
+          <tr><th scope="row">LongMemEval Oracle Pilot (7 cases, F1)</th><td>{summary.longmemeval_and_readers.longmemeval_pilot.arms.none.mean_f1.toFixed(3)} ({summary.longmemeval_and_readers.longmemeval_pilot.arms.none.exact_correct}/7)</td><td>{summary.longmemeval_and_readers.longmemeval_pilot.arms.vector.mean_f1.toFixed(3)} ({summary.longmemeval_and_readers.longmemeval_pilot.arms.vector.exact_correct}/7)</td><td>{summary.longmemeval_and_readers.longmemeval_pilot.arms.architecture.mean_f1.toFixed(3)} ({summary.longmemeval_and_readers.longmemeval_pilot.arms.architecture.exact_correct}/7)</td><td>—</td></tr>
+        </tbody></table></div>
+        <p><strong>Ablations &amp; Scale:</strong> Active-version filter {summary.ablations.active_version_filtering.active_correct}/{summary.ablations.active_version_filtering.n_cases} vs. {summary.ablations.active_version_filtering.unfiltered_correct}/{summary.ablations.active_version_filtering.n_cases} unfiltered · Warm retrieval median {summary.scale_benchmark.retrieval_scale.map(r => `${r.warm_median_ms} ms @ ${r.active_atoms.toLocaleString()}`).join(", ")} · {summary.longmemeval_and_readers.local_readers.n_rows} local-reader generations verified.</p>
+      </section>
+    </>}
     {error ? <p role="alert">{error}</p> : !rows.length ? <p role="status">Loading results…</p> : <>
       <section><h2>Answer accuracy</h2>
         <div className={styles.scroll}><table><thead><tr><th>Question set</th><th>Questions</th>{systems.map(s => <th key={s}>{s}</th>)}</tr></thead>
