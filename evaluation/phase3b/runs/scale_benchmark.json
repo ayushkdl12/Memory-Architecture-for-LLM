@@ -1,0 +1,53 @@
+{
+  "hardware": "arm64",
+  "os": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "backend": "postgresql+numpy",
+  "chat_model": "llama3.2:3b",
+  "embed_model": "all-minilm",
+  "protocol": {
+    "warmup_queries": 5,
+    "measured_queries": 20,
+    "query_mix": [
+      "What is the deadline?",
+      "Who is my manager?",
+      "What is my project?",
+      "Where do I work?",
+      "Which editor do I prefer?"
+    ],
+    "extraction_mix_size": 5
+  },
+  "extraction_latency_ms": {
+    "median_ms": 10886.2,
+    "p95_ms": 21266.18,
+    "n_samples": 15
+  },
+  "retrieval_scale": [
+    {
+      "active_atoms": 500,
+      "index_build_ms": 221.24,
+      "cold_query_ms": 167.19,
+      "warm_median_ms": 39.74,
+      "warm_p95_ms": 50.69,
+      "postgres_bytes": 425984,
+      "numpy_bytes": 5045248
+    },
+    {
+      "active_atoms": 2000,
+      "index_build_ms": 778.2,
+      "cold_query_ms": 55.93,
+      "warm_median_ms": 34.13,
+      "warm_p95_ms": 36.08,
+      "postgres_bytes": 1105920,
+      "numpy_bytes": 20182185
+    },
+    {
+      "active_atoms": 5000,
+      "index_build_ms": 1891.23,
+      "cold_query_ms": 93.2,
+      "warm_median_ms": 33.81,
+      "warm_p95_ms": 40.72,
+      "postgres_bytes": 2457600,
+      "numpy_bytes": 50458026
+    }
+  ]
+}

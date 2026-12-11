@@ -1,0 +1,272 @@
+[
+  {
+    "id": 0,
+    "turns": [
+      "My employer is Pine 206.",
+      "This has changed: My employer is Elm 396."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 1,
+    "turns": [
+      "My preferred editor is Juniper 740.",
+      "This has changed: My preferred editor is Maple 521."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 2,
+    "turns": [
+      "My project is called Elm 541.",
+      "This has changed: My project is called Grove 717."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 3,
+    "turns": [
+      "My hometown is Grove 320.",
+      "This has changed: My hometown is Pine 854."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 4,
+    "turns": [
+      "My favorite game is Kestrel 606.",
+      "This has changed: My favorite game is Elm 464."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  },
+  {
+    "id": 5,
+    "turns": [
+      "My employer is Elm 410.",
+      "This has changed: My employer is Cedar 370."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 6,
+    "turns": [
+      "My preferred editor is Lark 148.",
+      "My colleague's preferred editor is Juniper 456."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 7,
+    "turns": [
+      "My project is called Iris 846.",
+      "My colleague's project is Juniper 278."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 8,
+    "turns": [
+      "My hometown is Elm 754.",
+      "My colleague's hometown is Grove 730."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 9,
+    "turns": [
+      "My favorite game is Fern 599.",
+      "My colleague's favorite game is Juniper 586."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  },
+  {
+    "id": 10,
+    "turns": [
+      "My employer is Lark 491.",
+      "My colleague's employer is Nova 591."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 11,
+    "turns": [
+      "My preferred editor is Grove 440.",
+      "My colleague's preferred editor is Maple 933."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 12,
+    "turns": [
+      "My project is called Cedar 406.",
+      "I still prefer that, and also my backup is Quartz 923."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 13,
+    "turns": [
+      "My hometown is Pine 826.",
+      "I still prefer that, and also my backup is Hazel 921."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 14,
+    "turns": [
+      "My favorite game is Hazel 443.",
+      "I still prefer that, and also my backup is Pine 939."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  },
+  {
+    "id": 15,
+    "turns": [
+      "My employer is Iris 388.",
+      "I still prefer that, and also my backup is Cedar 462."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 16,
+    "turns": [
+      "My preferred editor is Grove 325.",
+      "I still prefer that, and also my backup is Alder 691."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 17,
+    "turns": [
+      "My project is called Thistle 910.",
+      "I still prefer that, and also my backup is Orchid 415."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 18,
+    "turns": [
+      "My hometown is Maple 518.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 19,
+    "turns": [
+      "My favorite game is Grove 932.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  },
+  {
+    "id": 20,
+    "turns": [
+      "My employer is Elm 680.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 21,
+    "turns": [
+      "My preferred editor is Thistle 757.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 22,
+    "turns": [
+      "My project is called Cedar 405.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 23,
+    "turns": [
+      "My hometown is Orchid 926.",
+      "Actually, I do not have a current answer to that."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 24,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  },
+  {
+    "id": 25,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Who is my employer?",
+    "sessions": null
+  },
+  {
+    "id": 26,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which editor do I prefer?",
+    "sessions": null
+  },
+  {
+    "id": 27,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "What is my project called?",
+    "sessions": null
+  },
+  {
+    "id": 28,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "What is my hometown?",
+    "sessions": null
+  },
+  {
+    "id": 29,
+    "turns": [
+      "I like working with teams.",
+      "I have not told you that detail."
+    ],
+    "query": "Which game is my favorite?",
+    "sessions": null
+  }
+]

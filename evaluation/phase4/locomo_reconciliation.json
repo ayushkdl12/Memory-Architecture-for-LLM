@@ -1,0 +1,363 @@
+{
+  "benchmark": "LoCoMo-MC10",
+  "ingestion_note": "Structured replay ('before'/'after') ingested supplied gold observations and event summaries; it does not establish live dialogue LLM extraction accuracy.",
+  "integrity": {
+    "expected_questions": 1986,
+    "conversations": 10,
+    "counts": {
+      "closed_book": 1986,
+      "raw_turns": 1986,
+      "before": 1986,
+      "after": 1986
+    },
+    "duplicates": {
+      "closed_book": 0,
+      "raw_turns": 0,
+      "before": 0,
+      "after": 0
+    },
+    "missing_ids": {
+      "closed_book": [],
+      "raw_turns": [],
+      "before": [],
+      "after": []
+    },
+    "gold_mismatches": 0
+  },
+  "overall_correct": {
+    "closed_book": 397,
+    "raw_turns": 798,
+    "before": 887,
+    "after": 852
+  },
+  "overall_accuracy": {
+    "closed_book": 0.1999,
+    "raw_turns": 0.4018,
+    "before": 0.4466,
+    "after": 0.429
+  },
+  "by_type": {
+    "adversarial": {
+      "n": 446,
+      "closed_book": {
+        "correct": 61,
+        "accuracy": 0.1368
+      },
+      "raw_turns": {
+        "correct": 68,
+        "accuracy": 0.1525
+      },
+      "before": {
+        "correct": 241,
+        "accuracy": 0.5404
+      },
+      "after": {
+        "correct": 246,
+        "accuracy": 0.5516
+      }
+    },
+    "multi_hop": {
+      "n": 321,
+      "closed_book": {
+        "correct": 54,
+        "accuracy": 0.1682
+      },
+      "raw_turns": {
+        "correct": 91,
+        "accuracy": 0.2835
+      },
+      "before": {
+        "correct": 47,
+        "accuracy": 0.1464
+      },
+      "after": {
+        "correct": 45,
+        "accuracy": 0.1402
+      }
+    },
+    "open_domain": {
+      "n": 841,
+      "closed_book": {
+        "correct": 200,
+        "accuracy": 0.2378
+      },
+      "raw_turns": {
+        "correct": 479,
+        "accuracy": 0.5696
+      },
+      "before": {
+        "correct": 449,
+        "accuracy": 0.5339
+      },
+      "after": {
+        "correct": 416,
+        "accuracy": 0.4946
+      }
+    },
+    "single_hop": {
+      "n": 282,
+      "closed_book": {
+        "correct": 54,
+        "accuracy": 0.1915
+      },
+      "raw_turns": {
+        "correct": 128,
+        "accuracy": 0.4539
+      },
+      "before": {
+        "correct": 125,
+        "accuracy": 0.4433
+      },
+      "after": {
+        "correct": 121,
+        "accuracy": 0.4291
+      }
+    },
+    "temporal_reasoning": {
+      "n": 96,
+      "closed_book": {
+        "correct": 28,
+        "accuracy": 0.2917
+      },
+      "raw_turns": {
+        "correct": 32,
+        "accuracy": 0.3333
+      },
+      "before": {
+        "correct": 25,
+        "accuracy": 0.2604
+      },
+      "after": {
+        "correct": 24,
+        "accuracy": 0.25
+      }
+    }
+  },
+  "by_conversation": {
+    "conv-26": {
+      "n": 199,
+      "closed_book": {
+        "correct": 37,
+        "accuracy": 0.1859
+      },
+      "raw_turns": {
+        "correct": 80,
+        "accuracy": 0.402
+      },
+      "before": {
+        "correct": 80,
+        "accuracy": 0.402
+      },
+      "after": {
+        "correct": 79,
+        "accuracy": 0.397
+      }
+    },
+    "conv-30": {
+      "n": 105,
+      "closed_book": {
+        "correct": 23,
+        "accuracy": 0.219
+      },
+      "raw_turns": {
+        "correct": 48,
+        "accuracy": 0.4571
+      },
+      "before": {
+        "correct": 37,
+        "accuracy": 0.3524
+      },
+      "after": {
+        "correct": 36,
+        "accuracy": 0.3429
+      }
+    },
+    "conv-41": {
+      "n": 193,
+      "closed_book": {
+        "correct": 39,
+        "accuracy": 0.2021
+      },
+      "raw_turns": {
+        "correct": 82,
+        "accuracy": 0.4249
+      },
+      "before": {
+        "correct": 91,
+        "accuracy": 0.4715
+      },
+      "after": {
+        "correct": 90,
+        "accuracy": 0.4663
+      }
+    },
+    "conv-42": {
+      "n": 260,
+      "closed_book": {
+        "correct": 48,
+        "accuracy": 0.1846
+      },
+      "raw_turns": {
+        "correct": 105,
+        "accuracy": 0.4038
+      },
+      "before": {
+        "correct": 118,
+        "accuracy": 0.4538
+      },
+      "after": {
+        "correct": 109,
+        "accuracy": 0.4192
+      }
+    },
+    "conv-43": {
+      "n": 242,
+      "closed_book": {
+        "correct": 53,
+        "accuracy": 0.219
+      },
+      "raw_turns": {
+        "correct": 109,
+        "accuracy": 0.4504
+      },
+      "before": {
+        "correct": 109,
+        "accuracy": 0.4504
+      },
+      "after": {
+        "correct": 99,
+        "accuracy": 0.4091
+      }
+    },
+    "conv-44": {
+      "n": 158,
+      "closed_book": {
+        "correct": 33,
+        "accuracy": 0.2089
+      },
+      "raw_turns": {
+        "correct": 71,
+        "accuracy": 0.4494
+      },
+      "before": {
+        "correct": 75,
+        "accuracy": 0.4747
+      },
+      "after": {
+        "correct": 73,
+        "accuracy": 0.462
+      }
+    },
+    "conv-47": {
+      "n": 190,
+      "closed_book": {
+        "correct": 43,
+        "accuracy": 0.2263
+      },
+      "raw_turns": {
+        "correct": 81,
+        "accuracy": 0.4263
+      },
+      "before": {
+        "correct": 93,
+        "accuracy": 0.4895
+      },
+      "after": {
+        "correct": 90,
+        "accuracy": 0.4737
+      }
+    },
+    "conv-48": {
+      "n": 239,
+      "closed_book": {
+        "correct": 39,
+        "accuracy": 0.1632
+      },
+      "raw_turns": {
+        "correct": 72,
+        "accuracy": 0.3013
+      },
+      "before": {
+        "correct": 97,
+        "accuracy": 0.4059
+      },
+      "after": {
+        "correct": 92,
+        "accuracy": 0.3849
+      }
+    },
+    "conv-49": {
+      "n": 196,
+      "closed_book": {
+        "correct": 44,
+        "accuracy": 0.2245
+      },
+      "raw_turns": {
+        "correct": 77,
+        "accuracy": 0.3929
+      },
+      "before": {
+        "correct": 87,
+        "accuracy": 0.4439
+      },
+      "after": {
+        "correct": 80,
+        "accuracy": 0.4082
+      }
+    },
+    "conv-50": {
+      "n": 204,
+      "closed_book": {
+        "correct": 38,
+        "accuracy": 0.1863
+      },
+      "raw_turns": {
+        "correct": 73,
+        "accuracy": 0.3578
+      },
+      "before": {
+        "correct": 100,
+        "accuracy": 0.4902
+      },
+      "after": {
+        "correct": 104,
+        "accuracy": 0.5098
+      }
+    }
+  },
+  "retention_transitions": {
+    "kept_correct": 807,
+    "kept_incorrect": 1054,
+    "lost_after_retention": 80,
+    "gained_after_retention": 45
+  },
+  "retrieval_at_8": {
+    "raw_turns": {
+      "resolvable_questions": 1982,
+      "missing_or_unresolvable_gold": 4,
+      "macro_recall_at_8": 0.4065,
+      "macro_hit_at_8": 0.4591,
+      "macro_mrr_at_8": 0.2585,
+      "total_atom_candidates": 0,
+      "unmapped_atom_candidates": 0
+    },
+    "before": {
+      "resolvable_questions": 1982,
+      "missing_or_unresolvable_gold": 4,
+      "macro_recall_at_8": 0.5111,
+      "macro_hit_at_8": 0.5737,
+      "macro_mrr_at_8": 0.235,
+      "total_atom_candidates": 15856,
+      "unmapped_atom_candidates": 2776
+    },
+    "after": {
+      "resolvable_questions": 1982,
+      "missing_or_unresolvable_gold": 4,
+      "macro_recall_at_8": 0.5268,
+      "macro_hit_at_8": 0.5878,
+      "macro_mrr_at_8": 0.2073,
+      "total_atom_candidates": 15856,
+      "unmapped_atom_candidates": 0
+    }
+  }
+}

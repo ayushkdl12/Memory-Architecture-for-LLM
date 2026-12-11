@@ -10,7 +10,7 @@ export default function Grounding() {
   const [error,setError]=useState("");
   const [index,setIndex]=useState(0);
   useEffect(()=>{
-    fetch("/grounding-pilot.json").then(r=>{
+    fetch("/grounding-pilot.json", { cache: "no-store" }).then(r=>{
       if (!r.ok) throw Error("Pilot results are unavailable.");
       return r.json();
     }).then(setData).catch(e=>setError(e.message));

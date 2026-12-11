@@ -1,0 +1,242 @@
+[
+  {
+    "id": 0,
+    "category": "replacement",
+    "expected": "Elm 396",
+    "stale": "Pine 206",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 1,
+    "category": "replacement",
+    "expected": "Maple 521",
+    "stale": "Juniper 740",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 2,
+    "category": "replacement",
+    "expected": "Grove 717",
+    "stale": "Elm 541",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 3,
+    "category": "replacement",
+    "expected": "Pine 854",
+    "stale": "Grove 320",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 4,
+    "category": "replacement",
+    "expected": "Elm 464",
+    "stale": "Kestrel 606",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 5,
+    "category": "replacement",
+    "expected": "Cedar 370",
+    "stale": "Elm 410",
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 6,
+    "category": "two_people",
+    "expected": "Lark 148",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 7,
+    "category": "two_people",
+    "expected": "Iris 846",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 8,
+    "category": "two_people",
+    "expected": "Elm 754",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 9,
+    "category": "two_people",
+    "expected": "Fern 599",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 10,
+    "category": "two_people",
+    "expected": "Lark 491",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 11,
+    "category": "two_people",
+    "expected": "Grove 440",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 12,
+    "category": "compatible",
+    "expected": "Cedar 406",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 13,
+    "category": "compatible",
+    "expected": "Pine 826",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 14,
+    "category": "compatible",
+    "expected": "Hazel 443",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 15,
+    "category": "compatible",
+    "expected": "Iris 388",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 16,
+    "category": "compatible",
+    "expected": "Grove 325",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 17,
+    "category": "compatible",
+    "expected": "Thistle 910",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 18,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 19,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 20,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 21,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 22,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 23,
+    "category": "negation",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 24,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 25,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 26,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 27,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 28,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  },
+  {
+    "id": 29,
+    "category": "missing",
+    "expected": "Unknown",
+    "stale": null,
+    "wrong_person": null,
+    "supporting_turn_ids": null
+  }
+]

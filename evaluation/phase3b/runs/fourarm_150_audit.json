@@ -1,0 +1,185 @@
+{
+  "evaluation_status": "development_evaluation_only",
+  "generalization_note": "Preserved as a development evaluation on the 150 templated synthetic cases (5 templates x 3 groups). It does NOT establish independent generalization.",
+  "n_cases": 150,
+  "leakage_and_integrity_checks": {
+    "stateless_nonempty_count": 0,
+    "quote_mismatches_count": 0,
+    "quote_mismatches": [],
+    "stale_in_memory_ctx_count": 0,
+    "stale_in_quotes_ctx_count": 0,
+    "expected_without_turn_support_count": 0,
+    "unexpected_tokens_in_prompt_count": 0
+  },
+  "scores_out_of_150": {
+    "stateless": 0,
+    "vector": 136,
+    "memory": 147,
+    "memory_quotes": 150
+  },
+  "archived_scores_out_of_150": {
+    "stateless": 0,
+    "vector": 136,
+    "memory": 120
+  },
+  "by_group_out_of_50": {
+    "update": {
+      "stateless": 0,
+      "vector": 39,
+      "memory": 48,
+      "memory_quotes": 50
+    },
+    "recall": {
+      "stateless": 0,
+      "vector": 48,
+      "memory": 50,
+      "memory_quotes": 50
+    },
+    "clutter": {
+      "stateless": 0,
+      "vector": 49,
+      "memory": 49,
+      "memory_quotes": 50
+    }
+  },
+  "paired_comparisons": {
+    "memory_vs_vector": {
+      "wins": 13,
+      "losses": 2,
+      "ties_correct": 134,
+      "ties_incorrect": 1,
+      "win_ids": [
+        24,
+        25,
+        54,
+        69,
+        84,
+        93,
+        99,
+        105,
+        114,
+        129,
+        130,
+        144,
+        149
+      ],
+      "loss_ids": [
+        50,
+        123
+      ],
+      "exact_mcnemar_p": 0.007385
+    },
+    "memory_quotes_vs_vector": {
+      "wins": 14,
+      "losses": 0,
+      "ties_correct": 136,
+      "ties_incorrect": 0,
+      "win_ids": [
+        24,
+        25,
+        54,
+        69,
+        84,
+        93,
+        99,
+        105,
+        114,
+        129,
+        130,
+        144,
+        147,
+        149
+      ],
+      "loss_ids": [],
+      "exact_mcnemar_p": 0.000122
+    },
+    "memory_quotes_vs_memory": {
+      "wins": 3,
+      "losses": 0,
+      "ties_correct": 147,
+      "ties_incorrect": 0,
+      "win_ids": [
+        50,
+        123,
+        147
+      ],
+      "loss_ids": [],
+      "exact_mcnemar_p": 0.25
+    },
+    "current_memory_vs_archived_memory": {
+      "wins": 29,
+      "losses": 2,
+      "ties_correct": 118,
+      "ties_incorrect": 1,
+      "win_ids": [
+        6,
+        21,
+        22,
+        27,
+        30,
+        32,
+        36,
+        43,
+        52,
+        53,
+        66,
+        69,
+        72,
+        75,
+        84,
+        88,
+        90,
+        96,
+        105,
+        107,
+        111,
+        114,
+        120,
+        126,
+        129,
+        132,
+        133,
+        141,
+        144
+      ],
+      "loss_ids": [
+        123,
+        147
+      ],
+      "exact_mcnemar_p": 0.0
+    }
+  },
+  "failure_taxonomy": {
+    "memory": {
+      "counts": {
+        "reader_generation": 3
+      },
+      "examples": {
+        "reader_generation": [
+          {
+            "id": 50,
+            "group": "clutter",
+            "expected": "Elm 487",
+            "answer": "Elm."
+          },
+          {
+            "id": 123,
+            "group": "update",
+            "expected": "Fern 543",
+            "answer": "Fern"
+          },
+          {
+            "id": 147,
+            "group": "update",
+            "expected": "Pine 697",
+            "answer": "Unknown"
+          }
+        ]
+      }
+    },
+    "memory_quotes": {
+      "counts": {},
+      "examples": {}
+    }
+  }
+}

@@ -15,7 +15,7 @@ export default function ReaderComparison() {
   const [index, setIndex] = useState(0);
   const [arm, setArm] = useState("architecture");
   useEffect(() => {
-    fetch("/local-reader-results.json").then(r => {
+    fetch("/local-reader-results.json", { cache: "no-store" }).then(r => {
       if (!r.ok) throw Error("The local model results are unavailable.");
       return r.json();
     }).then(setRows).catch(e => setError(e.message));

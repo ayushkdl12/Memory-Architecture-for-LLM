@@ -122,7 +122,7 @@ if __name__=="__main__":
     split=parser.parse_args().split
     cases=scenarios(15,391) if split=="pilot" else scenarios(150,816)
     (OUT/(split+"_cases.json")).write_text(json.dumps(cases,indent=2)+"\n")
-    dest=OUT/(split+"_results.jsonl")
+    dest=Path(os.getenv("SYNTHETIC_OUTPUT", str(OUT/(split+"_results.jsonl"))))
     done={json.loads(s)["id"] for s in dest.read_text().splitlines()} if dest.exists() else set()
     for case in cases:
         if case["id"] not in done:

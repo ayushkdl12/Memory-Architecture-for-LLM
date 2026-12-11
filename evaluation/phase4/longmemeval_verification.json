@@ -1,0 +1,46 @@
+{
+  "longmemeval_pilot": {
+    "n_cases": 7,
+    "categories": [
+      "temporal-reasoning",
+      "abstention",
+      "multi-session",
+      "knowledge-update",
+      "single-session-preference",
+      "single-session-assistant",
+      "single-session-user"
+    ],
+    "arms": {
+      "none": {
+        "n": 7,
+        "mean_f1": 0.0399,
+        "exact_correct": 0,
+        "mean_session_recall_at_8": null,
+        "recall_denominator": 0
+      },
+      "vector": {
+        "n": 7,
+        "mean_f1": 0.1058,
+        "exact_correct": 0,
+        "mean_session_recall_at_8": 1.0,
+        "recall_denominator": 7
+      },
+      "architecture": {
+        "n": 7,
+        "mean_f1": 0.2029,
+        "exact_correct": 1,
+        "mean_session_recall_at_8": 1.0,
+        "recall_denominator": 7
+      }
+    },
+    "dataset_files_present": {
+      "longmemeval_oracle": false,
+      "longmemeval_s": false,
+      "longmemeval_m": false
+    }
+  },
+  "local_readers": {
+    "format": "list",
+    "n_rows": 744
+  }
+}

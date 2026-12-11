@@ -36,6 +36,38 @@ def prepare_review(cases, rows, reviewer):
     return key, {r["code"]:r for r in sheet}
 
 
+def linear_weighted_kappa(ratings_a: list[int], ratings_b: list[int], *, min_score: int = 1, max_score: int = 3) -> float | None:
+    """Compute linearly weighted Cohen's kappa on ordinal scores [min_score..max_score].
+
+    Returns None when expected disagreement is zero (undefined).
+    """
+    n = len(ratings_a)
+    if n == 0 or len(ratings_b) != n:
+        return None
+    k = max_score - min_score + 1
+    span = float(max_score - min_score)
+    observed = [[0] * k for _ in range(k)]
+    hist_a = [0] * k
+    hist_b = [0] * k
+    for a_val, b_val in zip(ratings_a, ratings_b):
+        ia = a_val - min_score
+        ib = b_val - min_score
+        observed[ia][ib] += 1
+        hist_a[ia] += 1
+        hist_b[ib] += 1
+
+    obs_disagree = 0.0
+    exp_disagree = 0.0
+    for i in range(k):
+        for j in range(k):
+            w = abs(i - j) / span
+            obs_disagree += w * (observed[i][j] / n)
+            exp_disagree += w * ((hist_a[i] / n) * (hist_b[j] / n))
+    if exp_disagree == 0.0:
+        return None
+    return round(1.0 - (obs_disagree / exp_disagree), 4)
+
+
 def load_ratings(path, key, original):
     scores = {}
     with path.open(newline="", encoding="utf-8-sig") as stream:
@@ -48,13 +80,15 @@ def load_ratings(path, key, original):
             values = [int(row[d]) for d in DIMENSIONS]
             if any(v not in (1, 2, 3) for v in values):
                 raise ValueError(f"Scores must be 1–3 in {code}")
+            if 1 in values and not (row.get("notes") or "").strip():
+                raise ValueError(f"Score of 1 requires a short note in {code}")
             scores[key[code]] = values
     if set(scores) != set(key.values()):
         raise ValueError("Incomplete rating sheet")
     return scores
 
 
-def publish(rating_paths):
+def publish(rating_paths, private_output: Path | None = None):
     cases = {c["id"]:c for c in json.loads((OUT/"cases.json").read_text())}
     records = [json.loads(l) for l in (OUT/"responses.jsonl").read_text().splitlines()]
     if len(records) != len(cases) or {r["id"] for r in records} != set(cases):
@@ -89,15 +123,36 @@ def publish(rating_paths):
     packets = [prepare_review(cases, by_case, reviewer) for reviewer in (1,2)]
     if rating_paths:
         a,b = [load_ratings(path,*packet) for path,packet in zip(rating_paths,packets)]
+        keys = sorted(a)
+        kappas = {
+            d: linear_weighted_kappa([a[k][i] for k in keys], [b[k][i] for k in keys])
+            for i, d in enumerate(DIMENSIONS)
+        }
+        distributions = {
+            arm: {
+                d: {str(v): sum(1 for k in keys if k[2] == arm for val in (a[k][i], b[k][i]) if val == v)
+                    for v in (1, 2, 3)}
+                for i, d in enumerate(DIMENSIONS)
+            }
+            for arm in ARMS
+        }
         public["human"] = dict(
-            mean_by_arm={arm:{d:mean((a[k][i]+b[k][i])/2 for k in a if k[2]==arm)
+            matched_n=len(keys),
+            mean_by_arm={arm:{d:mean((a[k][i]+b[k][i])/2 for k in keys if k[2]==arm)
                               for i,d in enumerate(DIMENSIONS)} for arm in ARMS},
-            exact_agreement={d:mean(a[k][i]==b[k][i] for k in a) for i,d in enumerate(DIMENSIONS)})
-    (OUT.parents[1]/"frontend/public/controlled-summary.json").write_text(json.dumps(public,indent=2)+"\n")
+            exact_agreement={d:mean(a[k][i]==b[k][i] for k in keys) for i,d in enumerate(DIMENSIONS)},
+            linear_weighted_kappa=kappas,
+            rating_distributions=distributions,
+        )
+    dest = private_output if private_output is not None else (OUT.parents[1]/"frontend/public/controlled-summary.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(public,indent=2)+"\n")
     print(json.dumps({k:v for k,v in public.items() if k != "questions"},indent=2))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ratings", nargs=2, type=Path)
-    publish(parser.parse_args().ratings)
+    parser.add_argument("--private-output", type=Path, help="Write summary to a private path instead of frontend/public.")
+    args = parser.parse_args()
+    publish(args.ratings, private_output=args.private_output)
