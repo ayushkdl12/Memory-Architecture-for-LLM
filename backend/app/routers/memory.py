@@ -271,7 +271,8 @@ def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db)):
     )
     archived, logs = mgr.run_sweep(dry_run=body.dry_run)
     purged_ids = purge_expired_archives(
-        db, grace_days=settings.retention_purge_grace_days, dry_run=body.dry_run
+        db, grace_days=settings.retention_purge_grace_days, dry_run=body.dry_run,
+        user_id=demo_user_id(),
     )
     if not body.dry_run:
         vs = get_vector_store()

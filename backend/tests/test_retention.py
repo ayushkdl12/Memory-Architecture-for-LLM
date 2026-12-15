@@ -283,3 +283,36 @@ def test_purge_expired_archives_respects_grace_period_and_exemptions(db):
     assert db.get(MemoryAtom, old_archived.memory_id) is None
     assert db.get(MemoryAtom, recent_archived.memory_id) is not None
     assert db.get(MemoryAtom, pinned_archived.memory_id) is not None
+
+
+def _old_archived(db, user_id, attribute):
+    atom = _atom(db, user_id, mtype="FACT", priority="MEDIUM",
+                 valid_from=NOW - timedelta(days=90), attribute=attribute)
+    atom.is_active = False
+    atom.retention_status = "ARCHIVED"
+    atom.valid_until = NOW - timedelta(days=35)
+    db.flush()
+    return atom
+
+
+def test_purge_expired_archives_is_user_scoped(db):
+    """A request-scoped purge must never delete another user's memories."""
+    import uuid
+
+    from app.models import User
+    from app.services.retention import purge_expired_archives
+
+    user = get_or_create_demo_user(db)
+    other = User(user_id=uuid.uuid4(), name="Other User")
+    db.add(other)
+    db.flush()
+    mine = _old_archived(db, user.user_id, "mine")
+    theirs = _old_archived(db, other.user_id, "theirs")
+
+    purged = purge_expired_archives(db, grace_days=30, now=NOW, user_id=user.user_id)
+    assert purged == [mine.memory_id]
+    assert db.get(MemoryAtom, mine.memory_id) is None
+    assert db.get(MemoryAtom, theirs.memory_id) is not None
+
+    # The unscoped maintenance path still cleans up everyone.
+    assert purge_expired_archives(db, grace_days=30, now=NOW) == [theirs.memory_id]

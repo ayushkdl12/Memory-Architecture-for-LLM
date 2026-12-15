@@ -269,22 +269,29 @@ def purge_expired_archives(
     grace_days: int | None = None,
     now: datetime | None = None,
     dry_run: bool = False,
+    user_id=None,
 ) -> list:
-    """Permanently delete ARCHIVED non-exempt atoms past the grace period."""
+    """Permanently delete ARCHIVED non-exempt atoms past the grace period.
+
+    Pass ``user_id`` from any request-scoped caller so a single user's turn
+    can never delete another user's memories. Omit it only for maintenance
+    paths (startup/offline cleanup) that intentionally span all users.
+    """
     now = now or datetime.now(timezone.utc)
     days = settings.retention_purge_grace_days if grace_days is None else grace_days
     if days <= 0:
         return []
     cutoff = now - timedelta(days=days)
-    candidates = db.scalars(
-        select(MemoryAtom).where(
-            MemoryAtom.retention_status == "ARCHIVED",
-            MemoryAtom.is_active.is_(False),
-            MemoryAtom.is_pinned.is_(False),
-            MemoryAtom.memory_type != "RULE",
-            MemoryAtom.priority != "CRITICAL",
-        )
-    ).all()
+    stmt = select(MemoryAtom).where(
+        MemoryAtom.retention_status == "ARCHIVED",
+        MemoryAtom.is_active.is_(False),
+        MemoryAtom.is_pinned.is_(False),
+        MemoryAtom.memory_type != "RULE",
+        MemoryAtom.priority != "CRITICAL",
+    )
+    if user_id is not None:
+        stmt = stmt.where(MemoryAtom.user_id == user_id)
+    candidates = db.scalars(stmt).all()
 
     purged_ids = []
     for atom in candidates:
