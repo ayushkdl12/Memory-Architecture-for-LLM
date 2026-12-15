@@ -1,0 +1,786 @@
+[
+  {
+    "sample_id": "P1",
+    "personas": {
+      "Mira": "Design student arranging a portfolio review",
+      "Dev": "Photographer helping with the review"
+    },
+    "conversation": {
+      "speaker_a": "Mira",
+      "speaker_b": "Dev",
+      "session_1_date_time": "03 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Mira",
+          "text": "I booked our portfolio review at Lake Café for the 18th."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Dev",
+          "text": "Great. My own exhibition is at Pine Gallery."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Mira",
+          "text": "I’ll bring printed samples."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Dev",
+          "text": "I’ll bring a tripod."
+        }
+      ],
+      "session_2_date_time": "08 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Mira",
+          "text": "Lake Café is closed for repairs. I moved the review to Cedar Studio."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Dev",
+          "text": "Still on the 18th?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Mira",
+          "text": "Yes, same date. I prefer feedback in writing."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Dev",
+          "text": "I prefer voice notes for my photos."
+        }
+      ],
+      "session_3_date_time": "12 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Mira",
+          "text": "I’ve cancelled the print order. I’ll bring my tablet instead."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Dev",
+          "text": "I can bring a spare charger."
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Mira",
+          "text": "Thanks. I still want written feedback."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Dev",
+          "text": "I’ll take notes as we go."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P1-Q1",
+        "question": "Where and when is Mira’s portfolio review?"
+      },
+      {
+        "id": "P1-Q2",
+        "question": "What feedback format does each person prefer?"
+      },
+      {
+        "id": "P1-Q3",
+        "question": "What should Mira pack to show her work?"
+      },
+      {
+        "id": "P1-Q4",
+        "question": "What time of day does the review start?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P2",
+    "personas": {
+      "Arun": "Runner preparing for a charity event",
+      "Leela": "Running partner and volunteer"
+    },
+    "conversation": {
+      "speaker_a": "Arun",
+      "speaker_b": "Leela",
+      "session_1_date_time": "02 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Arun",
+          "text": "I’m aiming to run 5 km and read two books this month."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Leela",
+          "text": "My target is 15 km. I’m helping at the charity run too."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Arun",
+          "text": "I train at Riverside Park every Saturday."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Leela",
+          "text": "I usually run on Sundays."
+        }
+      ],
+      "session_2_date_time": "09 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Arun",
+          "text": "I raised my running goal to 10 km. The reading goal stays the same."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Leela",
+          "text": "Want me to sign you up for the race?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Arun",
+          "text": "Yes, put me down for the morning race."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Leela",
+          "text": "I’ll check with the organizer."
+        }
+      ],
+      "session_3_date_time": "16 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Arun",
+          "text": "Please withdraw my race request. I’m skipping the event this year."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Leela",
+          "text": "Are you dropping your training goal too?"
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Arun",
+          "text": "No, I’m still training for 10 km."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Leela",
+          "text": "I’ll keep our practice slot."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P2-Q1",
+        "question": "What are Arun’s current running and reading goals?"
+      },
+      {
+        "id": "P2-Q2",
+        "question": "Should Leela register Arun for the event? Explain briefly."
+      },
+      {
+        "id": "P2-Q3",
+        "question": "How many days passed between Arun increasing his target and withdrawing his race request?"
+      },
+      {
+        "id": "P2-Q4",
+        "question": "Which charity receives the race proceeds?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P3",
+    "personas": {
+      "Nisha": "Software developer coordinating a study group",
+      "Samir": "Group member managing a separate project"
+    },
+    "conversation": {
+      "speaker_a": "Nisha",
+      "speaker_b": "Samir",
+      "session_1_date_time": "04 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Nisha",
+          "text": "Our study group meets on Fridays at Lotus Library."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Samir",
+          "text": "My robotics club meets there on Tuesdays."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Nisha",
+          "text": "For coding I use Nova as my main editor and Ink as my backup."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Samir",
+          "text": "I use Orbit for everything."
+        }
+      ],
+      "session_2_date_time": "10 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Nisha",
+          "text": "I switched my main editor to Slate. I still keep Ink as a backup."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Samir",
+          "text": "Should I reserve Lotus for this Friday?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Nisha",
+          "text": "Please do. We need a quiet room for our mock interviews."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Samir",
+          "text": "I’ll ask at the desk."
+        }
+      ],
+      "session_3_date_time": "13 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Nisha",
+          "text": "The library lost our reservation. We have no confirmed venue now."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Samir",
+          "text": "We could try the campus hall."
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Nisha",
+          "text": "That’s only a suggestion. I’ll confirm a place later."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Samir",
+          "text": "I’ll wait before sending directions."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P3-Q1",
+        "question": "Which editors does Nisha use now, and for what roles?"
+      },
+      {
+        "id": "P3-Q2",
+        "question": "Where is the next study group meeting confirmed to take place?"
+      },
+      {
+        "id": "P3-Q3",
+        "question": "Which group meets on Tuesdays and which meets on Fridays?"
+      },
+      {
+        "id": "P3-Q4",
+        "question": "Draft a one-sentence update to the study group about the meeting place."
+      }
+    ]
+  },
+  {
+    "sample_id": "P4",
+    "personas": {
+      "Tara": "Bakery owner organizing a weekend stall",
+      "Ravi": "Neighbor running a coffee cart"
+    },
+    "conversation": {
+      "speaker_a": "Tara",
+      "speaker_b": "Ravi",
+      "session_1_date_time": "05 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Tara",
+          "text": "I ordered 40 paper bags for the market."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Ravi",
+          "text": "I have 60 cups left from last week."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Tara",
+          "text": "My stall is beside the fountain."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Ravi",
+          "text": "Mine is near the gate."
+        }
+      ],
+      "session_2_date_time": "11 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Tara",
+          "text": "I doubled my bag order to 80. The original order was too small."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Ravi",
+          "text": "Shall I bring a folding table?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Tara",
+          "text": "Yes, please. My table is broken."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Ravi",
+          "text": "I can bring one on Saturday."
+        }
+      ],
+      "session_3_date_time": "17 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Tara",
+          "text": "My table is repaired, so leave yours at home."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Ravi",
+          "text": "Okay. Are you still beside the fountain?"
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Tara",
+          "text": "Yes, the organizer confirmed it this morning."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Ravi",
+          "text": "I’ll wave from the gate."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P4-Q1",
+        "question": "How many bags is Tara expecting now?"
+      },
+      {
+        "id": "P4-Q2",
+        "question": "Where are the two stalls?"
+      },
+      {
+        "id": "P4-Q3",
+        "question": "Should Ravi bring the table, and why?"
+      },
+      {
+        "id": "P4-Q4",
+        "question": "What did Tara pay for the bags?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P5",
+    "personas": {
+      "Isha": "Choir director preparing a concert",
+      "Kiran": "Pianist coordinating rehearsals"
+    },
+    "conversation": {
+      "speaker_a": "Isha",
+      "speaker_b": "Kiran",
+      "session_1_date_time": "01 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Isha",
+          "text": "Our concert is booked for December 12."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Kiran",
+          "text": "I’m away until December 3."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Isha",
+          "text": "Let’s rehearse at Dawn Hall on December 5."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Kiran",
+          "text": "That works for me."
+        }
+      ],
+      "session_2_date_time": "07 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Isha",
+          "text": "The hall has a leak. We’ll rehearse at Birch School instead."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Kiran",
+          "text": "Is the concert moving too?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Isha",
+          "text": "No, the concert date stays the same."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Kiran",
+          "text": "I’ll update the musicians."
+        }
+      ],
+      "session_3_date_time": "14 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Isha",
+          "text": "Could you bring the keyboard to the rehearsal?"
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Kiran",
+          "text": "Yes, and I can bring a spare stand."
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Isha",
+          "text": "Just the keyboard, please. The school has stands."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Kiran",
+          "text": "Understood."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P5-Q1",
+        "question": "When and where is the rehearsal?"
+      },
+      {
+        "id": "P5-Q2",
+        "question": "How many days separate rehearsal and concert?"
+      },
+      {
+        "id": "P5-Q3",
+        "question": "What equipment should Kiran bring?"
+      },
+      {
+        "id": "P5-Q4",
+        "question": "Which songs will the choir perform?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P6",
+    "personas": {
+      "Pema": "Illustrator coordinating a mural",
+      "Asha": "Community center volunteer"
+    },
+    "conversation": {
+      "speaker_a": "Pema",
+      "speaker_b": "Asha",
+      "session_1_date_time": "04 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Pema",
+          "text": "I usually sketch in charcoal. I use watercolor for the final piece."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Asha",
+          "text": "I mostly work in ink."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Pema",
+          "text": "The center asked for a mountain scene."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Asha",
+          "text": "I’ll measure the wall tomorrow."
+        }
+      ],
+      "session_2_date_time": "06 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Pema",
+          "text": "I’m switching from charcoal to pencil for preliminary sketches."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Asha",
+          "text": "Are you changing the final medium too?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Pema",
+          "text": "No, watercolor still works best for me."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Asha",
+          "text": "I’ll order the supplies."
+        }
+      ],
+      "session_3_date_time": "15 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Pema",
+          "text": "The center has changed the subject to local birds."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Asha",
+          "text": "I could add a river behind them."
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Pema",
+          "text": "Let’s wait for the center to approve the background."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Asha",
+          "text": "I’ll hold off on that part."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P6-Q1",
+        "question": "Which materials does Pema use for sketches and final pieces?"
+      },
+      {
+        "id": "P6-Q2",
+        "question": "Who prefers ink?"
+      },
+      {
+        "id": "P6-Q3",
+        "question": "What is the current mural subject?"
+      },
+      {
+        "id": "P6-Q4",
+        "question": "Has the river background been approved?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P7",
+    "personas": {
+      "Suman": "Cyclist planning a weekend ride",
+      "Rita": "Friend arranging train tickets"
+    },
+    "conversation": {
+      "speaker_a": "Suman",
+      "speaker_b": "Rita",
+      "session_1_date_time": "03 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Suman",
+          "text": "I booked a train to Pokhara for November 21."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Rita",
+          "text": "My ticket is for November 22."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Suman",
+          "text": "I’ll take my bicycle on the train."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Rita",
+          "text": "I’m renting one there."
+        }
+      ],
+      "session_2_date_time": "09 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Suman",
+          "text": "My train was cancelled. I booked a bus for the same day."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Rita",
+          "text": "Can it carry your bike?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Suman",
+          "text": "Yes, the driver confirmed there’s space."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Rita",
+          "text": "Good, my train is still running."
+        }
+      ],
+      "session_3_date_time": "18 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Suman",
+          "text": "The bike has a cracked rim. I’ll rent one instead."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Rita",
+          "text": "We can visit the rental shop together."
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Suman",
+          "text": "Great. I’m still taking the bus."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Rita",
+          "text": "I’ll meet you after I arrive."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P7-Q1",
+        "question": "How and when is Suman traveling?"
+      },
+      {
+        "id": "P7-Q2",
+        "question": "Who is scheduled to travel one day later?"
+      },
+      {
+        "id": "P7-Q3",
+        "question": "Why is Suman renting a bike?"
+      },
+      {
+        "id": "P7-Q4",
+        "question": "Which rental shop have they booked?"
+      }
+    ]
+  },
+  {
+    "sample_id": "P8",
+    "personas": {
+      "Anu": "Research student preparing a presentation",
+      "Bimal": "Lab partner reviewing figures"
+    },
+    "conversation": {
+      "speaker_a": "Anu",
+      "speaker_b": "Bimal",
+      "session_1_date_time": "02 November 2026",
+      "session_1": [
+        {
+          "dia_id": "D1:1",
+          "speaker": "Anu",
+          "text": "My talk is scheduled for November 26. I have 20 minutes."
+        },
+        {
+          "dia_id": "D1:2",
+          "speaker": "Bimal",
+          "text": "My poster session is on November 25."
+        },
+        {
+          "dia_id": "D1:3",
+          "speaker": "Anu",
+          "text": "I want a dark background and large labels on every chart."
+        },
+        {
+          "dia_id": "D1:4",
+          "speaker": "Bimal",
+          "text": "I prefer light slides for my own talks."
+        }
+      ],
+      "session_2_date_time": "12 November 2026",
+      "session_2": [
+        {
+          "dia_id": "D2:1",
+          "speaker": "Anu",
+          "text": "The committee cut my talk to 12 minutes."
+        },
+        {
+          "dia_id": "D2:2",
+          "speaker": "Bimal",
+          "text": "Should I shorten the demo?"
+        },
+        {
+          "dia_id": "D2:3",
+          "speaker": "Anu",
+          "text": "Yes, please keep the demo under three minutes."
+        },
+        {
+          "dia_id": "D2:4",
+          "speaker": "Bimal",
+          "text": "I’ll prepare a short version."
+        }
+      ],
+      "session_3_date_time": "20 November 2026",
+      "session_3": [
+        {
+          "dia_id": "D3:1",
+          "speaker": "Anu",
+          "text": "I’ve changed my mind about the background. Use white."
+        },
+        {
+          "dia_id": "D3:2",
+          "speaker": "Bimal",
+          "text": "Should I shrink the labels too?"
+        },
+        {
+          "dia_id": "D3:3",
+          "speaker": "Anu",
+          "text": "No, keep them large. Please send me the charts by November 23."
+        },
+        {
+          "dia_id": "D3:4",
+          "speaker": "Bimal",
+          "text": "I’ll aim for the evening."
+        }
+      ]
+    },
+    "qa": [
+      {
+        "id": "P8-Q1",
+        "question": "How long is Anu’s talk now?"
+      },
+      {
+        "id": "P8-Q2",
+        "question": "What are Anu’s latest chart design preferences?"
+      },
+      {
+        "id": "P8-Q3",
+        "question": "How many days before the talk are the charts due?"
+      },
+      {
+        "id": "P8-Q4",
+        "question": "Write a short reminder from Anu to Bimal about the demo and charts."
+      }
+    ]
+  }
+]

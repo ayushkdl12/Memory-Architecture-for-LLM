@@ -165,8 +165,16 @@ def build_arm_contexts(ranked_atoms: list[dict], vector_turns: list[dict],
 
 def generate_ollama_timed(question: str, context: str, *, model: str = "llama3.2:3b",
                           seed: int = 42, num_predict: int = 30,
-                          base_url: str = "http://localhost:11434") -> dict:
-    """Call Ollama /api/generate with streaming to capture first-token and total latency."""
+                          base_url: str = "http://localhost:11434",
+                          think: bool | None = None,
+                          request_timeout: int = 120) -> dict:
+    """Call Ollama /api/generate with streaming to capture first-token and total latency.
+
+    ``think`` is only sent when set: reasoning readers (DeepSeek-R1, Qwen3)
+    otherwise spend the whole ``num_predict`` budget on hidden reasoning and
+    return an empty final answer. ``request_timeout`` bounds a single
+    generation; large models on a busy GPU need far more than the default.
+    """
     prompt = READER_HEADER + context + "\nQuestion: " + question
     t0 = time.perf_counter()
     ttft_ms = None
@@ -174,16 +182,19 @@ def generate_ollama_timed(question: str, context: str, *, model: str = "llama3.2
     prompt_tokens = None
     eval_tokens = None
     try:
+        payload = {
+            "model": model,
+            "prompt": prompt,
+            "stream": True,
+            "options": {"temperature": 0, "seed": seed, "num_predict": num_predict},
+        }
+        if think is not None:
+            payload["think"] = think
         resp = requests.post(
             f"{base_url.rstrip('/')}/api/generate",
-            json={
-                "model": model,
-                "prompt": prompt,
-                "stream": True,
-                "options": {"temperature": 0, "seed": seed, "num_predict": num_predict},
-            },
+            json=payload,
             stream=True,
-            timeout=120,
+            timeout=request_timeout,
         )
         resp.raise_for_status()
         for raw_line in resp.iter_lines():
@@ -218,7 +229,9 @@ def generate_ollama_timed(question: str, context: str, *, model: str = "llama3.2
 
 
 def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = False,
-             model: str = "llama3.2:3b", byte_ceiling: int = BYTE_CEILING) -> tuple[dict, dict]:
+             model: str = "llama3.2:3b", byte_ceiling: int = BYTE_CEILING,
+             num_predict: int = 30, think: bool | None = None,
+             request_timeout: int = 120) -> tuple[dict, dict]:
     """Run one conversation through isolated structured ingestion and all 4 arms."""
     sys.path[:0] = [str(ROOT / "evaluation" / "locomo"), str(ROOT / "backend")]
     from run import embed
@@ -306,11 +319,15 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
         random.Random(f"{seed}:{case['id']}").shuffle(arm_order)
         gen_results = {}
         for arm in arm_order:
-            gen_results[arm] = generate_ollama_timed(q, ctxs[arm]["context"], model=model, seed=seed)
+            gen_results[arm] = generate_ollama_timed(
+                q, ctxs[arm]["context"], model=model, seed=seed,
+                num_predict=num_predict, think=think, request_timeout=request_timeout)
 
         matched_gen = None
         if ctxs["matched_c"] is not None:
-            matched_gen = generate_ollama_timed(q, ctxs["matched_c"]["context"], model=model, seed=seed)
+            matched_gen = generate_ollama_timed(
+                q, ctxs["matched_c"]["context"], model=model, seed=seed,
+                num_predict=num_predict, think=think, request_timeout=request_timeout)
 
         prediction = {
             "id": case["id"],
