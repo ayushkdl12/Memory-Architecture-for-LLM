@@ -76,8 +76,8 @@ def summary(db: Session = Depends(get_db)):
     sessions = db.scalar(
         select(func.count()).select_from(ChatSession).where(ChatSession.user_id == uid)
     ) or 0
-    retr = db.scalar(select(func.count()).select_from(RetrievalLog)) or 0
-    retn = db.scalar(select(func.count()).select_from(RetentionLog)) or 0
+    retr = db.scalar(select(func.count()).select_from(RetrievalLog).join(ChatSession).where(ChatSession.user_id == uid)) or 0
+    retn = db.scalar(select(func.count()).select_from(RetentionLog).join(MemoryAtom).where(MemoryAtom.user_id == uid)) or 0
     from datetime import datetime, timedelta, timezone
 
     expiring = db.scalar(
@@ -190,10 +190,14 @@ def delete_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
 
 @router.post("/atoms/{memory_id}/restore", response_model=AtomOut)
 def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
-    """Re-activate an archived or superseded atom and re-embed it."""
+    """Re-activate an eligible archived atom and re-embed it."""
     from datetime import datetime, timezone
 
     row = _owned_atom(db, memory_id)
+    if row.is_active or row.retention_status != "ARCHIVED":
+        raise HTTPException(status_code=409, detail="Only archived memories can be restored")
+    if row.expires_at and row.expires_at <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=409, detail="Renew the expiry before restoring")
     row.is_active = True
     row.retention_status = "ACTIVE"
     row.valid_until = None
@@ -210,7 +214,7 @@ def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
     db.add(
         RetentionLog(
             memory_id=row.memory_id,
-            action="RESTORE",
+            action="UPDATE",
             reason="restored to active by user",
             score=1.0,
         )
@@ -225,6 +229,7 @@ def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
 def atom_versions(memory_id: uuid.UUID, db: Session = Depends(get_db)):
     return db.scalars(
         select(FactVersion).where(
+            FactVersion.user_id == demo_user_id(),
             (FactVersion.old_memory_id == memory_id)
             | (FactVersion.new_memory_id == memory_id)
         )
@@ -246,14 +251,14 @@ def list_retrieval_logs(
     limit: int = Query(50, ge=1, le=1000), db: Session = Depends(get_db)
 ):
     return db.scalars(
-        select(RetrievalLog).order_by(RetrievalLog.created_at.desc()).limit(limit)
+        select(RetrievalLog).join(ChatSession).where(ChatSession.user_id == demo_user_id()).order_by(RetrievalLog.created_at.desc()).limit(limit)
     ).all()
 
 
 @router.get("/retention-logs", response_model=list[RetentionLogOut])
 def list_retention_logs(db: Session = Depends(get_db)):
     return db.scalars(
-        select(RetentionLog).order_by(RetentionLog.created_at.desc()).limit(200)
+        select(RetentionLog).join(MemoryAtom).where(MemoryAtom.user_id == demo_user_id()).order_by(RetentionLog.created_at.desc()).limit(200)
     ).all()
 
 
@@ -270,17 +275,16 @@ def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db)):
         purge_grace_days=settings.retention_purge_grace_days,
     )
     archived, logs = mgr.run_sweep(dry_run=body.dry_run)
-    purged_ids = purge_expired_archives(
-        db, grace_days=settings.retention_purge_grace_days, dry_run=body.dry_run,
-        user_id=demo_user_id(),
-    )
+    purged_ids = []
+    if settings.retention_purge_enabled:
+        purged_ids = purge_expired_archives(db, dry_run=body.dry_run, user_id=demo_user_id())
+    db.commit()
     if not body.dry_run:
         vs = get_vector_store()
         for a in archived:
             vs.delete(str(a.memory_id))
         for pid in purged_ids:
             vs.delete(str(pid))
-    db.commit()
     return RetentionSweepResult(
         archived=[AtomOut.model_validate(a) for a in archived],
         logged=[RetentionLogOut.model_validate(l) for l in logs],

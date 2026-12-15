@@ -67,7 +67,6 @@ def chat(body: ChatRequest) -> StreamingResponse:
                     archive_idle_sessions,
                     auto_archive,
                     expire_due_atoms,
-                    purge_expired_archives,
                     reactivate_session_atoms,
                 )
                 from ..provider import get_vector_store as _get_vs
@@ -94,12 +93,8 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 idle_archived = archive_idle_sessions(
                     db, exclude_session_id=session.session_id
                 )
-                # Never purge other users' memories from a chat turn.
-                purged_ids = purge_expired_archives(db, user_id=user.user_id)
                 for gone in [*expired, *archived, *idle_archived]:
                     vs_.delete(str(gone.memory_id))
-                for pid in purged_ids:
-                    vs_.delete(str(pid))
 
                 # 1. memory extraction ------------------------------------------------
                 turn_context = "\n".join(

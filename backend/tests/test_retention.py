@@ -316,3 +316,36 @@ def test_purge_expired_archives_is_user_scoped(db):
 
     # The unscoped maintenance path still cleans up everyone.
     assert purge_expired_archives(db, grace_days=30, now=NOW) == [theirs.memory_id]
+
+
+def test_session_expiry_and_logs_are_owner_scoped(db, monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+    from app.models import User
+    from app.routers import memory, sessions
+    from app.services.retention import expire_due_atoms
+
+    user = get_or_create_demo_user(db)
+    other = User(name="Other")
+    db.add(other)
+    db.flush()
+    session = ChatSession(user_id=other.user_id)
+    db.add(session)
+    theirs = _atom(db, other.user_id, mtype="FACT", priority="MEDIUM", valid_from=NOW)
+    theirs.expires_at = NOW - timedelta(hours=1)
+    db.add(RetentionLog(memory_id=theirs.memory_id, action="KEEP", score=1, reason="private"))
+    db.flush()
+    with pytest.raises(HTTPException) as error:
+        sessions._get_session(db, session.session_id)
+    assert error.value.status_code == 404
+    assert theirs not in expire_due_atoms(db, NOW)
+    assert theirs.is_active
+    mine = _old_archived(db, user.user_id, "restore")
+    monkeypatch.setattr(memory, "_embed", lambda row: None)
+    assert memory.restore_atom(mine.memory_id, db).is_active
+    logs = memory.list_retention_logs(db)
+    assert any(log.memory_id == mine.memory_id for log in logs)
+    assert all(log.memory_id != theirs.memory_id for log in logs)
+    with pytest.raises(HTTPException) as error:
+        memory.restore_atom(mine.memory_id, db)
+    assert error.value.status_code == 409

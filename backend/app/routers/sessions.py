@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
 def _get_session(db: Session, session_id: uuid.UUID) -> ChatSession:
     sess = db.get(ChatSession, session_id)
-    if sess is None:
+    if sess is None or sess.user_id != demo_user_id():
         raise HTTPException(status_code=404, detail="session not found")
     return sess
 

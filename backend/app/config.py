@@ -66,6 +66,7 @@ class Settings(BaseSettings):
     context_char_budget: int = 1200              # max chars for the memory block
     retention_event_threshold_days: int = 30     # EVENT atoms older than this are archived
     retention_stale_unused_days: int = 60        # unused non-essential atoms older than this are archived
+    retention_purge_enabled: bool = False
     retention_purge_grace_days: int = 30         # ARCHIVED atoms older than this are permanently deleted
     retention_idle_hours: int = 168              # default: session idle > 1 week -> atoms archive
     retention_idle_locomo_hours: int = 48        # "LoCoMo …" sessions: idle > 2 days -> atoms archive

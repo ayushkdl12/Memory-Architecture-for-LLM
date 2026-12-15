@@ -19,12 +19,12 @@ import logging
 import math
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..demo import demo_user_id
-from ..models import FactVersion, MemoryAtom, RetentionLog
+from ..models import MemoryAtom, RetentionLog
 from ..schemas import AtomOut
 
 logger = logging.getLogger(__name__)
@@ -137,6 +137,7 @@ class RetentionManager:
         now = datetime.now(timezone.utc)
         atoms = self.db.scalars(
             select(MemoryAtom).where(
+                MemoryAtom.user_id == demo_user_id(),
                 MemoryAtom.is_active.is_(True),
                 MemoryAtom.retention_status == "ACTIVE",
             )
@@ -174,7 +175,7 @@ class RetentionManager:
         if not dry_run:
             self.db.flush()
             logs = self.db.scalars(
-                select(RetentionLog).order_by(RetentionLog.created_at.desc())
+                select(RetentionLog).join(MemoryAtom).where(MemoryAtom.user_id == demo_user_id()).order_by(RetentionLog.created_at.desc())
             ).all()
         return archived, logs
 
@@ -189,6 +190,7 @@ def expire_due_atoms(db: Session, now: datetime | None = None) -> list[MemoryAto
     now = now or datetime.now(timezone.utc)
     due = db.scalars(
         select(MemoryAtom).where(
+            MemoryAtom.user_id == demo_user_id(),
             MemoryAtom.is_active.is_(True),
             MemoryAtom.retention_status == "ACTIVE",
             MemoryAtom.is_pinned.is_(False),
@@ -234,6 +236,7 @@ def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
     manager = RetentionManager(db)
     archivable = db.scalars(
         select(MemoryAtom).where(
+            MemoryAtom.user_id == demo_user_id(),
             MemoryAtom.is_active.is_(True),
             MemoryAtom.retention_status == "ACTIVE",
             MemoryAtom.is_pinned.is_(False),
@@ -291,7 +294,7 @@ def purge_expired_archives(
     )
     if user_id is not None:
         stmt = stmt.where(MemoryAtom.user_id == user_id)
-    candidates = db.scalars(stmt).all()
+    candidates = db.scalars(stmt if dry_run else stmt.with_for_update()).all()
 
     purged_ids = []
     for atom in candidates:
@@ -303,12 +306,7 @@ def purge_expired_archives(
         if archived_at <= cutoff:
             purged_ids.append(atom.memory_id)
             if not dry_run:
-                db.execute(
-                    delete(FactVersion).where(
-                        (FactVersion.old_memory_id == atom.memory_id)
-                        | (FactVersion.new_memory_id == atom.memory_id)
-                    )
-                )
+                # Version references use ON DELETE SET NULL, preserving the other endpoint.
                 db.delete(atom)
 
     if purged_ids and not dry_run:
@@ -368,6 +366,7 @@ def archive_idle_sessions(
     session_order = {sid: i for i, (sid, _h) in enumerate(idle_ids)}
     for atom in db.scalars(
         select(MemoryAtom).where(
+            MemoryAtom.user_id == demo_user_id(),
             MemoryAtom.session_id.in_(idle_hours_by_session.keys()),
             MemoryAtom.memory_type == "EVENT",
             MemoryAtom.is_active.is_(True),
