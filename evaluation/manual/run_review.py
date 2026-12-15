@@ -57,16 +57,23 @@ def export(folder, answers):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default="llama3.2:3b")
+    parser.add_argument("--model", default="llama3.2:3b", help="Reader model")
+    parser.add_argument("--extractor-model", default=None,
+                        help="Extraction model (defaults to --model). Use --model X "
+                             "--extractor-model llama3.2:3b for the fixed-extractor comparison.")
+    parser.add_argument("--reader-max-tokens", type=int, default=512,
+                        help="Generation budget for the reader (30 is too small for reasoning models)")
+    parser.add_argument("--reader-timeout", type=int, default=900)
     parser.add_argument("--smoke", action="store_true", help="Run one question only")
     args = parser.parse_args()
+    extractor_model = args.extractor_model or args.model
     runner._require_isolated_db()
-    os.environ.update(LLM_PROVIDER="ollama", OLLAMA_CHAT_MODEL=args.model,
+    os.environ.update(LLM_PROVIDER="ollama", OLLAMA_CHAT_MODEL=extractor_model,
                       OLLAMA_BASE_URL="http://127.0.0.1:11434", OLLAMA_EMBED_MODEL="all-minilm")
     response = runner.requests.get("http://127.0.0.1:11434/api/tags", timeout=10)
     response.raise_for_status()
     tags = {item["name"]: item["digest"] for item in response.json()["models"]}
-    models = [args.model, "all-minilm:latest"]
+    models = list(dict.fromkeys([args.model, extractor_model, "all-minilm:latest"]))
     for model in models:
         if model not in tags:
             raise SystemExit(f"Run ollama pull {model} first")
@@ -83,7 +90,13 @@ def main():
     for case in cases():
         target = folder / (case["id"] + ".json")
         if not target.exists():
-            pred, trace = runner.run_case(case, model=args.model)
+            # Reasoning readers spend the whole budget on hidden reasoning and
+            # return an empty final answer unless thinking is disabled; the
+            # same setting is used for every arm of a given model.
+            think = False if args.model.startswith(("deepseek-r1", "qwen3")) else None
+            pred, trace = runner.run_case(
+                case, model=args.model, num_predict=args.reader_max_tokens,
+                think=think, request_timeout=args.reader_timeout)
             if pred["api_errors"] or any(not text.strip() for text in pred["answers"].values()):
                 raise RuntimeError(f"Reader failure for {case['id']}: {pred['api_errors']}")
             tmp = target.with_suffix(".tmp")
