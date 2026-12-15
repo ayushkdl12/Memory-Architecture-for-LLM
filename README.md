@@ -237,3 +237,73 @@ cd backend
 - The data model and temporal/retention rules are designed to be decoupled so
   any component (LLM, vector store, RDBMS) can be swapped without touching the
   others, as required by the proposal.
+
+---
+
+## Evaluation & benchmarks
+
+Full protocol and baseline numbers live in [`evaluation/README.md`](evaluation/README.md)
+and [`evaluation/REPORT.md`](evaluation/REPORT.md). Summary of the verified
+baselines (Ollama `llama3.2:3b` reader/extractor, PostgreSQL-backed arms):
+
+| Suite | Cases | Stateless | Vector | Memory (atoms) | Memory + quotes |
+|---|---|---:|---:|---:|---:|
+| Synthetic (update/recall/clutter) | 150 | 0 | 136 | 120 → **147** after fixes | **150** |
+| Untouched holdout (5 groups) | 30 | 12 | 23 | 19 → **30** after fixes | 20 → **30** |
+| LoCoMo-MC10 overall / adversarial | 1986 | — | 40.2% / 15.2% | 44.7% / 54.0% before retention | 42.9% / 55.2% after |
+| Local readers (frozen contexts) | 62×3 arms ×4 models | see `evaluation/local_readers/RESULTS.md` | | | |
+
+Offline audits re-verified on this machine (no DB): `evaluation/phase2/audit.py`
+reproduces 0/136/120 exactly; `evaluation/phase3b/audit_fourarm_150.py` and
+`evaluation/phase4/verify_longmemeval.py` validate the stored rows.
+
+### Newer local models (Xtensap branch `feat/deepseek-r1-ollama-models`)
+
+Models verified installed on this PC (Windows 11, i5-12400, 16 GB RAM,
+RTX 4060 8 GB VRAM): `deepseek-r1:8b` (5.2 GB, 100% GPU) and `deepseek-r1:14b`
+(9.0 GB, CPU+GPU offload), plus `gemma4:12b`, `qwen3.8:27b`, `all-minilm`
+(embeddings). See [`docs/LOCAL_MODELS.md`](docs/LOCAL_MODELS.md).
+
+Code change (this branch): `OllamaLLM.complete_json` disables thinking for
+DeepSeek-R1/Qwen3 models during extraction (`think=False`) and falls back to
+parsing JSON from the `thinking` field if `content` is empty — with unit tests
+in `backend/tests/test_ollama_llm.py`. Without this, R1 extraction returns
+empty/invalid JSON because reasoning consumes the output budget.
+
+Same-data benchmarks (identical case files, personas, prompts, scorers):
+
+- **Reader benchmark** (`evaluation/local_readers/run_new_models.py`, frozen
+  62 cases × 3 arms) — `deepseek-r1:8b` complete (186 gens): correction
+  0/6 · **6/6** · 1/6; LongMemEval F1 0.042 · 0.129 · 0.212 (1/7 exact);
+  LoCoMo-MC10 3/49 · 4/49 · 7/49; 181/186 nonempty finals, 5 at token limit;
+  median 0.3 s (letter arm) vs seconds-scale free-text. Baseline bests were
+  only 4–6/6 correction and 10/49 LoCoMo. Remaining models in progress;
+  report via `evaluation/local_readers/report_new_models.py` →
+  `RESULTS_NEW_MODELS.md`.
+- **Extraction + answer benchmark** (`evaluation/phase3b/run_new_models_extraction.py`,
+  production extractor + in-memory temporal semantics, no DB) on synthetic 150
+  and holdout 30. Smoke (pilot, R1-8B): cases 0–2 all memory arms correct,
+  stored+injected, but extraction on update/clutter turns took 79–126 s/turn
+  — R1 is the wrong tool for extraction latency; use it as *reader/chat* and
+  a non-thinking model for extraction. Scorer: `score_new_models_extraction.py`.
+- **Scale benchmark** (`evaluation/phase3b/scale_benchmark_new_models.py`,
+  NumPy + embedding, same seed/protocol as `performance/retrieval.py`):
+  median warm query 9.8 ms @100, 12.4 ms @1k, 17.6 ms @5k atoms
+  (`evaluation/phase3b/scale_benchmark_new_models.json`); dominated by query
+  embedding, near-flat scaling.
+
+Hardware limits (documented, not hidden): PostgreSQL was not running and
+`llama3.2:3b` was not pulled on this machine, so DB-backed harnesses could not
+be re-run; offline audits + scale benchmark + frozen-context reader runs were
+used instead, with deviations stated in each runner's docstring.
+
+## Contributors
+
+| Contributor | Work |
+|---|---|
+| `ayushkdl12` / Aayush Kandel (prior) | Original architecture, backend, frontend, Phases 1–6 evaluations (commits through `cdbe87e`), DeepSeek-R1 model documentation (`e38f7be`). |
+| Xtensap (this branch) | Thinking-model extraction fix + tests; newer-model reader/extraction/scale benchmarks on identical frozen data; reports (`RESULTS_NEW_MODELS.md`); this guide. Tracked in [`docs/COLLABORATION.md`](docs/COLLABORATION.md). |
+
+Next branches should cut from `feat/deepseek-r1-ollama-models` and keep new
+artifacts in the existing `evaluation/` composition (`<phase>/runs/` for raw
+rows, `RESULTS*.md` for summaries).

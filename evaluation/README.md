@@ -41,3 +41,35 @@ python3 evaluation/report.py
 ```
 
 The final command validates question IDs and paired counts and generates the Markdown report and LaTeX chapter. API smoke tests are in the backend pytest suite. The study checks capture generated output for review. HTTP success alone does not establish factual correctness.
+
+## Newer local models on the same frozen data (Xtensap, no-DB path)
+
+The DB-backed runners above hard-code `llama3.2:3b` and require PostgreSQL.
+On machines where only newer Ollama models are installed, the identical case
+files/personas/prompts/scorers can be reused two ways (historical result files
+are never overwritten):
+
+```sh
+# Reader-only, frozen contexts (62 cases x 3 arms) — deepseek-r1:8b/14b, gemma4:12b, qwen3.8:27b
+python evaluation/local_readers/run_new_models.py
+python evaluation/local_readers/report_new_models.py   # -> RESULTS_NEW_MODELS.md
+
+# End-to-end extraction+answer, production extractor, in-memory temporal sim
+python evaluation/phase3b/run_new_models_extraction.py --model deepseek-r1:8b \
+  --cases evaluation/synthetic/test_cases.json \
+  --out evaluation/phase3b/runs/deepseek-r1-8b_synthetic.jsonl
+python evaluation/phase3b/run_new_models_extraction.py --model deepseek-r1:8b \
+  --cases evaluation/phase3/untouched_holdout.json \
+  --out evaluation/phase3b/runs/deepseek-r1-8b_holdout.jsonl
+python evaluation/phase3b/score_new_models_extraction.py evaluation/phase3b/runs/deepseek-r1-8b_synthetic.jsonl
+
+# Offline retrieval scale (100/1k/5k atoms, same seed as performance/retrieval.py)
+python evaluation/phase3b/scale_benchmark_new_models.py
+```
+
+Deviations from the DB harnesses (forced by hardware, documented in each
+runner): vector arm = cosine top-8 over turns; memory arm ranks by
+(priority, recency, similarity) in memory; thinking models get `think=False`
+plus a 512-token free-text budget so the scored final answer is measured.
+Conclusions cover extraction quality and answer accuracy on these cases; they
+do not replace the DB-backed Phase 3/3B evidence.

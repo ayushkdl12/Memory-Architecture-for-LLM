@@ -55,6 +55,41 @@ def test_stream_chat_local():
     assert out == "Hello world"
 
 
+def test_complete_json_disables_thinking_for_r1():
+    """Thinking models must not burn the JSON budget on reasoning."""
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        import json as _json
+
+        seen.update(_json.loads(request.read().decode()))
+        return httpx.Response(200, json={"message": {"content": "[]"}})
+
+    transport = httpx.MockTransport(handler)
+    http = httpx.Client(base_url="http://localhost:11434", transport=transport)
+    llm = OllamaLLM(base_url="http://localhost:11434",
+                    chat_model="deepseek-r1:8b", http=http)
+    assert llm.complete_json("Extract atoms") == []
+    assert seen.get("think") is False
+
+
+def test_complete_json_falls_back_to_thinking_field():
+    """If content is empty but reasoning contains JSON, parse that."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"message": {"content": "",
+                              "thinking": 'reasoning... [{"memory_type": "FACT"}]'}},
+        )
+
+    transport = httpx.MockTransport(handler)
+    http = httpx.Client(base_url="http://localhost:11434", transport=transport)
+    llm = OllamaLLM(base_url="http://localhost:11434",
+                    chat_model="deepseek-r1:8b", http=http)
+    assert llm.complete_json("Extract atoms") == [{"memory_type": "FACT"}]
+
+
 def test_ready_check_raises_clear_error():
     def boom(request):
         raise httpx.ConnectError("connection refused", request=request)

@@ -89,17 +89,33 @@ class OllamaLLM:
 
     # -- one-shot JSON generation (memory extraction) ------------------------------
     def complete_json(self, prompt: str, *, schema: dict | None = None) -> Any:
-        resp = self.http.post(
-            "/api/chat",
-            json={
-                "model": self.chat_model,
-                "messages": [{"role": "user", "content": prompt}],
-                "stream": False,
-                "format": schema or "json",
-            },
-        )
+        payload: dict = {
+            "model": self.chat_model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+            "format": schema or "json",
+        }
+        # Thinking models (DeepSeek-R1, Qwen3-thinking) spend the whole output
+        # budget reasoning before emitting JSON; with format=json the visible
+        # content can come back empty while `thinking` holds the reasoning.
+        # Disable thinking for structured extraction -- it is latency, not
+        # accuracy, for this constrained task. Ollama silently ignores the
+        # flag for models that do not support it.
+        if self.chat_model.split(":")[0].lower().startswith(
+                ("deepseek-r1", "qwen3")
+        ):
+            payload["think"] = False
+        resp = self.http.post("/api/chat", json=payload)
         resp.raise_for_status()
-        text = resp.json().get("message", {}).get("content", "")
+        message = resp.json().get("message", {})
+        text = message.get("content", "")
+        if not text.strip() and message.get("thinking"):
+            # Fallback: extract any JSON object/array from the reasoning text
+            # rather than failing extraction outright.
+            import re as _re
+
+            m = _re.search(r"(\[.*\]|\{.*\})", message["thinking"], _re.S)
+            text = m.group(1) if m else ""
         return _parse_json(text)
 
     # -- embeddings --------------------------------------------------------------
