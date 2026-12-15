@@ -12,6 +12,10 @@ from openpyxl import load_workbook
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "phase3b"))
 import four_arm_runner as runner
+if __package__:
+    from .validate_results import validate_question
+else:
+    from validate_results import validate_question
 
 ARMS = {"No memory": "stateless", "Raw vector": "vector", "Structured memory": "memory"}
 
@@ -78,6 +82,8 @@ def main():
         if model not in tags:
             raise SystemExit(f"Run ollama pull {model} first")
     fingerprint = hashlib.sha256()
+    fingerprint.update(json.dumps([args.model, extractor_model, args.reader_max_tokens,
+                                   args.reader_timeout]).encode())
     for model in models:
         fingerprint.update(tags[model].encode())
     for path in [HERE / "dialogues.json", Path(__file__), Path(runner.__file__),
@@ -104,7 +110,11 @@ def main():
                                            models={name: tags[name] for name in models}),
                                       indent=2, default=str), encoding="utf-8")
             tmp.replace(target)
-        answers[case["id"]] = json.loads(target.read_text(encoding="utf-8"))["prediction"]["answers"]
+        errors = []
+        pred = validate_question(target, errors)
+        if errors or pred is None:
+            raise ValueError(errors)
+        answers[case["id"]] = pred["answers"]
         print(f"{case['id']} ready", flush=True)
         if args.smoke:
             return

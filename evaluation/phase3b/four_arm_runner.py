@@ -197,17 +197,23 @@ def generate_ollama_timed(question: str, context: str, *, model: str = "llama3.2
             timeout=request_timeout,
         )
         resp.raise_for_status()
+        complete = False
         for raw_line in resp.iter_lines():
             if not raw_line:
                 continue
             part = json.loads(raw_line)
+            if part.get("error"):
+                raise RuntimeError(part["error"])
             if part.get("response"):
                 if ttft_ms is None:
                     ttft_ms = (time.perf_counter() - t0) * 1000.0
                 chunks.append(part["response"])
             if part.get("done"):
+                complete = True
                 prompt_tokens = part.get("prompt_eval_count")
                 eval_tokens = part.get("eval_count")
+        if not complete or not "".join(chunks).strip():
+            raise ValueError("Incomplete or empty reader stream")
         total_ms = (time.perf_counter() - t0) * 1000.0
         return {
             "answer": "".join(chunks).strip(),
@@ -240,7 +246,7 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
     from app.demo import get_or_create_demo_user
     from app.models import ChatSession, MemoryAtom, Message
     from app.provider import get_llm
-    from app.services.extractor import MemoryExtractor, _explicit_slot, is_withdrawal
+    from app.services.extractor import MemoryExtractor
     from app.services.retrieval import RetrievalEngine
     from app.services.temporal import TemporalManager
     from sqlalchemy import select
@@ -251,7 +257,17 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
         if db.scalar(select(MemoryAtom).where(MemoryAtom.user_id == user.user_id).limit(1)):
             raise RuntimeError("Database is not empty; use a fresh isolated memory_phase3b_* DB")
 
-        extractor = MemoryExtractor(get_llm())
+        llm = get_llm()
+
+        class CountingClient:
+            calls = 0
+
+            def complete_json(self, *args, **kwargs):
+                self.calls += 1
+                return llm.complete_json(*args, **kwargs)
+
+        client = CountingClient()
+        extractor = MemoryExtractor(client)
         manager = TemporalManager(db)
         session_map: dict[str, ChatSession] = {}
         last_msg_by_session: dict[str, Any] = {}
@@ -276,9 +292,10 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
             msg_by_id[msg.message_id] = t
 
             t_ext0 = time.perf_counter()
+            client.calls = 0
             atoms = extractor.extract(t["content"], "")
             ext_ms = (time.perf_counter() - t_ext0) * 1000.0
-            route = "rules_only" if (is_withdrawal(t["content"]) or _explicit_slot(t["content"]) or not atoms) else "llm_or_mixed"
+            route = "llm_or_mixed" if client.calls else "rules_only"
 
             prev_id = previous_global_id if cross_session_withdrawal else last_msg_by_session.get(sid_key)
             withdrawn_id = manager.withdraw_previous(user.user_id, t["content"], prev_id)
@@ -300,7 +317,7 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
             })
 
         ingest_ms = (time.perf_counter() - ingest_t0) * 1000.0
-        all_atoms = db.scalars(select(MemoryAtom)).all()
+        all_atoms = db.scalars(select(MemoryAtom).where(MemoryAtom.user_id == user.user_id)).all()
         active = [a for a in all_atoms if a.is_active]
 
         q = case["query"]
@@ -400,16 +417,31 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
-    if "frontend/public" in str(args.traces_out):
+    if (ROOT / "frontend/public").resolve() in args.traces_out.resolve().parents:
         raise SystemExit("Refusing to write private traces into frontend/public")
 
     _require_isolated_db()
     cases = json.loads(args.input.read_text())
+    if args.predictions_out.resolve() == args.traces_out.resolve():
+        raise SystemExit("Predictions and traces require separate files")
+    signature = hashlib.sha256(args.input.read_bytes())
+    signature.update(Path(__file__).read_bytes())
+    signature.update(json.dumps([args.model, args.seed, args.byte_ceiling,
+                                 args.cross_session_withdrawal, os.getenv("OLLAMA_CHAT_MODEL")]).encode())
+    run_id = signature.hexdigest()
     done_ids = set()
-    if args.predictions_out.exists():
-        if not args.resume:
-            raise SystemExit(f"Output {args.predictions_out} exists; pass --resume or use a fresh path.")
-        done_ids = {json.loads(l)["id"] for l in args.predictions_out.read_text().splitlines() if l.strip()}
+    if args.predictions_out.exists() or args.traces_out.exists():
+        if not args.resume or not (args.predictions_out.exists() and args.traces_out.exists()):
+            raise SystemExit("Resume requires both existing outputs and --resume")
+        def rows(path):
+            return (json.loads(line) for line in path.read_text().splitlines() if line.strip())
+
+        for pred, trace in zip(rows(args.predictions_out), rows(args.traces_out), strict=True):
+            if (pred.get("run_id") != run_id or trace.get("run_id") != run_id
+                    or pred["id"] != trace["id"] or pred["id"] in done_ids
+                    or pred["answers"] != trace["answers"] or pred.get("api_errors")):
+                raise SystemExit("Incompatible or failed run. Use fresh output paths.")
+            done_ids.add(pred["id"])
 
     args.predictions_out.parent.mkdir(parents=True, exist_ok=True)
     args.traces_out.parent.mkdir(parents=True, exist_ok=True)
@@ -424,6 +456,7 @@ def main() -> None:
                 model=args.model,
                 byte_ceiling=args.byte_ceiling,
             )
+            pred["run_id"] = trace["run_id"] = run_id
             print(json.dumps(pred), file=pf, flush=True)
             print(json.dumps(trace), file=tf, flush=True)
 

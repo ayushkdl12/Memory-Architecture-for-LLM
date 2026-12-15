@@ -136,3 +136,36 @@ def test_replay_150_compare_runs():
     assert summary["overall"]["memory"]["current_correct"] == 2
     assert summary["overall"]["memory"]["wins"] == [0]
     assert summary["overall"]["memory"]["losses"] == []
+
+
+@pytest.mark.parametrize("end", [[], [{"error": "failed"}], [{"done": True}]])
+def test_reader_requires_successful_terminal_chunk(monkeypatch, end):
+    parts = [{"response": "partial"}, *end]
+    response = SimpleNamespace(raise_for_status=lambda: None,
+                               iter_lines=lambda: map(json.dumps, parts))
+    monkeypatch.setattr(far.requests, "post", lambda *a, **kw: response)
+    result = far.generate_ollama_timed("Question", "")
+    assert bool(result["api_error"]) == (end != [{"done": True}])
+
+
+def test_manual_validation_checks_turn_order_and_actual_bytes(tmp_path):
+    sys.path.insert(0, str(HERE.parent / "manual"))
+    import validate_results as validator
+
+    qid, turns = next(iter(validator.expected_turns().items()))
+    path = tmp_path / f"{qid}.json"
+    answers = dict.fromkeys(far.ARMS, "Unknown")
+    pred = dict(id=qid, answers=answers, metrics={"arms": {a: {"bytes": 0} for a in far.ARMS}})
+    trace = dict(id=qid, answers=answers, ingestion=[dict(turn_id=t) for t in turns],
+                 contexts={a: dict(context="", bytes=0) for a in far.ARMS})
+
+    def check():
+        path.write_text(json.dumps(dict(prediction=pred, trace=trace)))
+        errors = []
+        validator.validate_question(path, errors)
+        return errors
+
+    assert not check()
+    trace["ingestion"].pop()
+    trace["contexts"]["memory"]["context"] = "é" * 385
+    assert len(check()) == 2

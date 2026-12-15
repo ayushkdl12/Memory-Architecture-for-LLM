@@ -23,9 +23,13 @@ ARMS = ("stateless", "vector", "memory", "memory_quotes")
 BYTE_CEILING = 768
 
 
-def expected_ids() -> list[str]:
+def expected_turns() -> dict[str, list[str]]:
     records = json.loads((HERE / "dialogues.json").read_text(encoding="utf-8"))
-    return [q["id"] for record in records for q in record["qa"]]
+    return {
+        q["id"]: [line["dia_id"] for i in range(1, 4)
+                  for line in record["conversation"][f"session_{i}"]]
+        for record in records for q in record["qa"]
+    }
 
 
 def validate_question(path: Path, errors: list[str]) -> dict | None:
@@ -38,18 +42,26 @@ def validate_question(path: Path, errors: list[str]) -> dict | None:
     if pred is None or trace is None:
         errors.append(f"{path.name}: missing prediction or trace")
         return None
+    if pred.get("id") != path.stem or trace.get("id") != path.stem:
+        errors.append(f"{path.name}: mismatched question ID")
+    if trace.get("answers") != pred.get("answers"):
+        errors.append(f"{path.name}: trace answers differ")
     for arm in ARMS:
         answer = pred.get("answers", {}).get(arm)
-        if answer is None or not str(answer).strip():
+        if not isinstance(answer, str) or not answer.strip():
             errors.append(f"{path.name}: {arm} answer is empty")
         if arm in (pred.get("api_errors") or {}):
             errors.append(f"{path.name}: {arm} API error: {pred['api_errors'][arm]}")
         size = pred.get("metrics", {}).get("arms", {}).get(arm, {}).get("bytes")
-        if size is not None and size > BYTE_CEILING:
+        packed = trace.get("contexts", {}).get(arm, {})
+        context = packed.get("context")
+        if not isinstance(context, str) or len(context.encode()) != size or packed.get("bytes") != size:
+            errors.append(f"{path.name}: {arm} inconsistent context bytes")
+        if isinstance(size, int) and size > BYTE_CEILING:
             errors.append(f"{path.name}: {arm} context {size} > {BYTE_CEILING} bytes")
     ingestion = trace.get("ingestion") or []
-    if not ingestion:
-        errors.append(f"{path.name}: trace has no ingestion entries")
+    if [t.get("turn_id") for t in ingestion] != expected_turns().get(path.stem):
+        errors.append(f"{path.name}: incomplete or misordered ingestion")
     atom_ids = {a["memory_id"] for a in trace.get("atoms") or []}
     ranked = set(trace.get("ranked_candidate_ids") or [])
     if not ranked <= atom_ids:
@@ -64,9 +76,11 @@ def main() -> None:
     parser.add_argument("--allow-errors", action="store_true")
     args = parser.parse_args()
 
-    expected = expected_ids()
+    expected = expected_turns()
     present = {p.stem for p in args.folder.glob("P*-Q*.json")}
     errors: list[str] = []
+    if not present:
+        errors.append("no question files")
     if not args.allow_partial:
         missing = sorted(set(expected) - present)
         if missing:

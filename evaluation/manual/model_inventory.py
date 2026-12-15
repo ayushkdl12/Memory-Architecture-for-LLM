@@ -82,6 +82,7 @@ def main() -> None:
     inventory = []
     for entry in sorted(tags, key=lambda m: m["name"]):
         model = describe(entry["name"])
+        model["digest"] = entry.get("digest")
         model["size_bytes"] = sizes.get(entry["name"])
         kind, reason = classify(model)
         model["class"] = kind

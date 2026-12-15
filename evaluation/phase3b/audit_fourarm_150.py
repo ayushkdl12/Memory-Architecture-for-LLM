@@ -70,18 +70,18 @@ def audit() -> dict:
                 quote_mismatches.append({"id": cid, "reason": "missing_delimiters"})
             else:
                 body = lines[1:-1]
-                active_quotes = {a["quote"] for a in active_atoms if a.get("quote")}
-                active_vals = [normalized(a["value"]) for a in active_atoms]
                 for line in body:
                     if " [source: " not in line or not line.endswith("]"):
                         quote_mismatches.append({"id": cid, "reason": "malformed_quote_line", "line": line})
                         continue
                     atom_part, quote_part = line.rsplit(" [source: ", 1)
                     quote_text = quote_part[:-1]
-                    if quote_text != "source quote unavailable" and quote_text not in active_quotes:
-                        quote_mismatches.append({"id": cid, "reason": "quote_not_from_active_atom", "quote": quote_text})
-                    if not any(v and v in normalized(atom_part) for v in active_vals):
-                        quote_mismatches.append({"id": cid, "reason": "atom_part_not_in_active_values", "atom_part": atom_part})
+                    if not any(
+                        normalized(a["value"]) and normalized(a["value"]) in normalized(atom_part)
+                        and (a.get("quote") or "unavailable") == quote_text
+                        for a in active_atoms
+                    ):
+                        quote_mismatches.append({"id": cid, "reason": "unmatched_atom_quote", "line": line})
 
         # Check stale leakage in structured contexts
         stale = case.get("stale")
