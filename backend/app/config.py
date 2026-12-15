@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # --- LLM (local Ollama) ---
     llm_provider: str = "ollama"          # "ollama" (default) | "gemini"
     ollama_base_url: str = "http://localhost:11434"
+    # Any pulled Ollama tag works, e.g. "llama3.2:3b" (default, ~2 GB),
+    # "deepseek-r1:8b" (~5.2 GB, full GPU on 8 GB VRAM), "deepseek-r1:14b"
+    # (~9 GB, GPU+CPU offload on 8 GB VRAM / 16 GB RAM). See README §2b.
     ollama_chat_model: str = "llama3.2:3b"
     ollama_embed_model: str = "all-minilm"
     ollama_vision_model: str = ""         # e.g. "qwen2.5vl:3b"; empty -> no vision on ollama

@@ -97,6 +97,30 @@ ollama pull llama3.2:3b     # chat model (works well on 8 GB RAM)
 ollama pull all-minilm      # embeddings (45 MB)
 ```
 
+Optional larger local models (pick one via `OLLAMA_CHAT_MODEL` in
+`backend/.env` — no code change needed):
+
+```bash
+ollama pull deepseek-r1:8b    # ~5.2 GB, reasoning (DeepSeek-R1 distilled, Q4_K_M)
+ollama pull deepseek-r1:14b   # ~9.0 GB, stronger reasoning (Q4_K_M)
+```
+
+| Model | Size (Q4_K_M) | Fits well on | Notes |
+|-------|---------------|--------------|-------|
+| `llama3.2:3b` | ~2.0 GB | 8 GB RAM, any GPU | Default; fast, incl. JSON extraction |
+| `deepseek-r1:8b` | ~5.2 GB | 8 GB VRAM (100% GPU), 16 GB RAM | Reasoning (`<think>`); good chat, slow extraction |
+| `deepseek-r1:14b` | ~9.0 GB | 16 GB RAM + 8 GB VRAM (GPU+CPU offload) | Reasoning; strongest local option here |
+| `gemma4:12b` | ~8.0 GB | 16 GB RAM + 8 GB VRAM (mostly GPU) | General chat |
+| `qwen3.8:27b` | ~17 GB | 16 GB RAM (heavy CPU offload) | Largest; expect slow tokens/s |
+
+Verified on Windows 11, Intel i5-12400 (6c/12t), 16 GB RAM, NVIDIA RTX 4060
+8 GB VRAM: `deepseek-r1:8b` loads 100% on GPU; `deepseek-r1:14b` loads
+~62% GPU / 38% CPU (~10 GB resident) and answers via the Ollama API.
+> DeepSeek-R1 is a *thinking* model: it spends tokens reasoning before
+> answering. That is fine for chat, but for the memory extractor's
+> `complete_json` step a non-thinking model (`llama3.2:3b`, `gemma4:12b`)
+> is faster and more reliable — see the note under §2c.
+
 ### 2c. Choose the LLM provider
 `backend/.env` controls the provider via `LLM_PROVIDER`:
 
@@ -106,6 +130,9 @@ ollama pull all-minilm      # embeddings (45 MB)
 | **Gemini** (opt-in)   | `gemini` | `GEMINI_API_KEY` in `backend/.env` |
 
 > On 8 GB RAM use 3–4B models (e.g. `llama3.2:3b`); larger models may swap.
+> On 16 GB RAM + 8 GB VRAM, `deepseek-r1:8b` runs fully on GPU and
+> `deepseek-r1:14b` runs with CPU offload (see §2b). Note the thinking-model
+> caveat: R1 models reason before answering, so memory extraction is slower.
 > `GET /api/health` reports the active `llm_provider` and `model`.
 
 ### 2d. Web search (optional)
