@@ -4,7 +4,7 @@ import uuid
 
 from pydantic import BaseModel, Field
 
-MemoryType = Literal["FACT", "PREFERENCE", "GOAL", "RULE", "EVENT"]
+MemoryType = Literal["FACT", "PREFERENCE", "GOAL", "RULE", "EVENT", "COMPOSITE"]
 Priority = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
 
 
@@ -75,6 +75,8 @@ class AtomIn(BaseModel):
     priority: Priority = "MEDIUM"
     confidence_score: float = Field(default=0.5, ge=0.0, le=1.0)
     expires_at: datetime | None = None
+    structure: dict | None = None  # For COMPOSITE type
+    structure_type: str | None = None  # For COMPOSITE type: contact, address, project, event
 
 
 class AtomUpdate(BaseModel):
@@ -88,6 +90,8 @@ class AtomUpdate(BaseModel):
     confidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
     is_pinned: bool | None = None
     expires_at: datetime | None = None
+    structure: dict | None = None  # For COMPOSITE type
+    structure_type: str | None = None  # For COMPOSITE type: contact, address, project, event
 
 
 class AtomCreated(BaseModel):
@@ -117,6 +121,8 @@ class AtomOut(BaseModel):
     expires_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
+    structure: dict | None = None  # For COMPOSITE type
+    structure_type: str | None = None  # For COMPOSITE type: contact, address, project, event
 
     model_config = {"from_attributes": True}
 

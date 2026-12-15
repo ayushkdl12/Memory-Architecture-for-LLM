@@ -14,6 +14,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -28,7 +29,7 @@ def new_uuid() -> uuid.UUID:
 # ---------------------------------------------------------------------------
 # ENUMs (mirror the PostgreSQL types created in db/schema.sql)
 # ---------------------------------------------------------------------------
-MemoryType = ("FACT", "PREFERENCE", "GOAL", "RULE", "EVENT")
+MemoryType = ("FACT", "PREFERENCE", "GOAL", "RULE", "EVENT", "COMPOSITE")
 PriorityLevel = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 RetentionStatus = ("ACTIVE", "ARCHIVED", "IGNORED")
 RetentionAction = ("KEEP", "ARCHIVE", "IGNORE", "UPDATE")
@@ -146,6 +147,10 @@ class MemoryAtom(Base):
     value: Mapped[str] = mapped_column(Text, nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
 
+    # For COMPOSITE type: structured data and template type
+    structure: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    structure_type: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     priority: Mapped[str] = mapped_column(PRIORITY, default="MEDIUM", nullable=False)
     confidence_score: Mapped[float] = mapped_column(Float, default=0.5, nullable=False)
     is_confirmed: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -185,7 +190,7 @@ class MemoryAtom(Base):
             "attribute",
             unique=True,
             postgresql_where=(
-                "is_active AND memory_type IN ('FACT','PREFERENCE','GOAL','RULE')"
+                "is_active AND memory_type IN ('FACT','PREFERENCE','GOAL','RULE','COMPOSITE')"
             ),
         ),
         Index("idx_memory_user", "user_id"),

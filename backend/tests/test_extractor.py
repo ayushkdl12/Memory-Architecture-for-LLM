@@ -152,3 +152,76 @@ def test_nondisclosure_cannot_become_a_fact_or_swallow_a_declaration():
     assert extractor.extract("I haven't shared those details yet.", "") == []
     atom, = extractor.extract("I never told you that. My studio is Harbor House.", "")
     assert atom["value"] == "Harbor House"
+
+
+def test_normalize_composite_atom_valid():
+    """Test that COMPOSITE atoms with valid structure are normalized."""
+    from app.services.extractor import _normalize_atom, COMPOSITE_TEMPLATES
+    for stype, schema in COMPOSITE_TEMPLATES.items():
+        # Build a minimal valid structure
+        if stype == "contact":
+            structure = {"name": "John Doe", "email": "john@example.com"}
+        elif stype == "address":
+            structure = {"street": "123 Main St", "city": "Springfield"}
+        elif stype == "project":
+            structure = {"name": "Project Alpha", "status": "active"}
+        elif stype == "event":
+            structure = {"title": "Meeting", "date": "2026-06-15T10:00:00"}
+        else:
+            continue
+
+        raw = {
+            "memory_type": "COMPOSITE",
+            "category": stype,
+            "subject": "user",
+            "attribute": stype,
+            "value": f"{stype} summary",
+            "content": f"User has a {stype}: {structure}",
+            "priority": "HIGH",
+            "confidence_score": 0.9,
+            "structure": structure,
+            "structure_type": stype,
+        }
+        atom = _normalize_atom(raw)
+        assert atom is not None, f"Failed for {stype}"
+        assert atom["memory_type"] == "COMPOSITE"
+        assert atom["structure"] == structure
+        assert atom["structure_type"] == stype
+
+
+def test_normalize_composite_atom_rejects_missing_structure():
+    """Test that COMPOSITE atoms without structure are rejected."""
+    from app.services.extractor import _normalize_atom
+    raw = {
+        "memory_type": "COMPOSITE",
+        "category": "contact",
+        "subject": "user",
+        "attribute": "contact",
+        "value": "John Doe",
+        "content": "Contact info",
+        "priority": "HIGH",
+    }
+    assert _normalize_atom(raw) is None
+
+
+def test_normalize_composite_atom_rejects_invalid_structure_type():
+    """Test that COMPOSITE atoms with invalid structure_type are rejected."""
+    from app.services.extractor import _normalize_atom
+    raw = {
+        "memory_type": "COMPOSITE",
+        "category": "contact",
+        "subject": "user",
+        "attribute": "contact",
+        "value": "John Doe",
+        "content": "Contact info",
+        "priority": "HIGH",
+        "structure": {"name": "John"},
+        "structure_type": "invalid_type",
+    }
+    assert _normalize_atom(raw) is None
+
+
+def test_composite_type_in_allowed_types():
+    """Test that COMPOSITE is in ALLOWED_TYPES."""
+    from app.services.extractor import ALLOWED_TYPES
+    assert "COMPOSITE" in ALLOWED_TYPES

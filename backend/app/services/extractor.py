@@ -23,7 +23,7 @@ from .llm import LLMService
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_TYPES = {"FACT", "PREFERENCE", "GOAL", "RULE", "EVENT"}
+ALLOWED_TYPES = {"FACT", "PREFERENCE", "GOAL", "RULE", "EVENT", "COMPOSITE"}
 ALLOWED_PRIORITY = {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
 
 # Priority -> default confidence. Used only when the LLM omits or mangles
@@ -49,8 +49,58 @@ ATOM_LIST_SCHEMA = {
             "memory_type": {"type": "string", "enum": sorted(ALLOWED_TYPES)},
             "priority": {"type": "string", "enum": sorted(ALLOWED_PRIORITY)},
             "confidence_score": {"type": "number"},
+            "structure": {"type": "object"},  # Optional structured data for COMPOSITE type
+            "structure_type": {"type": "string"},  # e.g., "contact", "address", "project"
         },
         "required": ["memory_type", "subject", "attribute", "value", "content", "source_quote"],
+    },
+}
+
+# Schema for COMPOSITE atoms - structured data with known templates
+COMPOSITE_TEMPLATES = {
+    "contact": {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string"},
+            "email": {"type": "string", "format": "email"},
+            "phone": {"type": "string"},
+            "company": {"type": "string"},
+            "role": {"type": "string"},
+        },
+        "required": ["name"],
+    },
+    "address": {
+        "type": "object",
+        "properties": {
+            "street": {"type": "string"},
+            "city": {"type": "string"},
+            "state": {"type": "string"},
+            "postal_code": {"type": "string"},
+            "country": {"type": "string"},
+        },
+        "required": ["street", "city"],
+    },
+    "project": {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string"},
+            "description": {"type": "string"},
+            "status": {"type": "string", "enum": ["planning", "active", "on_hold", "completed", "cancelled"]},
+            "deadline": {"type": "string", "format": "date"},
+            "tags": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["name"],
+    },
+    "event": {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "date": {"type": "string", "format": "date-time"},
+            "location": {"type": "string"},
+            "attendees": {"type": "array", "items": {"type": "string"}},
+            "description": {"type": "string"},
+        },
+        "required": ["title", "date"],
     },
 }
 
@@ -103,16 +153,18 @@ useful facts about the user into memory atoms.
 Your entire response must be exactly ONE JSON array, with no text before or
 after it. Each element uses exactly this shape:
 {{
-  "memory_type": "FACT" or "PREFERENCE" or "GOAL" or "RULE" or "EVENT",
+  "memory_type": "FACT" or "PREFERENCE" or "GOAL" or "RULE" or "EVENT" or "COMPOSITE",
   "category": "one short word",
   "subject": "the entity this fact is about",
   "attribute": "short, stable property name",
-  "value": "the actual value",
+  "value": "the actual value (for COMPOSITE: a brief summary)",
   "content": "one natural-language sentence",
   "source_quote": "short verbatim clause from the current user message containing the value",
   "priority": "HIGH" or "MEDIUM" or "LOW",
   "confidence_score": 0.5,
-  "expires_at": "optional ISO-8601 timestamp (e.g. 2026-06-30T23:59:59) ONLY if the user stated an expiry, deadline or 'until'/'for N days' for this fact; otherwise OMIT"
+  "expires_at": "optional ISO-8601 timestamp (e.g. 2026-06-30T23:59:59) ONLY if the user stated an expiry, deadline or 'until'/'for N days' for this fact; otherwise OMIT",
+  "structure": "OPTIONAL: for COMPOSITE type only - structured object with typed fields",
+  "structure_type": "OPTIONAL: for COMPOSITE type only - one of: contact, address, project, event"
 }}
 
 Rules:
@@ -131,7 +183,12 @@ Rules:
   be supported by the current message.
 - memory_type: FACT=stable fact, PREFERENCE=a user preference, GOAL=an
   objective, RULE=a hard constraint, EVENT=a specific one-time event.
-- One element per fact. NEVER merge two facts into one object.
+  COMPOSITE=structured multi-field data (contact, address, project, event).
+- For COMPOSITE type: include "structure" object with the structured fields
+  and "structure_type" indicating the template. The "value" should be a
+  brief summary (e.g., "John Doe - john@example.com").
+- One element per fact. NEVER merge two facts into one object (except COMPOSITE
+  which groups related fields by design).
 - Do NOT emit an atom for greetings, filler, or single-word acknowledgements.
   Output [] for those.
 - When the user corrects an earlier fact, output the NEW value as a normal atom.
@@ -195,7 +252,17 @@ def _normalize_atom(raw: Any) -> dict | None:
     content = str(raw.get("content") or "").strip()
     if not (subject and attribute and value and content):
         return None
-    return {
+
+    # Handle COMPOSITE type - preserve structure and structure_type
+    structure = raw.get("structure")
+    structure_type = raw.get("structure_type")
+    if mtype == "COMPOSITE":
+        if not isinstance(structure, dict) or not structure:
+            return None  # COMPOSITE must have structure
+        if structure_type not in COMPOSITE_TEMPLATES:
+            return None  # Invalid structure_type
+
+    atom = {
         "memory_type": mtype,
         "source_quote": str(raw.get("source_quote") or "").strip(),
         "category": category,
@@ -214,6 +281,12 @@ def _normalize_atom(raw: Any) -> dict | None:
         ),
         "expires_at": _expiry(raw.get("expires_at")),
     }
+
+    if mtype == "COMPOSITE":
+        atom["structure"] = structure
+        atom["structure_type"] = structure_type
+
+    return atom
 
 
 def _expiry(v: Any):
