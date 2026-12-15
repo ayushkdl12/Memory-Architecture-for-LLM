@@ -40,13 +40,19 @@ with no code change of substance — left as-is for history integrity.
       0/6·6/6·1/6; LongMemEval F1 .042/.129/.212; LoCoMo 3/49·4/49·7/49
 - [x] `evaluation/local_readers/report_new_models.py` (validator + report;
       baseline `RESULTS.md` untouched)
-- [x] `evaluation/phase3b/run_new_models_extraction.py` + scorer; pilot smoke
-      3/3 memory-correct (extraction 79–126 s/update turn on R1-8B)
+- [x] `evaluation/phase3b/run_new_models_extraction.py` + scorer; deepseek-r1:8b
+      pilot (12 cases) memory 12/12, memory_quotes 12/12, vector 8/12,
+      stateless 0/12; stored/injected 12/12; extraction median 16 s, p95 106 s
+      (commit `49f965f`). Remaining models run sequentially from the same script.
 - [x] README.md evaluation/contributors section; evaluation/README.md commands
 
 ### In progress / next on this branch
-- [ ] Reader benchmark: deepseek-r1:14b, gemma4:12b, qwen3.8:27b (744 total rows)
-- [ ] Extraction benchmark: synthetic 150 + holdout 30 per new model
+- [ ] Reader benchmark: deepseek-r1:14b (correction + LongMemEval complete,
+      checkpoint `94204bd`), then gemma4:12b, qwen3.8:27b (744 total rows)
+- [ ] Extraction benchmark: deepseek-r1:14b, gemma4:12b, qwen3.8:27b pilot runs
+      queued after the 8b run; synthetic 150 + holdout 30 per new model still open
+- [ ] `report_new_models.py` -> `RESULTS_NEW_MODELS.md` once the reader has all
+      744 rows
 - [ ] Final comparison table vs `llama3.2:3b` baselines; update root README numbers
 
 ### Blocked by hardware (not code)
