@@ -94,7 +94,8 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 idle_archived = archive_idle_sessions(
                     db, exclude_session_id=session.session_id
                 )
-                purged_ids = purge_expired_archives(db)
+                # Never purge other users' memories from a chat turn.
+                purged_ids = purge_expired_archives(db, user_id=user.user_id)
                 for gone in [*expired, *archived, *idle_archived]:
                     vs_.delete(str(gone.memory_id))
                 for pid in purged_ids:
