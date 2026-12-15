@@ -91,9 +91,11 @@ def main():
         target = folder / (case["id"] + ".json")
         if not target.exists():
             # Reasoning readers spend the whole budget on hidden reasoning and
-            # return an empty final answer unless thinking is disabled; the
-            # same setting is used for every arm of a given model.
-            think = False if args.model.startswith(("deepseek-r1", "qwen3")) else None
+            # return an empty final answer unless thinking is disabled (observed
+            # for deepseek-r1, qwen3 and gemma4: done_reason=length at 512
+            # tokens with no visible answer); the same setting is used for
+            # every arm of a given model.
+            think = False if args.model.startswith(("deepseek-r1", "qwen3", "gemma4")) else None
             pred, trace = runner.run_case(
                 case, model=args.model, num_predict=args.reader_max_tokens,
                 think=think, request_timeout=args.reader_timeout)
