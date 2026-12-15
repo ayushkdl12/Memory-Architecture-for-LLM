@@ -22,3 +22,16 @@ data/locomo10.json
 
 # OS
 .DS_Store
+
+# Local LLM weights / model artifacts -- never commit models to GitHub.
+# The open-source models (deepseek-r1, gemma4, qwen3.8, all-minilm) live in
+# the local Ollama store (~/.ollama), not in this repository.
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.h5
+models/
+ollama-models/
