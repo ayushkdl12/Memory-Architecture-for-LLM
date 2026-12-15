@@ -51,26 +51,41 @@ ATOM_LIST_SCHEMA = {
             "confidence_score": {"type": "number"},
             "structure": {"type": "object"},  # Optional structured data for COMPOSITE type
             "structure_type": {"type": "string"},  # e.g., "contact", "address", "project"
+            "structured_value": {"type": "object"},  # canonical {"type": ..., ...} for COMPOSITE
         },
         "required": ["memory_type", "subject", "attribute", "value", "content", "source_quote"],
     },
 }
 
-# Schema for COMPOSITE atoms - structured data with known templates
+# ---------------------------------------------------------------------------
+# COMPOSITE memory atoms
+# ---------------------------------------------------------------------------
+# A COMPOSITE atom stores a group of related fields as one structured value
+# (e.g. a contact, an address, a project record) instead of a single string.
+# The LLM emits a flat-ish object; we normalize it into the canonical
+# ``{"type": <structure_type>, ...fields}`` shape and validate it against the
+# known template before it is ever stored (models are not trusted).
+#
+# ``structure_type`` is the discriminator. Templates declare the allowed fields
+# and the minimum required ones. Fields typed ``object`` hold NESTED attributes
+# (e.g. ``contact.address``), which are preserved as-is.
 COMPOSITE_TEMPLATES = {
     "contact": {
-        "type": "object",
+        "description": "A person's or company's contact details.",
+        "required": ["name"],
         "properties": {
             "name": {"type": "string"},
             "email": {"type": "string", "format": "email"},
             "phone": {"type": "string"},
             "company": {"type": "string"},
             "role": {"type": "string"},
+            "address": {"type": "object"},  # nested address block
+            "notes": {"type": "string"},
         },
-        "required": ["name"],
     },
     "address": {
-        "type": "object",
+        "description": "A physical mailing address.",
+        "required": ["street", "city"],
         "properties": {
             "street": {"type": "string"},
             "city": {"type": "string"},
@@ -78,21 +93,25 @@ COMPOSITE_TEMPLATES = {
             "postal_code": {"type": "string"},
             "country": {"type": "string"},
         },
-        "required": ["street", "city"],
     },
     "project": {
-        "type": "object",
+        "description": "A project record (name, status, deadline, tags).",
+        "required": ["name"],
         "properties": {
             "name": {"type": "string"},
             "description": {"type": "string"},
-            "status": {"type": "string", "enum": ["planning", "active", "on_hold", "completed", "cancelled"]},
+            "status": {
+                "type": "string",
+                "enum": ["planning", "active", "on_hold", "completed", "cancelled"],
+            },
             "deadline": {"type": "string", "format": "date"},
             "tags": {"type": "array", "items": {"type": "string"}},
+            "owner": {"type": "object"},  # nested {name, email, role}
         },
-        "required": ["name"],
     },
     "event": {
-        "type": "object",
+        "description": "A scheduled one-time event.",
+        "required": ["title", "date"],
         "properties": {
             "title": {"type": "string"},
             "date": {"type": "string", "format": "date-time"},
@@ -100,9 +119,105 @@ COMPOSITE_TEMPLATES = {
             "attendees": {"type": "array", "items": {"type": "string"}},
             "description": {"type": "string"},
         },
-        "required": ["title", "date"],
     },
 }
+
+# JSON Schema for a canonical structured value. Used both as the schema handed
+# to the extraction model and as the documented contract for composite atoms.
+# ``type`` is the discriminator selecting the template.
+def _composite_template_schema() -> dict:
+    return {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+            "type": {"type": "string", "enum": sorted(COMPOSITE_TEMPLATES)},
+        },
+        "additionalProperties": True,
+    }
+
+
+COMPOSITE_SCHEMA = _composite_template_schema()
+
+_SCALAR_TYPES = (str, int, float)
+
+
+def _coerce_scalar(v: Any):
+    """Coerce a scalar leaf to a trimmed string; keep containers untouched."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if v is None:
+        return ""
+    if isinstance(v, _SCALAR_TYPES):
+        return str(v).strip()
+    return v
+
+
+def _normalize_structure_fields(fields: dict, props: dict) -> dict:
+    """Keep only declared fields, coerce scalars, preserve nested containers.
+
+    With empty ``props`` (free-form nested objects such as ``contact.address``)
+    every key is kept; with a template's properties, undeclared fields (and the
+    ``type`` discriminator) are dropped.
+    """
+    out: dict = {}
+    for key, val in fields.items():
+        if props and key not in props:
+            continue  # drop undeclared fields (and the `type` discriminator)
+        prop = props.get(key) or {}
+        ptype = prop.get("type", "string")
+        if ptype == "object" and isinstance(val, dict):
+            out[key] = _normalize_structure_fields(val, {})  # nested: keep all keys
+        elif ptype == "array" and isinstance(val, list):
+            out[key] = [x for x in (_coerce_scalar(v) for v in val) if x]
+        elif isinstance(val, dict):
+            out[key] = val  # unknown nested container preserved verbatim
+        elif isinstance(val, list):
+            out[key] = [x for x in (_coerce_scalar(v) for v in val) if x]
+        else:
+            v = _coerce_scalar(val)
+            if v:
+                out[key] = v
+    return out
+
+
+def normalize_composite(
+    structure: Any, structure_type: Any = None
+) -> dict | None:
+    """Validate + normalize a composite structure against its template.
+
+    Accepts either ``{"type": "contact", ...fields}`` or a bare fields dict
+    paired with a ``structure_type``. Returns the canonical
+    ``{"type": <structure_type>, ...normalized fields}`` dict, or ``None`` if
+    the discriminator is unknown or a required field is missing/empty.
+    """
+    if not isinstance(structure, dict) or not structure:
+        return None
+    stype = structure_type
+    if not isinstance(stype, str) or not stype.strip():
+        stype = structure.get("type")
+    if not isinstance(stype, str):
+        return None
+    stype = stype.strip().lower()
+    if stype not in COMPOSITE_TEMPLATES:
+        return None
+    tpl = COMPOSITE_TEMPLATES[stype]
+    fields = _normalize_structure_fields(structure, tpl["properties"])
+    for req in tpl.get("required", ()):
+        if not fields.get(req):
+            return None
+    canonical = {"type": stype}
+    canonical.update(fields)
+    return canonical
+
+
+def _composite_summary(structure: dict) -> str:
+    """Short human summary of a composite (used as the flat `value`)."""
+    stype = structure.get("type") or "composite"
+    parts = [
+        str(v) for k, v in structure.items()
+        if k != "type" and isinstance(v, _SCALAR_TYPES) and str(v).strip()
+    ]
+    return (stype + ": " + ", ".join(parts[:3])) if parts else stype
 
 # Canonicalize attribute synonyms so the same fact always maps to the same
 # (subject, attribute) key — required for reliable temporal versioning.
@@ -253,14 +368,17 @@ def _normalize_atom(raw: Any) -> dict | None:
     if not (subject and attribute and value and content):
         return None
 
-    # Handle COMPOSITE type - preserve structure and structure_type
-    structure = raw.get("structure")
-    structure_type = raw.get("structure_type")
+    # COMPOSITE: validate + normalize the structure against its template.
+    # Models are not trusted, so an unknown discriminator or a missing
+    # required field drops the atom instead of storing junk.
+    composite = None
     if mtype == "COMPOSITE":
-        if not isinstance(structure, dict) or not structure:
-            return None  # COMPOSITE must have structure
-        if structure_type not in COMPOSITE_TEMPLATES:
-            return None  # Invalid structure_type
+        composite = normalize_composite(
+            raw.get("structure") or raw.get("structured_value"),
+            raw.get("structure_type"),
+        )
+        if composite is None:
+            return None
 
     atom = {
         "memory_type": mtype,
@@ -283,8 +401,10 @@ def _normalize_atom(raw: Any) -> dict | None:
     }
 
     if mtype == "COMPOSITE":
-        atom["structure"] = structure
-        atom["structure_type"] = structure_type
+        # Store the canonical {"type": ..., ...fields} form, never the raw
+        # model output, so consumers can trust structure_type to match.
+        atom["structure"] = composite
+        atom["structure_type"] = composite["type"]
 
     return atom
 

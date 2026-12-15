@@ -185,7 +185,8 @@ def test_normalize_composite_atom_valid():
         atom = _normalize_atom(raw)
         assert atom is not None, f"Failed for {stype}"
         assert atom["memory_type"] == "COMPOSITE"
-        assert atom["structure"] == structure
+        # Structure is stored in the canonical {"type": ..., ...fields} form.
+        assert atom["structure"] == {"type": stype, **structure}
         assert atom["structure_type"] == stype
 
 
@@ -225,3 +226,71 @@ def test_composite_type_in_allowed_types():
     """Test that COMPOSITE is in ALLOWED_TYPES."""
     from app.services.extractor import ALLOWED_TYPES
     assert "COMPOSITE" in ALLOWED_TYPES
+
+
+def test_normalize_composite_accepts_type_discriminator():
+    from app.services.extractor import normalize_composite
+    out = normalize_composite({"type": "contact", "name": " Ada Lovelace ",
+                               "email": "ada@example.com"})
+    assert out == {"type": "contact", "name": "Ada Lovelace",
+                   "email": "ada@example.com"}
+
+
+def test_normalize_composite_prefers_explicit_structure_type():
+    from app.services.extractor import normalize_composite
+    out = normalize_composite({"type": "event", "street": " 1 Main St ", "city": "Springfield"},
+                              structure_type="address")
+    assert out == {"type": "address", "street": "1 Main St", "city": "Springfield"}
+
+
+def test_normalize_composite_drops_undeclared_and_coerces_scalars():
+    from app.services.extractor import normalize_composite
+    out = normalize_composite({"type": "project", "name": "Alpha", "status": "active",
+                               "bogus": "drop me", "deadline": 20260630,
+                               "tags": ["a", "", 3]})
+    assert out == {"type": "project", "name": "Alpha", "status": "active",
+                   "deadline": "20260630", "tags": ["a", "3"]}
+
+
+def test_normalize_composite_preserves_nested_objects():
+    from app.services.extractor import normalize_composite
+    out = normalize_composite({"type": "contact", "name": "Ada",
+                               "address": {"street": "1 Main St", "city": "Eugene"}})
+    assert out["address"] == {"street": "1 Main St", "city": "Eugene"}
+
+
+def test_normalize_composite_rejects_invalid_inputs():
+    from app.services.extractor import normalize_composite
+    assert normalize_composite(None) is None
+    assert normalize_composite({}) is None
+    assert normalize_composite({"name": "no discriminator"}) is None
+    assert normalize_composite({"type": "unknown", "name": "x"}) is None
+    assert normalize_composite({"type": "address", "street": "only street"}) is None
+
+
+def test_normalize_atom_stores_canonical_composite():
+    from app.services.extractor import _normalize_atom
+    atom = _normalize_atom({
+        "memory_type": "COMPOSITE", "subject": "user", "attribute": "contact",
+        "value": "Ada - ada@example.com", "content": "User's contact is Ada.",
+        "source_quote": "Ada is my contact at ada@example.com",
+        "priority": "HIGH", "structure_type": "contact",
+        "structure": {"name": "Ada", "email": "ada@example.com", "junk": 1},
+    })
+    assert atom is not None
+    assert atom["structure"] == {"type": "contact", "name": "Ada",
+                                 "email": "ada@example.com"}
+    assert atom["structure_type"] == "contact"
+
+
+def test_normalize_atom_accepts_structured_value_fallback():
+    from app.services.extractor import _normalize_atom
+    atom = _normalize_atom({
+        "memory_type": "COMPOSITE", "subject": "project", "attribute": "project",
+        "value": "Alpha - active", "content": "Project Alpha is active.",
+        "source_quote": "Project Alpha is active", "priority": "MEDIUM",
+        "structured_value": {"type": "project", "name": "Alpha", "status": "active"},
+    })
+    assert atom is not None
+    assert atom["structure_type"] == "project"
+    assert atom["structure"]["name"] == "Alpha"

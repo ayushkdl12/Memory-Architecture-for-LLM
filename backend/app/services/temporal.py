@@ -112,6 +112,9 @@ class TemporalManager:
             valid_from=datetime.now(timezone.utc),
             valid_until=None,
             expires_at=atom.get("expires_at") or None,
+            # COMPOSITE atoms carry a validated structured value + template.
+            structure=atom.get("structure"),
+            structure_type=atom.get("structure_type"),
         )
         self.db.add(row)
         self.db.flush()  # assign PK
@@ -157,6 +160,9 @@ class TemporalManager:
                 existing.is_confirmed = True
             if atom.get("expires_at"):
                 existing.expires_at = atom["expires_at"]
+            if atom.get("structure"):
+                existing.structure = atom["structure"]
+                existing.structure_type = atom.get("structure_type")
             existing.updated_at = _utcnow()
             self.db.add(existing)
             return AtomCreated(memory_id=existing.memory_id, action="REINFORCE")
