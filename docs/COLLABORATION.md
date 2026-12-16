@@ -45,10 +45,11 @@ with no code change of substance — left as-is for history integrity.
       stateless 0/12; stored/injected 12/12; extraction median 16 s, p95 106 s
       (commit `49f965f`). Remaining models run sequentially from the same script.
 - [x] README.md evaluation/contributors section; evaluation/README.md commands
+- [x] Reader benchmark for all four new models complete (744/744) and
+      validated; `RESULTS_NEW_MODELS.md` generated (r1:8b 3/4/7 of 49 LoCoMo,
+      r1:14b 3/4/4, gemma4:12b 25/26/32, qwen3.8:27b 14/8/13)
 
 ### In progress / next on this branch
-- [ ] Reader benchmark: deepseek-r1:14b (correction + LongMemEval complete,
-      checkpoint `94204bd`), then gemma4:12b, qwen3.8:27b (744 total rows)
 - [ ] Extraction benchmark: deepseek-r1:14b, gemma4:12b, qwen3.8:27b pilot runs
       queued after the 8b run; synthetic 150 + holdout 30 per new model still open
 - [ ] `report_new_models.py` -> `RESULTS_NEW_MODELS.md` once the reader has all
