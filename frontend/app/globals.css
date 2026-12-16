@@ -1202,3 +1202,51 @@ table tr.clickable:hover {
 .archive-turn.first-speaker {margin-left:auto;}
 .archive-turn.first-speaker p {background:#e6f1ec;}
 .archive-turn .source-caption {font-size:13px;color:#42576a;}
+
+/* Workspaces */
+.chat-workspace .fresh-chat {background:radial-gradient(ellipse at 50% 45%,#e6f5f244,transparent 65%),#fff}
+.chat-workspace .composer-row {background:white;border:1px solid #cfdddf;box-shadow:0 12px 36px #1c3e4e0e,0 2px 6px #1c3e4e09}
+.chat-workspace .composer-row:focus-within {border-color:#408279;box-shadow:0 0 0 3px #41847718,0 10px 32px #1c3e4e0f}
+.chat-workspace .prompt-options button {background:#f4f8f8;border-color:#dfe9ea;color:#285852}
+.find-strip {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px;background:#f3f7f8;font-size:13px}
+.find-strip input,.find-strip button,.dashboard .toolbar input {border:1px solid #d0dfe0;padding:9px 12px;background:white;color:#243941;border-radius:10px;font:inherit}
+.find-strip input {width:min(320px,100%)}
+.chat-workspace .msg-row[data-match=true] .bubble {outline:2px solid #c98925;background:#fff6de;color:#26354b;border-radius:14px;outline-offset:4px}
+.dashboard {background:linear-gradient(150deg,#edf6f2,transparent 44%),#f6f8fb}
+.workspace-heading span {text-transform:uppercase;font-size:11px;letter-spacing:.14em;font-weight:650;color:#297067}
+.workspace-heading h2 {margin:9px 0 24px}
+.dashboard .cards {background:#fff;border:1px solid #dde6eb;border-radius:18px;padding:12px}
+.dashboard .card .num {color:#193b47;font-variant-numeric:tabular-nums}
+.dashboard .tabs {display:flex;overflow-x:auto;flex-wrap:nowrap;padding-block:10px;gap:5px}
+.dashboard .tabs button {white-space:nowrap;border-radius:20px;flex-shrink:0}
+.dashboard .toolbar {flex-wrap:wrap}
+.dashboard .toolbar input {min-width:150px;flex:1;font-size:14px}
+.dashboard .toolbar select {max-width:100%;background:white;color:#263754}
+.memory-breakdowns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 18px}
+.breakdown {border:1px solid #dce5e7;background:white;padding:18px;border-radius:18px;box-shadow:0 6px 18px #26375406}
+.breakdown h3 {margin:0 0 10px;font-size:16px;letter-spacing:-.02em}
+.breakdown button {display:grid;width:100%;align-items:center;grid-template-columns:86px 1fr 48px;font-size:13px;background:transparent;border:0;border-radius:8px;color:#33475a;text-align:left;padding:7px 8px;text-transform:capitalize}
+.breakdown button:hover,.breakdown button[aria-pressed=true] {background:#e3f2ef;color:#19493d}
+.breakdown button[aria-pressed=true] {outline:1px solid #409480}
+.breakdown strong {text-align:right;font-variant-numeric:tabular-nums}
+.breakdown .track,.breakdown .track span {display:block;border-radius:10px;height:9px;background:#ecf1f5}
+.breakdown .track span {background:#287c70}
+.breakdown + .breakdown .track span {background:#6168b2}
+.dashboard .scroll {background:white;border-radius:14px;border:1px solid #dce5e7}
+@media(prefers-reduced-motion:no-preference){
+  .breakdown .track span {transition:width .25s ease-out}
+  .find-strip {animation:find-in .16s ease-out}
+  @keyframes find-in {from{opacity:0;transform:translateY(-4px)}}
+}
+@media(max-width:960px){
+  .memory-breakdowns {grid-template-columns:1fr}
+  .dashboard .cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .chat-workspace .chat-header {flex-wrap:wrap;height:auto;gap:6px}
+  .chat-workspace .header-actions {flex-wrap:wrap;max-width:100%;gap:4px}
+  .chat-workspace .chat-title {max-width:100%}
+  .chat-workspace .header-btn {font-size:12px}
+  .dashboard .toolbar input {flex-basis:100%}
+}
+.dashboard .toolbar button[aria-pressed=true] {background:#225e56;color:#fff;}

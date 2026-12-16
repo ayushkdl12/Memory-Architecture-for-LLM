@@ -3,6 +3,7 @@
 import MatchedComparison from "./MatchedComparison";
 import MemoryInspector, {ModePicker, modes} from "./MemoryInspector";
 import {HistoryGroups, Transcript} from "./LoCoMoHistory";
+import { downloadText } from "./lib/download";
 import WorkspaceNav from "./WorkspaceNav";
 import MemoryPrint from "./MemoryPrint";
 
@@ -233,8 +234,23 @@ export default function ChatPage() {
   const [view, setView] = useState(null);
   const [sessionSearch, setSessionSearch] = useState("");
   const [sessions, setSessions] = useState([]);
+  const selection = useRef(0);
+  const [loadingChat, setLoadingChat] = useState(false);
   const [currentId, setCurrentId] = useState(null);
+  const [finding, setFinding] = useState(false);
+  const [term, setTerm] = useState("");
+  const [cursor, setCursor] = useState(0);
   const [messages, setMessages] = useState([]);
+  const matches = term.trim() ? messages.flatMap((m,i) =>
+    m.content?.toLowerCase().includes(term.trim().toLowerCase()) ? [i] : []) : [];
+  const match = finding ? matches[cursor % matches.length] : undefined;
+  const transcript = useRef(null);
+  useEffect(() => {
+    setTerm(""); setCursor(0); setFinding(false);
+  }, [currentId, archive]);
+  useEffect(() => {
+    if (match != null) transcript.current?.children[match]?.scrollIntoView({block:"center"});
+  }, [match, term]);
   const [input, setInput] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -252,7 +268,7 @@ export default function ChatPage() {
     listSessions()
       .then((ss) => {
         setSessions(ss);
-        if (ss.length) selectSession(ss[0].session_id);
+        if (ss.length && !selection.current) selectSession(ss[0].session_id);
       })
       .catch((e) => setError(e.message));
     getSettings().then((s) => setInstructions(s.custom_instructions)).catch(() => {});
@@ -279,18 +295,37 @@ export default function ChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 
   async function selectSession(id) {
-    setCurrentId(id);
-    const data = await getSession(id);
-    setMessages(data.messages);
-    historyRef.current = data.messages.map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-    scrollBottom();
+    if (streaming) return;
+    const request = ++selection.current;
+    setLoadingChat(true);
+    try {
+      const data = await getSession(id);
+      if (request !== selection.current) return;
+      setCurrentId(id);
+      setMessages(data.messages);
+      setError(null);
+      historyRef.current = data.messages.map(({role, content}) => ({role, content}));
+      scrollBottom();
+    } catch (e) {
+      if (request === selection.current) setError(e.message);
+    } finally {
+      if (request === selection.current) setLoadingChat(false);
+    }
   }
 
   async function newChat() {
-    const s = await createSession();
+    if (streaming || loadingChat) return;
+    ++selection.current;
+    setLoadingChat(true);
+    let s;
+    try {
+      s = await createSession();
+    } catch (e) {
+      setError(e.message);
+      return;
+    } finally {
+      setLoadingChat(false);
+    }
     setSessions((prev) => [s, ...prev]);
     setCurrentId(s.session_id);
     setMessages([]);
@@ -299,6 +334,7 @@ export default function ChatPage() {
   }
 
   async function handleDelete(id) {
+    if (streaming || loadingChat) return;
     await deleteSession(id);
     const rest = sessions.filter((s) => s.session_id !== id);
     setSessions(rest);
@@ -312,7 +348,8 @@ export default function ChatPage() {
 
   async function send() {
     const raw = input.trim();
-    if (!raw || streaming) return;
+    if (!raw || streaming || loadingChat) return;
+    ++selection.current;
 
     let text = raw;
 
@@ -422,6 +459,12 @@ export default function ChatPage() {
             <button className="header-btn" aria-expanded={inspect} onClick={()=>setInspect(!inspect)}>
               {modes.find(([id])=>id===mode)[1]} ▾
             </button>
+            {!!messages.length && <button className="header-btn" disabled={loadingChat || streaming} onClick={() => {
+              const title = sessions.find(s => s.session_id === currentId)?.title || "Chat";
+              downloadText(title, [title,...messages.map(m => (m.role === "user" ? "You" : "Assistant")+"\n"+m.content)].join("\n\n"));
+            }}>Export</button>}
+            {!!messages.length && <button className="header-btn" aria-expanded={finding}
+              onClick={() => setFinding(!finding)}>Find</button>}
             <button className="header-btn" onClick={() => setShowSettings(true)}>Settings</button>
           </span>}
         </div>
@@ -433,7 +476,20 @@ export default function ChatPage() {
           {view?.error ? <p role="alert">{view.error}</p> : view ? <MemoryInspector mode={mode} {...view}/> : <p>Loading memory…</p>}
           {currentId && <MatchedComparison key={currentId} sessionId={currentId}/>}
         </section>}
-        <div className="messages">
+        {loadingChat && <div className="find-strip" role="status">Loading conversation…</div>}
+        {finding && <div className="find-strip" role="search" onKeyDown={e => {
+          if (e.key === "Escape") { e.stopPropagation(); setFinding(false); }
+          if (e.key === "Enter" && e.target.tagName === "INPUT" && matches.length)
+            setCursor((cursor + (e.shiftKey ? -1 : 1) + matches.length) % matches.length);
+        }}>
+          <input type="search" autoFocus aria-label="Find in conversation" placeholder="Find in conversation"
+            value={term} onChange={e => { setTerm(e.target.value); setCursor(0); }}/>
+          <span aria-live="polite">{matches.length ? (cursor % matches.length + 1)+" / "+matches.length : term.trim() ? "No matches" : ""}</span>
+          <button aria-label="Previous match" disabled={!matches.length} onClick={()=>setCursor((cursor+matches.length-1)%matches.length)}>↑</button>
+          <button aria-label="Next match" disabled={!matches.length} onClick={()=>setCursor((cursor+1)%matches.length)}>↓</button>
+          <button onClick={()=>setFinding(false)}>Close</button>
+        </div>}
+        <div className="messages" ref={transcript}>
           {messages.length === 0 && (
             <div className="empty">
               <MemoryPrint />
@@ -443,7 +499,7 @@ export default function ChatPage() {
             </div>
           )}
           {messages.map((m, i) => (
-            <div key={i} className={`msg-row ${m.role}`}>
+            <div key={i} className={`msg-row ${m.role}`} data-match={match === i}>
               <div className={`avatar ${m.role}`}>
                 {m.role === "user" ? "U" : "AI"}
               </div>
@@ -522,7 +578,7 @@ export default function ChatPage() {
                 }
               }}
             />
-            <button aria-label="Send message" onClick={send} disabled={streaming || !input.trim()}>
+            <button aria-label="Send message" onClick={send} disabled={loadingChat || streaming || !input.trim()}>
               {streaming ? "…" : "↑"}
             </button>
           </div>

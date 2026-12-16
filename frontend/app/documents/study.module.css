@@ -28,3 +28,15 @@
 .workspace article {border-bottom:1px solid #e5ece9;padding:10px 0;}
 .workspace blockquote {border-left:3px solid #8fb7a8;padding-left:14px;margin-left:0;color:#405b50;}
 @media(max-width:900px){.layout{grid-template-columns:1fr;}.files{max-height:160px;}}
+.page {background:linear-gradient(155deg,#edf6f2,transparent 48%),#f6f8fb;}
+.library,.workspace {box-shadow:0 10px 32px #183a3610;}
+.row {display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.row h2 {margin:0;}
+.progress {border-radius:14px;padding:16px;background:#eff6f4;font-size:14px;}
+.progress progress {width:100%;accent-color:#21665b;}
+.workspace fieldset {border:none;padding:0;margin:0;min-width:0;}
+.workspace legend {font-weight:600;margin:10px 0;overflow-wrap:anywhere;}
+.workspace fieldset label {display:flex;align-items:center;border:1px solid #dfe7e5;border-radius:12px;margin:6px 0;padding:10px;cursor:pointer;font-weight:400;overflow-wrap:anywhere;}
+.workspace fieldset label:has(:checked) {background:#e7f5f1;border-color:#277566;}
+.workspace input[type=radio] {width:18px;height:18px;accent-color:#28645a;flex-shrink:0;}
+.page button:hover:not(:disabled){border-color:#28645a;box-shadow:0 2px 6px #28645a16;}

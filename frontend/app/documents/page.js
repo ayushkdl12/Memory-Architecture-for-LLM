@@ -1,5 +1,6 @@
 "use client";
 
+import StudyResults from "./StudyResults";
 import WorkspaceNav from "../WorkspaceNav";
 import { useEffect, useState } from "react";
 import { api, createAtom } from "../lib/api";
@@ -60,7 +61,7 @@ export default function Documents() {
         method: "POST",
         body: JSON.stringify({ mode, question: mode === "ask" ? question : "", quiz_type: quizType })
       });
-      setResult({ ...response, mode });
+      setResult({ ...response, mode, format: quizType, query: mode === "ask" ? question : "" });
     });
   }
 
@@ -116,19 +117,7 @@ export default function Documents() {
           </form>
         </> : !busy && <><h2>Study your first document</h2><p>Upload a PDF, text file, or source file to ask questions, review passages, or build a quiz.</p></>}
         <div role="status">{busy && "Working…"}</div>{error && <p role="alert">{error}</p>}
-        {result && <section><h2>{{ask:"Answer",notes:"Study notes",quiz:"Practice quiz"}[result.mode]}</h2>
-        {!result.items.length && <p>No supporting passage found.</p>}
-        {result.items.map((item, i) => <article key={i}>
-          {item.question && <h3>{item.question}</h3>}
-          {item.choices.length > 0 && <ol type="A">{item.choices.map(v => <li key={v}>{v}</li>)}</ol>}
-          <details open={result.mode !== "quiz"}><summary>Answer and evidence</summary>
-            <p>{item.answer}</p><blockquote>{item.quote}</blockquote><small>Passage {item.passage}</small>
-            <p><button disabled={busy || saved.includes(i)} onClick={() => remember(item, i)}>
-              {saved.includes(i) ? "Saved to memory" : "Remember source excerpt"}
-            </button></p>
-          </details>
-        </article>)}
-      </section>}
+        {result && <StudyResults result={result} saved={saved} remember={remember} busy={busy} />}
       </section>
     </div>
   </main></div>;

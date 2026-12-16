@@ -55,6 +55,11 @@ const EMPTY_ATOM = {
   expires_at: null,
 };
 
+function canRestore(atom) {
+  return !atom.is_active && atom.retention_status === "ARCHIVED" &&
+    (!atom.expires_at || Date.parse(atom.expires_at) > Date.now());
+}
+
 function AtomEditor({ atom, isNew, onClose, onSaved, onDeleted }) {
   const [form, setForm] = useState(
     atom
@@ -184,7 +189,7 @@ function AtomEditor({ atom, isNew, onClose, onSaved, onDeleted }) {
         {err && <div style={{ color: "var(--danger)", margin: "8px 0" }}>⚠ {err}</div>}
 
         <div className="modal-actions">
-          {!isNew && atom && !atom.is_active && (
+          {!isNew && atom && canRestore(atom) && (
             <button className="btn ghost" onClick={restore} disabled={saving}>
               Restore
             </button>
@@ -205,15 +210,21 @@ function AtomEditor({ atom, isNew, onClose, onSaved, onDeleted }) {
   );
 }
 
-const PURGE_GRACE_DAYS = 30;
-
-function daysUntilAutoDelete(atom) {
-  if (atom.retention_status !== "ARCHIVED" || atom.is_active || atom.is_pinned) return null;
-  if (atom.memory_type === "RULE" || atom.priority === "CRITICAL") return null;
-  const base = atom.valid_until || atom.updated_at || atom.created_at;
-  if (!base) return null;
-  const msLeft = new Date(base).getTime() + PURGE_GRACE_DAYS * 86400000 - Date.now();
-  return Math.ceil(msLeft / 86400000);
+function Breakdown({title, field, labels, rows, selected, select}) {
+  const counts = new Map();
+  for (const row of rows) counts.set(row[field], (counts.get(row[field]) || 0) + 1);
+  return <section className="breakdown" aria-label={title}>
+    <h3>{title}</h3>
+    {labels.map(label => {
+      const count = counts.get(label) || 0;
+      return <button key={label} aria-pressed={selected === label}
+        onClick={() => select(selected === label ? "" : label)}>
+        <span>{label.toLowerCase()}</span>
+        <span className="track"><span style={{width: (100 * count / (rows.length || 1)) + "%"}}/></span>
+        <strong>{count}</strong>
+      </button>;
+    })}
+  </section>;
 }
 
 function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
@@ -242,7 +253,7 @@ function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
                 <span className={`chip ${a.memory_type}`}>{a.memory_type}</span>
               </td>
               <td>{a.priority}</td>
-              <td>{a.subject} / {a.attribute}</td>
+              <td>{a.subject} / {a.attribute}<div className="muted">{a.category}</div></td>
               <td>{a.value}</td>
               <td>
                 <span className={`chip ${a.retention_status}`}>
@@ -251,15 +262,6 @@ function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
                 {a.is_active && !a.is_confirmed && (
                   <span className="chip unconfirmed" title={`Confidence ${(a.confidence_score ?? 0).toFixed(2)} is below the 0.60 auto-confirm threshold`}>unconfirmed</span>
                 )}
-                {(() => {
-                  const left = daysUntilAutoDelete(a);
-                  if (left === null) return null;
-                  return (
-                    <span className="chip chip-expiry" title="Archived atoms are automatically removed after the 30-day retention grace period unless restored or pinned.">
-                      {left <= 0 ? "Auto-delete due" : `Deletes in ${left}d`}
-                    </span>
-                  );
-                })()}
               </td>
               <td className="muted">
                 {fmt(a.valid_from)} → {a.valid_until ? fmt(a.valid_until) : <span style={{ color: "var(--accent-2)" }}>now</span>}
@@ -276,7 +278,7 @@ function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
               <td>{a.confidence_score?.toFixed(2)}</td>
               <td>{a.access_count ?? 0}</td>
               <td>
-                {!a.is_active && onRestore && (
+                {canRestore(a) && onRestore && (
                   <button
                     className="icon-btn"
                     title="Restore to Active"
@@ -325,11 +327,17 @@ function AtomTable({ atoms, onEdit, onTogglePin, onRestore }) {
 export default function DashboardPage() {
   const [tab, setTab] = useState("active");
   const [summary, setSummary] = useState(null);
-  const [atoms, setAtoms] = useState([]);
+  const [allAtoms, setAtoms] = useState([]);
   const [versions, setVersions] = useState([]);
   const [retrieval, setRetrieval] = useState([]);
   const [retention, setRetention] = useState([]);
   const [typeFilter, setTypeFilter] = useState("");
+  const [priority, setPriority] = useState("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [review, setReview] = useState(false);
+  const [sort, setSort] = useState("new");
+  const [problem, setProblem] = useState("");
   const [sweepMsg, setSweepMsg] = useState("");
   const [sweeping, setSweeping] = useState(false);
   const [editing, setEditing] = useState(null); // atom | {_new: true}
@@ -342,18 +350,35 @@ export default function DashboardPage() {
   }
 
   async function loadAtoms() {
-    const filter = tab === "archived" || tab === "all" || tab === "pinned" ? tab : "active";
-    setAtoms(await getAtoms(filter));
+    setAtoms(await getAtoms("all"));
   }
 
   useEffect(() => {
-    load().catch(console.error);
+    Promise.all([load(), loadAtoms()]).catch(e => setProblem(e.message));
   }, []);
 
-  useEffect(() => {
-    loadAtoms().catch(console.error);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, typeFilter]);
+  const atoms = allAtoms.filter(a => tab === "all" || (tab === "pinned" ? a.is_pinned :
+    tab === "archived" ? a.retention_status === "ARCHIVED" : a.is_active));
+  const categories = [...new Set(atoms.map(a => a.category).filter(Boolean))].sort();
+  const visible = atoms.filter(a => (!review || !a.is_confirmed) && (!typeFilter || a.memory_type === typeFilter) &&
+    (!priority || a.priority === priority) && (!category || a.category === category) &&
+    [a.subject, a.attribute, a.value, a.content, a.category, a.source_quote].some(
+      v => v?.toLowerCase().includes(search.trim().toLowerCase())));
+  if (sort === "access") visible.sort((a,b) => b.access_count - a.access_count);
+  if (sort === "pinned") visible.sort((a,b) => Number(b.is_pinned) - Number(a.is_pinned));
+  if (sort === "expiry") visible.sort((a,b) =>
+    (a.expires_at ? Date.parse(a.expires_at) : Infinity) - (b.expires_at ? Date.parse(b.expires_at) : Infinity));
+  function clearFilters() {
+    setReview(false); setSearch(""); setTypeFilter(""); setPriority(""); setCategory(""); setSort("new");
+  }
+
+  async function changeAtom(action) {
+    setProblem("");
+    try {
+      await action();
+      await Promise.all([loadAtoms(),load()]);
+    } catch (e) { setProblem(e.message); }
+  }
 
   async function onSweep(dry) {
     setSweeping(true);
@@ -388,7 +413,8 @@ export default function DashboardPage() {
       <WorkspaceNav />
 
       <main className="dashboard">
-        <h2 style={{ marginTop: 0 }}>Memory Dashboard</h2>
+        <div className="workspace-heading"><span>Workspace overview</span><h2>Memory dashboard</h2></div>
+        {problem && <p role="alert">{problem}</p>}
 
         <div className="cards">
           {summary && (
@@ -406,7 +432,7 @@ export default function DashboardPage() {
 
         <div className="tabs">
           {TABS.map((t) => (
-            <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => setTab(t.key)}>
+            <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => { setTab(t.key); clearFilters(); }} aria-pressed={tab === t.key}>
               {t.label}
             </button>
           ))}
@@ -414,8 +440,26 @@ export default function DashboardPage() {
 
         {(tab === "active" || tab === "all" || tab === "archived" || tab === "pinned") && (
           <>
+            <div className="memory-breakdowns">
+              <Breakdown title="Memory types" rows={atoms} labels={TYPES} field="memory_type" selected={typeFilter} select={setTypeFilter}/>
+              <Breakdown title="Priority" rows={atoms} labels={PRIORITIES} field="priority" selected={priority} select={setPriority}/>
+            </div>
             <div className="toolbar">
-              <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+              <input type="search" aria-label="Search memories" placeholder="Search memories or sources" value={search} onChange={e=>setSearch(e.target.value)}/>
+              <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}>
+                <option value="">All categories</option>
+                {categories.map(c=><option key={c}>{c}</option>)}
+              </select>
+              <select aria-label="Order memories" value={sort} onChange={e=>setSort(e.target.value)}>
+                <option value="new">Newest first</option><option value="access">Most accessed</option>
+                <option value="pinned">Pinned first</option><option value="expiry">Earliest expiry</option>
+              </select>
+              <button aria-pressed={review} onClick={() => setReview(!review)}>Unconfirmed only</button>
+              <button onClick={clearFilters}>Reset filters</button>
+            </div>
+            <div className="toolbar">
+              <strong role="status">{visible.length} of {atoms.length}</strong>
+              <select aria-label="Memory type" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
                 <option value="">All types</option>
                 {TYPES.map((t) => (
                   <option key={t} value={t}>{t}</option>
@@ -434,17 +478,10 @@ export default function DashboardPage() {
             </div>
             {sweepMsg && <div className="muted" style={{ marginBottom: 10 }}>{sweepMsg}</div>}
             <AtomTable
-              atoms={atoms.filter((a) => !typeFilter || a.memory_type === typeFilter)}
+              atoms={visible}
               onEdit={setEditing}
-              onTogglePin={async (a) => {
-                await updateAtom(a.memory_id, { is_pinned: !a.is_pinned });
-                await loadAtoms();
-              }}
-              onRestore={async (a) => {
-                await restoreAtom(a.memory_id);
-                await load();
-                await loadAtoms();
-              }}
+              onTogglePin={a => changeAtom(() => updateAtom(a.memory_id, { is_pinned: !a.is_pinned }))}
+              onRestore={a => changeAtom(() => restoreAtom(a.memory_id))}
             />
           </>
         )}
