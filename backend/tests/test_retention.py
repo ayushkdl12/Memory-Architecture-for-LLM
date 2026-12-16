@@ -138,6 +138,75 @@ def test_idle_session_atoms_archived_and_current_session_excluded(db):
     )
 
 
+def _second_user(db):
+    import uuid
+
+    from app.models import User
+
+    other = User(user_id=uuid.uuid4(), name="Other User")
+    db.add(other)
+    db.flush()
+    return other
+
+
+def test_expire_due_atoms_is_user_scoped(db):
+    from app.services.retention import expire_due_atoms
+
+    user = get_or_create_demo_user(db)
+    other = _second_user(db)
+    mine = _atom(db, user.user_id, mtype="FACT", priority="MEDIUM",
+                 valid_from=NOW - timedelta(days=5), attribute="exp_mine")
+    theirs = _atom(db, other.user_id, mtype="FACT", priority="MEDIUM",
+                   valid_from=NOW - timedelta(days=5), attribute="exp_theirs")
+    for atom in (mine, theirs):
+        atom.expires_at = NOW - timedelta(days=1)
+    db.flush()
+
+    expired = expire_due_atoms(db, now=NOW, user_id=user.user_id)
+    assert mine.memory_id in [a.memory_id for a in expired]
+    assert mine.retention_status == "ARCHIVED"
+    assert theirs.memory_id not in [a.memory_id for a in expired]
+    assert theirs.retention_status == "ACTIVE"
+
+
+def test_auto_archive_is_user_scoped(db):
+    from app.services.retention import auto_archive
+
+    user = get_or_create_demo_user(db)
+    other = _second_user(db)
+    mine = _atom(db, user.user_id, mtype="EVENT", priority="LOW",
+                 valid_from=NOW - timedelta(days=500), attribute="stale_mine")
+    theirs = _atom(db, other.user_id, mtype="EVENT", priority="LOW",
+                   valid_from=NOW - timedelta(days=500), attribute="stale_theirs")
+    db.flush()
+
+    archived = auto_archive(db, now=NOW, user_id=user.user_id)
+    assert mine.memory_id in [a.memory_id for a in archived]
+    assert mine.retention_status == "ARCHIVED"
+    assert theirs.memory_id not in [a.memory_id for a in archived]
+    assert theirs.retention_status == "ACTIVE"
+
+
+def test_archive_idle_sessions_is_user_scoped(db):
+    user = get_or_create_demo_user(db)
+    other = _second_user(db)
+    idle_mine = _idle_session(db, user.user_id, days_idle=3)
+    idle_theirs = _idle_session(db, other.user_id, days_idle=3)
+    atom_mine = _atom(db, user.user_id, mtype="EVENT", priority="HIGH",
+                      valid_from=NOW - timedelta(days=3),
+                      session_id=idle_mine.session_id, attribute="idle_mine")
+    atom_theirs = _atom(db, other.user_id, mtype="EVENT", priority="HIGH",
+                        valid_from=NOW - timedelta(days=3),
+                        session_id=idle_theirs.session_id, attribute="idle_theirs")
+
+    archived = archive_idle_sessions(db, now=NOW, idle_hours=24,
+                                     user_id=user.user_id)
+    assert atom_mine.memory_id in [a.memory_id for a in archived]
+    assert atom_mine.retention_status == "ARCHIVED"
+    assert atom_theirs.memory_id not in [a.memory_id for a in archived]
+    assert atom_theirs.retention_status == "ACTIVE"
+
+
 def test_reactivate_resumes_idle_archived_atoms(db):
     user = get_or_create_demo_user(db)
     idle = _idle_session(db, user.user_id, days_idle=3)

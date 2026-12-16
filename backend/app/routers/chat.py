@@ -89,12 +89,14 @@ def chat(body: ChatRequest) -> StreamingResponse:
                             "is_active": row.is_active,
                         },
                     )
-                expired = expire_due_atoms(db)
-                archived = auto_archive(db)
+                # Every retention pass in a chat turn is scoped to the
+                # authenticated user: one user's turn must never archive,
+                # expire or delete another user's memories.
+                expired = expire_due_atoms(db, user_id=user.user_id)
+                archived = auto_archive(db, user_id=user.user_id)
                 idle_archived = archive_idle_sessions(
-                    db, exclude_session_id=session.session_id
+                    db, exclude_session_id=session.session_id, user_id=user.user_id
                 )
-                # Never purge other users' memories from a chat turn.
                 purged_ids = purge_expired_archives(db, user_id=user.user_id)
                 for gone in [*expired, *archived, *idle_archived]:
                     vs_.delete(str(gone.memory_id))

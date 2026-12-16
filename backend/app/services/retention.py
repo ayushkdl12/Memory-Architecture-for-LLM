@@ -179,23 +179,28 @@ class RetentionManager:
         return archived, logs
 
 
-def expire_due_atoms(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
+def expire_due_atoms(db: Session, now: datetime | None = None,
+                     user_id=None) -> list[MemoryAtom]:
     """Archive every active memory whose user-set expiry has passed.
 
     Runs at the start of each chat turn and inside the retention sweep, so
     "remember X until <date>" memories disappear from retrieval automatically.
     Pinned atoms are exempt (the user chose to keep them indefinitely).
+
+    Pass ``user_id`` from request-scoped callers; omit it only for
+    maintenance paths that intentionally span all users.
     """
     now = now or datetime.now(timezone.utc)
-    due = db.scalars(
-        select(MemoryAtom).where(
-            MemoryAtom.is_active.is_(True),
-            MemoryAtom.retention_status == "ACTIVE",
-            MemoryAtom.is_pinned.is_(False),
-            MemoryAtom.expires_at.is_not(None),
-            MemoryAtom.expires_at <= now,
-        )
-    ).all()
+    stmt = select(MemoryAtom).where(
+        MemoryAtom.is_active.is_(True),
+        MemoryAtom.retention_status == "ACTIVE",
+        MemoryAtom.is_pinned.is_(False),
+        MemoryAtom.expires_at.is_not(None),
+        MemoryAtom.expires_at <= now,
+    )
+    if user_id is not None:
+        stmt = stmt.where(MemoryAtom.user_id == user_id)
+    due = db.scalars(stmt).all()
     expired: list[MemoryAtom] = []
     for atom in due:
         atom.retention_status = "ARCHIVED"
@@ -221,7 +226,8 @@ def _age_days(dt: datetime, now: datetime) -> float:
     return max(0.0, (now - dt).total_seconds() / 86400.0)
 
 
-def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
+def auto_archive(db: Session, now: datetime | None = None,
+                 user_id=None) -> list[MemoryAtom]:
     """Lightweight per-turn retention pass.
 
     Archives atoms the policy no longer wants kept (stale EVENT atoms past the
@@ -229,16 +235,20 @@ def auto_archive(db: Session, now: datetime | None = None) -> list[MemoryAtom]:
     threshold). Unlike ``run_sweep`` it does *not* emit KEEP logs, so the
     retention log only reflects real archiving actions and does not spam a log
     row per active memory on every chat turn.
+
+    Pass ``user_id`` from request-scoped callers; omit it only for
+    maintenance paths that intentionally span all users.
     """
     now = now or datetime.now(timezone.utc)
     manager = RetentionManager(db)
-    archivable = db.scalars(
-        select(MemoryAtom).where(
-            MemoryAtom.is_active.is_(True),
-            MemoryAtom.retention_status == "ACTIVE",
-            MemoryAtom.is_pinned.is_(False),
-        )
-    ).all()
+    stmt = select(MemoryAtom).where(
+        MemoryAtom.is_active.is_(True),
+        MemoryAtom.retention_status == "ACTIVE",
+        MemoryAtom.is_pinned.is_(False),
+    )
+    if user_id is not None:
+        stmt = stmt.where(MemoryAtom.user_id == user_id)
+    archivable = db.scalars(stmt).all()
 
     archived: list[MemoryAtom] = []
     for atom in archivable:
@@ -337,11 +347,16 @@ def archive_idle_sessions(
     now: datetime | None = None,
     idle_hours: int | None = None,
     exclude_session_id=None,
+    user_id=None,
 ) -> list[MemoryAtom]:
     """Archive unpinned, noncritical events after their session goes idle.
 
     Durable facts, preferences, goals and rules still participate in cross-session
     recall. Explicit expiry and score-based archiving are handled separately.
+
+    ``user_id`` selects whose sessions are considered; it defaults to the demo
+    user for backwards compatibility, and request-scoped callers must pass the
+    authenticated user instead.
     """
     from ..models import ChatSession
 
@@ -349,7 +364,7 @@ def archive_idle_sessions(
 
     sessions = db.execute(
         select(ChatSession.session_id, ChatSession.title, ChatSession.updated_at).where(
-            ChatSession.user_id == demo_user_id(),
+            ChatSession.user_id == (user_id or demo_user_id()),
         )
     ).all()
     idle_ids: list[tuple] = []
