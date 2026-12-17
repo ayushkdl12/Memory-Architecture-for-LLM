@@ -32,6 +32,41 @@ def test_validate_30_cases_and_blinded_export(tmp_path: Path):
     assert all("expected" not in row and "stale" not in row for row in pub_rows)
 
 
+def test_manifest_identity_blocks_incompatible_resume(tmp_path: Path):
+    data = tmp_path / "cases.json"
+    data.write_text('[{"id": 1}]')
+    code = tmp_path / "code.py"
+    code.write_text("x = 1")
+    kw = dict(dataset_path=data, model="llama3.2:3b", seed=42, byte_ceiling=768,
+              cross_session_withdrawal=False, reader_prompt="read",
+              extraction_prompt="extract", model_tags={"llama3.2:3b": "abc"},
+              code_paths=[code])
+
+    first = far.build_manifest(**kw)
+    again = far.build_manifest(**kw)
+    assert first["fingerprint"] == again["fingerprint"], "created_at must not affect identity"
+    assert far.manifest_fingerprint(first) == first["fingerprint"]
+
+    manifest_path = tmp_path / "manifest.json"
+    far.write_manifest(manifest_path, first)
+    far.check_resume_manifest(manifest_path, again)  # identical config resumes
+
+    with pytest.raises(SystemExit):
+        far.check_resume_manifest(manifest_path, far.build_manifest(**{**kw, "seed": 7}))
+
+    code.write_text("x = 2")
+    with pytest.raises(SystemExit):
+        far.check_resume_manifest(manifest_path, far.build_manifest(**kw))
+
+
+def test_drop_partial_tail_recovers_interrupted_rows(tmp_path: Path):
+    rows = tmp_path / "rows.jsonl"
+    rows.write_text('{"id": 1}\n{"id": 2}\n{"id": 3, "tr')
+    assert far.drop_partial_tail(rows) == 2
+    assert rows.read_text() == '{"id": 1}\n{"id": 2}\n'
+    assert far.drop_partial_tail(rows) == 2  # idempotent
+
+
 def test_pack_utf8_units_enforces_768_byte_ceiling():
     units = [(f"u{i}", "A" * 200) for i in range(6)]
     packed = far.pack_utf8_units(units, byte_ceiling=768, wrap_memory_tags=True)

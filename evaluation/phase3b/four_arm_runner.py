@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import random
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -41,6 +42,116 @@ def _require_isolated_db() -> str:
             "Set DATABASE_URL to a dedicated memory_phase3b_* database."
         )
     return db_name
+
+
+# ---------------------------------------------------------------------------
+# Reproducibility manifest
+# ---------------------------------------------------------------------------
+# A run is identified by everything that can change its numbers: the data,
+# the code, the models and the decoding settings. --resume refuses to continue
+# when the current identity differs from the stored manifest, so results from
+# incompatible configurations can never be merged into one output file.
+
+MANIFEST_FIELDS_EXCLUDED_FROM_FINGERPRINT = ("created_at", "fingerprint")
+
+
+def sha256_file(path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def git_revision(root=None) -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+            text=True, timeout=10,
+        )
+        return out.stdout.strip() or None
+    except Exception:  # noqa: BLE001 - manifest fields must never break a run
+        return None
+
+
+def manifest_fingerprint(manifest: dict) -> str:
+    payload = {k: v for k, v in manifest.items()
+               if k not in MANIFEST_FIELDS_EXCLUDED_FROM_FINGERPRINT}
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode()
+    ).hexdigest()
+
+
+def build_manifest(*, dataset_path, model: str, seed: int, byte_ceiling: int,
+                   cross_session_withdrawal: bool,
+                   reader_prompt: str, extraction_prompt: str | None,
+                   model_tags: dict | None, code_paths, extra: dict | None = None) -> dict:
+    """Describe a run's identity. Pure except for hashing files on disk."""
+    manifest = {
+        "version": 1,
+        "git_revision": git_revision(Path(dataset_path).resolve().parents[2]),
+        "dataset": str(dataset_path),
+        "dataset_sha256": sha256_file(dataset_path),
+        "model": model,
+        "model_digests": {k: v for k, v in sorted((model_tags or {}).items())},
+        "seed": seed,
+        "temperature": 0,
+        "byte_ceiling": byte_ceiling,
+        "cross_session_withdrawal": cross_session_withdrawal,
+        "reader_prompt_sha256": hashlib.sha256(reader_prompt.encode()).hexdigest(),
+        "extraction_prompt_sha256": (
+            hashlib.sha256(extraction_prompt.encode()).hexdigest()
+            if extraction_prompt is not None else None
+        ),
+        "code_sha256": {str(p): sha256_file(p) for p in code_paths if Path(p).exists()},
+        "num_ctx": None,  # generation uses the model's default context
+        "num_predict": 30,
+        "top_k": 8,
+        **(extra or {}),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    manifest["fingerprint"] = manifest_fingerprint(manifest)
+    return manifest
+
+
+def write_manifest(path: Path, manifest: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+    os.replace(tmp, path)  # atomic on the same filesystem
+
+
+def check_resume_manifest(path: Path, current: dict) -> None:
+    """Refuse to resume when the stored run identity differs from the current one."""
+    if not path.exists():
+        return
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    if stored.get("fingerprint") != current["fingerprint"]:
+        changed = sorted(
+            k for k in set(stored) | set(current)
+            if k not in MANIFEST_FIELDS_EXCLUDED_FROM_FINGERPRINT
+            and stored.get(k) != current.get(k)
+        )
+        raise SystemExit(
+            f"Refusing to resume: configuration differs from {path} "
+            f"in {changed}. Use a fresh output path."
+        )
+
+
+def drop_partial_tail(path: Path) -> int:
+    """Remove a torn final line left by an interrupted write; return rows kept."""
+    if not path.exists():
+        return 0
+    lines = path.read_text(encoding="utf-8").splitlines()
+    kept = []
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            json.loads(line)
+        except json.JSONDecodeError:
+            break
+        kept.append(line)
+    if len(kept) != len([line for line in lines if line.strip()]):
+        with path.open("w", encoding="utf-8") as out:
+            out.write("\n".join(kept) + ("\n" if kept else ""))
+    return len(kept)
 
 
 def normalize_turns(case: dict) -> list[dict]:
@@ -392,7 +503,54 @@ def main() -> None:
     if args.predictions_out.exists():
         if not args.resume:
             raise SystemExit(f"Output {args.predictions_out} exists; pass --resume or use a fresh path.")
+        # Recover from an interrupted write before trusting the row count.
+        drop_partial_tail(args.predictions_out)
+        if args.traces_out.exists():
+            drop_partial_tail(args.traces_out)
         done_ids = {json.loads(l)["id"] for l in args.predictions_out.read_text().splitlines() if l.strip()}
+
+    # Reproducibility manifest: identity of data + code + models + decoding.
+    model_tags = None
+    try:
+        response = requests.get("http://127.0.0.1:11434/api/tags", timeout=10)
+        response.raise_for_status()
+        model_tags = {m["name"]: m["digest"] for m in response.json()["models"]}
+    except Exception:  # noqa: BLE001 - offline unit use must still work
+        model_tags = None
+    extraction_prompt = None
+    try:
+        sys.path.insert(0, str(ROOT / "backend"))
+        from app.services.extractor import EXTRACTION_PROMPT as extraction_prompt  # noqa: PLC0415
+    except Exception:  # noqa: BLE001
+        extraction_prompt = None
+    manifest = build_manifest(
+        dataset_path=args.input,
+        model=args.model,
+        seed=args.seed,
+        byte_ceiling=args.byte_ceiling,
+        cross_session_withdrawal=args.cross_session_withdrawal,
+        reader_prompt=READER_HEADER,
+        extraction_prompt=extraction_prompt,
+        model_tags=model_tags,
+        code_paths=[
+            Path(__file__).resolve(),
+            ROOT / "backend/app/services/extractor.py",
+            ROOT / "backend/app/services/temporal.py",
+            ROOT / "backend/app/services/retrieval.py",
+            ROOT / "backend/app/services/context.py",
+            ROOT / "backend/app/services/retention.py",
+            ROOT / "backend/app/vectorstore.py",
+            ROOT / "backend/app/models.py",
+        ],
+        extra={
+            "embedding_model": os.getenv("OLLAMA_EMBED_MODEL"),
+            "llm_provider": os.getenv("LLM_PROVIDER"),
+        },
+    )
+    manifest_path = args.predictions_out.parent / "manifest.json"
+    if args.resume:
+        check_resume_manifest(manifest_path, manifest)
+    write_manifest(manifest_path, manifest)
 
     args.predictions_out.parent.mkdir(parents=True, exist_ok=True)
     args.traces_out.parent.mkdir(parents=True, exist_ok=True)
@@ -409,6 +567,9 @@ def main() -> None:
             )
             print(json.dumps(pred), file=pf, flush=True)
             print(json.dumps(trace), file=tf, flush=True)
+            # Make each completed case durable before starting the next one.
+            for handle in (pf, tf):
+                os.fsync(handle.fileno())
 
 
 if __name__ == "__main__":
