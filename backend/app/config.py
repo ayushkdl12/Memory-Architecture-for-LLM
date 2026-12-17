@@ -34,8 +34,21 @@ class Settings(BaseSettings):
     # "deepseek-r1:8b" (~5.2 GB, full GPU on 8 GB VRAM), "deepseek-r1:14b"
     # (~9 GB, GPU+CPU offload on 8 GB VRAM / 16 GB RAM). See README §2b.
     ollama_chat_model: str = "llama3.2:3b"
+    # Independent roles for matched comparisons (Experiment A: fixed
+    # extractor, varied readers). Empty -> fall back to OLLAMA_CHAT_MODEL, so
+    # existing single-model setups keep working unchanged.
+    ollama_extractor_model: str = ""
+    ollama_reader_model: str = ""
     ollama_embed_model: str = "all-minilm"
     ollama_vision_model: str = ""         # e.g. "qwen2.5vl:3b"; empty -> no vision on ollama
+
+    @property
+    def effective_extractor_model(self) -> str:
+        return self.ollama_extractor_model or self.ollama_chat_model
+
+    @property
+    def effective_reader_model(self) -> str:
+        return self.ollama_reader_model or self.ollama_chat_model
 
     # --- Web search (ChatGPT-search / Claude-web-search analogue) ---
     search_provider: str = "duckduckgo"   # "duckduckgo" (no key) | "tavily" (key)

@@ -55,6 +55,31 @@ def classify_route(*, withdrawal: bool, explicit: bool, stats: dict) -> str:
     return "llm_zero_atoms"
 
 
+def extraction_llm():
+    """LLM for extraction: OLLAMA_EXTRACTOR_MODEL when set, else the chat LLM.
+
+    Keeping extraction on a fixed model while the reader model varies is what
+    makes Experiment A a matched comparison.
+    """
+    from app.config import settings
+    from app.provider import get_llm
+
+    base = get_llm()
+    if settings.llm_provider.lower() != "ollama":
+        return base
+    model = settings.effective_extractor_model
+    if getattr(base, "chat_model", None) == model:
+        return base
+    from app.services.ollama import OllamaLLM
+
+    return OllamaLLM(
+        base_url=settings.ollama_base_url,
+        chat_model=model,
+        embed_model=settings.ollama_embed_model,
+        vision_model=settings.ollama_vision_model,
+    )
+
+
 def _require_isolated_db() -> str:
     db_url = os.getenv("DATABASE_URL", "")
     db_name = db_url.split("/")[-1]
@@ -380,7 +405,7 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
         if db.scalar(select(MemoryAtom).where(MemoryAtom.user_id == user.user_id).limit(1)):
             raise RuntimeError("Database is not empty; use a fresh isolated memory_phase3b_* DB")
 
-        extractor = MemoryExtractor(get_llm())
+        extractor = MemoryExtractor(extraction_llm())
         manager = TemporalManager(db)
         session_map: dict[str, ChatSession] = {}
         last_msg_by_session: dict[str, Any] = {}
@@ -535,7 +560,8 @@ def main() -> None:
     parser.add_argument("--predictions-out", type=Path, required=True)
     parser.add_argument("--traces-out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--model", default="llama3.2:3b")
+    parser.add_argument("--model",
+                        default=os.getenv("OLLAMA_READER_MODEL") or "llama3.2:3b")
     parser.add_argument("--byte-ceiling", type=int, default=BYTE_CEILING)
     parser.add_argument("--cross-session-withdrawal", action="store_true")
     parser.add_argument("--history-policy", choices=("session", "none"),
@@ -597,6 +623,10 @@ def main() -> None:
             "embedding_model": os.getenv("OLLAMA_EMBED_MODEL"),
             "llm_provider": os.getenv("LLM_PROVIDER"),
             "history_policy": args.history_policy,
+            "reader_model": args.model,
+            "extractor_model": (os.getenv("OLLAMA_EXTRACTOR_MODEL")
+                                or os.getenv("OLLAMA_CHAT_MODEL")
+                                or "llama3.2:3b"),
         },
     )
     manifest_path = args.predictions_out.parent / "manifest.json"
