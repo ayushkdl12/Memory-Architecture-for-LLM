@@ -53,6 +53,7 @@ def _embed(row: MemoryAtom):
             "attribute": row.attribute,
             "priority": row.priority,
             "is_active": row.is_active,
+            "user_id": str(row.user_id),
         },
     )
 

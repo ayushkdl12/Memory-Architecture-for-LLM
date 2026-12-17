@@ -31,7 +31,8 @@ def run_boot_retention() -> None:
             for atom in restore_legacy_idle_facts(db):
                 get_vector_store().upsert(str(atom.memory_id), atom.content, {
                     "memory_type": atom.memory_type, "subject": atom.subject,
-                    "attribute": atom.attribute, "priority": atom.priority, "is_active": True,
+                    "attribute": atom.attribute, "priority": atom.priority,
+                    "is_active": True, "user_id": str(atom.user_id),
                 })
             expired = expire_due_atoms(db)
             archived = auto_archive(db)

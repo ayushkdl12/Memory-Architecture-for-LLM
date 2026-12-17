@@ -17,7 +17,9 @@ class ReplayIndex:
         matrix = np.asarray(vectors)
         self.matrix = matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-12) if ids else None
 
-    def query(self, embedding, top_k):
+    def query(self, embedding, top_k, user_id=None):
+        # The replay index is built from a single user's rows, so user_id is
+        # accepted for the VectorStore contract but needs no extra filtering.
         if self.matrix is None:
             return []
         scores = self.matrix @ embedding / max(np.linalg.norm(embedding), 1e-12)

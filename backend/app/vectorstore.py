@@ -17,11 +17,20 @@ from .services.llm import LLMService
 
 
 class VectorStore:
+    """Vector index contract.
+
+    ``upsert`` metadata carries ``user_id`` for every memory atom, and
+    ``query`` accepts ``user_id`` so isolation happens BEFORE the top-k cut:
+    another user's closer vectors must never displace the caller's eligible
+    candidates. ``user_id=None`` is reserved for maintenance/migration code.
+    """
+
     def upsert(self, memory_id: str, content: str, metadata: dict) -> None: ...
     def delete(self, memory_id: str) -> None:
         raise NotImplementedError
 
-    def query(self, embedding: list[float], top_k: int) -> list[dict]:
+    def query(self, embedding: list[float], top_k: int,
+              user_id: str | None = None) -> list[dict]:
         raise NotImplementedError
 
 
@@ -90,24 +99,33 @@ class NumpyVectorStore(VectorStore):
             self.matrix = np.array([r["vector"] for r in self.records], dtype=np.float32)
         self.flush()
 
-    def query(self, embedding: list[float], top_k: int) -> list[dict]:
+    def query(self, embedding: list[float], top_k: int,
+              user_id: str | None = None) -> list[dict]:
         if not self.records:
+            return []
+        # Select the eligible rows first, then rank: a global top-k followed by
+        # a filter would let another user's closer vectors crowd these out.
+        eligible = [i for i, r in enumerate(self.records)
+                    if user_id is None
+                    or str((r.get("metadata") or {}).get("user_id")) == str(user_id)]
+        if not eligible:
             return []
         q = np.array(embedding, dtype=np.float32)
         qn = np.linalg.norm(q)
         if qn == 0:
             return []
         q = q / qn
-        norms = np.linalg.norm(self.matrix, axis=1, keepdims=True)
+        matrix = self.matrix[eligible]
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
         norms[norms == 0] = 1.0
-        rows = self.matrix / norms
+        rows = matrix / norms
         scores = rows @ q
-        order = np.argsort(-scores)[: min(top_k, len(self.records))]
+        order = np.argsort(-scores)[: min(top_k, len(eligible))]
         return [
             {
-                "memory_id": self.records[i]["memory_id"],
-                "content": self.records[i]["content"],
-                "metadata": self.records[i]["metadata"],
+                "memory_id": self.records[eligible[i]]["memory_id"],
+                "content": self.records[eligible[i]]["content"],
+                "metadata": self.records[eligible[i]]["metadata"],
                 "score": float(scores[i]),
             }
             for i in order
@@ -139,16 +157,22 @@ class ChromaVectorStore(VectorStore):
         except Exception:
             pass
 
-    def query(self, embedding: list[float], top_k: int) -> list[dict]:
+    def query(self, embedding: list[float], top_k: int,
+              user_id: str | None = None) -> list[dict]:
         vector = np.asarray(embedding, dtype=np.float32)
         norm = np.linalg.norm(vector)
         count = min(top_k, self.collection.count())
         if not norm or count <= 0:
             return []
+        # `where` is applied by Chroma before the n_results cut, so isolation
+        # does not depend on post-filtering a global ranking.
+        where = {"user_id": str(user_id)} if user_id is not None else None
         res = self.collection.query(
-            query_embeddings=[vector.tolist()], n_results=count,
+            query_embeddings=[vector.tolist()], n_results=count, where=where,
             include=["documents", "metadatas", "embeddings"],
         )
+        if not res["ids"] or not res["ids"][0]:
+            return []
         rows = []
         for mid, content, meta, stored in zip(res["ids"][0], res["documents"][0],
                                               res["metadatas"][0], res["embeddings"][0], strict=True):

@@ -80,7 +80,10 @@ class RetrievalEngine:
             qv = self.llm.embed([query])[0]
         except Exception:
             qv = None
-        candidates = self.vector_store.query(qv, top_k=top_k) if qv is not None else []
+        candidates = (
+            self.vector_store.query(qv, top_k=top_k, user_id=str(user_id))
+            if qv is not None else []
+        )
 
         # Optional cosine threshold: drop clearly irrelevant candidates so the
         # model's context is not wasted (R.4.4).

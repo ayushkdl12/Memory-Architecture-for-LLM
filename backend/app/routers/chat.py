@@ -87,6 +87,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
                             "attribute": row.attribute,
                             "priority": row.priority,
                             "is_active": row.is_active,
+                            "user_id": str(row.user_id),
                         },
                     )
                 # Every retention pass in a chat turn is scoped to the
@@ -146,6 +147,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
                             "attribute": row.attribute,
                             "priority": row.priority,
                             "is_active": row.is_active,
+                            "user_id": str(row.user_id),
                         },
                     )
                 for c in created:
