@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import re
 
+from .grounding_v2 import validate, valid_value
 from .temporal_v2 import Event, TimedEvent, _utc
 
 FIELDS = {"preferred editor": "editor", "primary editor": "editor",
@@ -18,11 +19,6 @@ _DECLARATION = re.compile(
     r"my (?:(?P<person>colleague|sister|brother|mother|father|partner)['’]s )?"
     r"(?P<field>" + "|".join(FIELDS) + r") is "
     r"(?P<modifier>now |no longer |not )?(?:called )?(?P<value>.+)", re.I)
-_UNSAFE = re.compile(
-    r"\b(?:not|never|no|none|unknown|unsure|undecided|maybe|possibly|probably|"
-    r"and|or|but|if|unless|because|might|could|would|will|until|from|starting|"
-    r"since|tomorrow|next|formerly|previously|temporarily|soon|after|before|"
-    r"was|is|actually|now|effective|instead|yet|anymore)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -34,7 +30,7 @@ class Turn:
     recorded_at: datetime
 
 
-def extract(turns, owner):
+def extract(turns, owner, *, propose=None):
     """Return timestamped events and unresolved authorized user message IDs."""
     if not owner.strip():
         raise ValueError("Owner required")
@@ -52,11 +48,15 @@ def extract(turns, owner):
         seen[turn.source_id] = turn
         match = _DECLARATION.fullmatch(turn.text.strip().removesuffix("."))
         if not match:
+            if propose is not None:
+                event = validate(turn, propose(turn.text))
+                if event is not None:
+                    events.append(TimedEvent(event, turn.recorded_at, turn.recorded_at))
+                    continue
             unresolved.append(turn.source_id)
             continue
         value = match["value"].strip()
-        if (_UNSAFE.search(value) or not re.fullmatch(r"[\w][\w .+#&/'’\-]*", value)
-                or value.endswith(".")):
+        if not valid_value(value):
             unresolved.append(turn.source_id)
             continue
         modifier = (match["modifier"] or "").lower().strip()

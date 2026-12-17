@@ -34,7 +34,7 @@ def main():
         raise SystemExit("Windows desktop only")
     import msvcrt
 
-    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "evaluation/v2"],
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-b", "-s", "evaluation/v2"],
                    check=True)
     info = preflight()
     folder = ROOT / "local-runs"
