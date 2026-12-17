@@ -33,6 +33,28 @@ READER_HEADER = (
 )
 
 
+def classify_route(*, withdrawal: bool, explicit: bool, stats: dict) -> str:
+    """Describe how an ingestion turn was processed, from real counters.
+
+    LLM usage is never inferred from the number of accepted atoms: a model
+    call can legitimately return zero atoms, and a deterministic rule can fire
+    without any model call.
+    """
+    if withdrawal:
+        return "withdrawal"
+    if stats.get("llm_errors"):
+        return "llm_failure"
+    calls = stats.get("llm_calls", 0)
+    accepted = stats.get("llm_accepted", 0)
+    if calls == 0:
+        return "rules_only" if explicit else "no_extraction_needed"
+    if explicit and accepted:
+        return "hybrid"
+    if accepted:
+        return "llm_only"
+    return "llm_zero_atoms"
+
+
 def _require_isolated_db() -> str:
     db_url = os.getenv("DATABASE_URL", "")
     db_name = db_url.split("/")[-1]
@@ -389,11 +411,16 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
             turn_context = ("\n".join(history[-6:])
                             if history_policy == "session" else "")
             t_ext0 = time.perf_counter()
-            atoms = extractor.extract(t["content"], turn_context)
+            stats: dict = {}
+            atoms = extractor.extract(t["content"], turn_context, stats=stats)
             ext_ms = (time.perf_counter() - t_ext0) * 1000.0
             history_by_session.setdefault(sid_key, []).append(
                 "user: " + t["content"])
-            route = "rules_only" if (is_withdrawal(t["content"]) or _explicit_slot(t["content"]) or not atoms) else "llm_or_mixed"
+            route = classify_route(
+                withdrawal=is_withdrawal(t["content"]),
+                explicit=bool(_explicit_slot(t["content"])),
+                stats=stats,
+            )
 
             prev_id = previous_global_id if cross_session_withdrawal else last_msg_by_session.get(sid_key)
             withdrawn_id = manager.withdraw_previous(user.user_id, t["content"], prev_id)
@@ -406,6 +433,7 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
                 "session_id": sid_key,
                 "speaker": t["speaker"],
                 "route": route,
+                "extraction": stats,
                 "history_policy": history_policy,
                 "context_turns": len(turn_context.splitlines()) if turn_context else 0,
                 "accepted_atoms": len(atoms),

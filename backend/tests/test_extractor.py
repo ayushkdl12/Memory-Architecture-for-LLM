@@ -1,6 +1,38 @@
 from app.services.extractor import _normalize_atom
 
 
+def test_extract_stats_record_deterministic_route():
+    from app.services.extractor import MemoryExtractor
+
+    stats = {}
+    atoms = MemoryExtractor(None).extract("my alternative is River Hall 732.", "", stats=stats)
+    assert atoms
+    assert stats["deterministic_atoms"] == 1
+    assert stats["llm_calls"] == 0 and stats["llm_errors"] == 0
+
+
+def test_extract_stats_count_llm_call_with_zero_atoms():
+    from app.services.extractor import MemoryExtractor
+
+    class FakeLLM:
+        def complete_json(self, prompt, schema=None):
+            return []
+
+    stats = {}
+    atoms = MemoryExtractor(FakeLLM()).extract(
+        "I sometimes think about moving to Portugal.", "", stats=stats)
+    assert atoms == []
+    assert stats["llm_calls"] == 1 and stats["llm_accepted"] == 0
+
+
+def test_extract_stats_mark_withdrawal_short_circuit():
+    from app.services.extractor import MemoryExtractor
+
+    stats = {}
+    assert MemoryExtractor(None).extract("I withdraw that.", "", stats=stats) == []
+    assert stats["short_circuit"] == "withdrawal"
+
+
 def test_normalize_atom_valid():
     raw = {
         "memory_type": "PREFERENCE",

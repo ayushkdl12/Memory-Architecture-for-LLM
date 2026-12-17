@@ -32,6 +32,21 @@ def test_validate_30_cases_and_blinded_export(tmp_path: Path):
     assert all("expected" not in row and "stale" not in row for row in pub_rows)
 
 
+def test_route_classification_uses_real_counters():
+    route = far.classify_route
+    assert route(withdrawal=True, explicit=False, stats={}) == "withdrawal"
+    assert route(withdrawal=False, explicit=True, stats={"llm_calls": 0}) == "rules_only"
+    assert route(withdrawal=False, explicit=False, stats={"llm_calls": 0}) == "no_extraction_needed"
+    # a model call that returned nothing is NOT "rules only"
+    assert route(withdrawal=False, explicit=False,
+                 stats={"llm_calls": 1, "llm_accepted": 0}) == "llm_zero_atoms"
+    assert route(withdrawal=False, explicit=True,
+                 stats={"llm_calls": 1, "llm_accepted": 2}) == "hybrid"
+    assert route(withdrawal=False, explicit=False,
+                 stats={"llm_calls": 1, "llm_accepted": 2}) == "llm_only"
+    assert route(withdrawal=False, explicit=False, stats={"llm_errors": 1}) == "llm_failure"
+
+
 def test_quote_provenance_must_match_the_atoms_own_source():
     import audit_fourarm_150 as audit
 

@@ -435,7 +435,7 @@ class MemoryExtractor:
         self.llm = llm
         self.max_passes = max_passes
 
-    def _parse_list(self, data: Any) -> list[dict]:
+    def _parse_list(self, data: Any, stats: dict | None = None) -> list[dict]:
         """Normalize the model output into a clean list of atoms."""
         if isinstance(data, dict):
             # tolerate {"atoms": [...]} and common model variants
@@ -454,6 +454,10 @@ class MemoryExtractor:
         out: list[dict] = []
         for d in data:
             a = _normalize_atom(d)
+            if stats is not None:
+                stats["llm_proposed"] = stats.get("llm_proposed", 0) + 1
+                stats["llm_accepted" if a else "llm_rejected"] = (
+                    stats.get("llm_accepted" if a else "llm_rejected", 0) + 1)
             if a:
                 out.append(a)
         return out
@@ -463,14 +467,34 @@ class MemoryExtractor:
         message: str,
         turn_context: str,
         expires_at: datetime | None = None,
+        stats: dict | None = None,
     ) -> list[dict]:
+        """Extract atoms; when ``stats`` is given, fill real instrumentation.
+
+        Keys: short_circuit, deterministic_atoms, llm_calls, llm_errors,
+        llm_passes, llm_proposed, llm_accepted, llm_rejected. Callers must not
+        infer whether the model was called from the number of accepted atoms:
+        an LLM call can legitimately return zero atoms.
+        """
+        if stats is not None:
+            stats.setdefault("llm_calls", 0)
+            stats.setdefault("llm_errors", 0)
+            stats.setdefault("llm_passes", 0)
+            stats.setdefault("llm_proposed", 0)
+            stats.setdefault("llm_accepted", 0)
+            stats.setdefault("llm_rejected", 0)
+            stats.setdefault("deterministic_atoms", 0)
         if is_withdrawal(message) or _SOCIAL_TURN.fullmatch(message.strip()):
+            if stats is not None:
+                stats["short_circuit"] = "withdrawal" if is_withdrawal(message) else "social"
             return []
         # Split independent possessive declarations without breaking values
         # containing conjunctions, such as "Trinidad and Tobago".
         clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|;\s*", message) if c.strip()]
         declarations = [c for c in clauses if not is_question(c) and not _NONDISCLOSURE.fullmatch(c)]
         if not declarations:
+            if stats is not None:
+                stats["short_circuit"] = "question_only"
             return []
 
         # A correction preamble carries no value of its own.
@@ -487,6 +511,8 @@ class MemoryExtractor:
         explicit = {c: atom for c in declarations if (atom := _explicit_slot(c))}
         collected = list(explicit.values())
         seen_keys = {_dedup_key(atom) for atom in collected}
+        if stats is not None:
+            stats["deterministic_atoms"] = len(explicit)
 
         # Fully parsed declarations already exclude all model proposals below.
         # Avoid an expensive call when there is no remaining text to extract.
@@ -496,13 +522,18 @@ class MemoryExtractor:
             prompt = EXTRACTION_PROMPT.format(
                 already=str(already), context=turn_context[-1600:], message=message
             )
+            if stats is not None:
+                stats["llm_calls"] += 1
+                stats["llm_passes"] += 1
             try:
                 data = self.llm.complete_json(prompt, schema=ATOM_LIST_SCHEMA)
             except Exception as exc:  # extraction must never break chat
+                if stats is not None:
+                    stats["llm_errors"] += 1
                 logger.warning("Extraction pass %d failed: %s", i + 1, exc)
                 break
 
-            new_atoms = self._parse_list(data)
+            new_atoms = self._parse_list(data, stats=stats)
             added = False
             for a in new_atoms:
                 if a["value"] in {"that", "this", "it", "those", "these"}:
