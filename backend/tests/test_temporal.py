@@ -35,6 +35,31 @@ def _run(db, atoms):
     return created
 
 
+def test_concurrent_insert_conflict_is_retried(db, monkeypatch):
+    """A unique-index race is retried against the committed version."""
+    from sqlalchemy.exc import IntegrityError
+
+    user = get_or_create_demo_user(db)
+    session = ChatSession(user_id=user.user_id, title="race")
+    db.add(session)
+    db.flush()
+    manager = TemporalManager(db)
+    atom = dict(FAST, attribute="race_attr", value="A", content="race A")
+    calls = {"n": 0}
+    real_insert = manager._insert_new
+
+    def flaky_insert(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise IntegrityError("INSERT", {}, Exception("duplicate key"))
+        return real_insert(*args, **kwargs)
+
+    monkeypatch.setattr(manager, "_insert_new", flaky_insert)
+    created = manager.process_atoms(user.user_id, session.session_id, None, [atom])
+    assert calls["n"] == 2
+    assert created[0].action == "INSERT"
+
+
 def test_new_fact_inserted_as_active(db):
     created = _run(db, [FAST])
     assert created[0].action in ("INSERT", "UPDATE_NEW")

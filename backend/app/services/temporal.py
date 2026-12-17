@@ -13,6 +13,7 @@ import logging
 import uuid
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..config import settings
@@ -56,11 +57,26 @@ class TemporalManager:
     ) -> list[AtomCreated]:
         results: list[AtomCreated] = []
         for atom in atoms:
-            results.append(
-                self._upsert_atom(
-                    user_id, session_id, source_message_id, atom
-                )
-            )
+            # Concurrent writers can both find "no active row" and race to
+            # insert; the partial unique index rejects the loser. Each atom
+            # runs in a savepoint so the loser can retry against the winner's
+            # now-committed row instead of failing the whole turn.
+            for attempt in (1, 2):
+                try:
+                    with self.db.begin_nested():
+                        results.append(
+                            self._upsert_atom(
+                                user_id, session_id, source_message_id, atom
+                            )
+                        )
+                    break
+                except IntegrityError:
+                    if attempt == 2:
+                        raise
+                    logger.warning(
+                        "Concurrent update for %s/%s; retrying against the "
+                        "committed version", atom["subject"], atom["attribute"],
+                    )
         self.db.flush()
         return results
 
@@ -80,7 +96,8 @@ class TemporalManager:
             )
         else:
             stmt = stmt.where(MemoryAtom.memory_type.in_(VERSIONED_TYPES))
-        return self.db.scalar(stmt.limit(1))
+        # Lock the active version so concurrent updates serialize on it.
+        return self.db.scalar(stmt.limit(1).with_for_update())
 
     def _close(self, atom: MemoryAtom, reason: str):
         from datetime import datetime, timezone
