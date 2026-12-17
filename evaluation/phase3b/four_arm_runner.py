@@ -329,8 +329,17 @@ def generate_ollama_timed(question: str, context: str, *, model: str = "llama3.2
 
 
 def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = False,
-             model: str = "llama3.2:3b", byte_ceiling: int = BYTE_CEILING) -> tuple[dict, dict]:
-    """Run one conversation through isolated structured ingestion and all 4 arms."""
+             model: str = "llama3.2:3b", byte_ceiling: int = BYTE_CEILING,
+             history_policy: str = "session") -> tuple[dict, dict]:
+    """Run one conversation through isolated structured ingestion and all 4 arms.
+
+    ``history_policy`` controls what the extractor sees of earlier turns:
+    "session" mirrors production chat (up to the last 6 turns of the same
+    session, never later turns); "none" reproduces the legacy empty context
+    for explicitly labeled controlled experiments.
+    """
+    if history_policy not in ("session", "none"):
+        raise ValueError(f"unknown history_policy {history_policy!r}")
     sys.path[:0] = [str(ROOT / "evaluation" / "locomo"), str(ROOT / "backend")]
     from run import embed
     from replay import IndexedVectors
@@ -355,6 +364,7 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
         last_msg_by_session: dict[str, Any] = {}
         previous_global_id = None
         msg_by_id: dict[Any, dict] = {}
+        history_by_session: dict[str, list[str]] = {}
         ingestion_traces = []
         ingest_t0 = time.perf_counter()
 
@@ -373,9 +383,16 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
             db.flush()
             msg_by_id[msg.message_id] = t
 
+            # Production chat passes the recent turns of the same session to
+            # the extractor; chronological history only, never later turns.
+            history = history_by_session.get(sid_key, [])
+            turn_context = ("\n".join(history[-6:])
+                            if history_policy == "session" else "")
             t_ext0 = time.perf_counter()
-            atoms = extractor.extract(t["content"], "")
+            atoms = extractor.extract(t["content"], turn_context)
             ext_ms = (time.perf_counter() - t_ext0) * 1000.0
+            history_by_session.setdefault(sid_key, []).append(
+                "user: " + t["content"])
             route = "rules_only" if (is_withdrawal(t["content"]) or _explicit_slot(t["content"]) or not atoms) else "llm_or_mixed"
 
             prev_id = previous_global_id if cross_session_withdrawal else last_msg_by_session.get(sid_key)
@@ -389,6 +406,8 @@ def run_case(case: dict, *, seed: int = 42, cross_session_withdrawal: bool = Fal
                 "session_id": sid_key,
                 "speaker": t["speaker"],
                 "route": route,
+                "history_policy": history_policy,
+                "context_turns": len(turn_context.splitlines()) if turn_context else 0,
                 "accepted_atoms": len(atoms),
                 "withdrawn_memory_id": str(withdrawn_id) if withdrawn_id else None,
                 "lifecycle": [{"memory_id": str(c.memory_id), "action": c.action,
@@ -491,6 +510,10 @@ def main() -> None:
     parser.add_argument("--model", default="llama3.2:3b")
     parser.add_argument("--byte-ceiling", type=int, default=BYTE_CEILING)
     parser.add_argument("--cross-session-withdrawal", action="store_true")
+    parser.add_argument("--history-policy", choices=("session", "none"),
+                        default="session",
+                        help="Extraction history: 'session' mirrors production chat "
+                             "(default); 'none' is the legacy empty-context experiment.")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
@@ -545,6 +568,7 @@ def main() -> None:
         extra={
             "embedding_model": os.getenv("OLLAMA_EMBED_MODEL"),
             "llm_provider": os.getenv("LLM_PROVIDER"),
+            "history_policy": args.history_policy,
         },
     )
     manifest_path = args.predictions_out.parent / "manifest.json"
@@ -564,6 +588,7 @@ def main() -> None:
                 cross_session_withdrawal=args.cross_session_withdrawal,
                 model=args.model,
                 byte_ceiling=args.byte_ceiling,
+                history_policy=args.history_policy,
             )
             print(json.dumps(pred), file=pf, flush=True)
             print(json.dumps(trace), file=tf, flush=True)
