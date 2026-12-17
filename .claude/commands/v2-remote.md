@@ -1,6 +1,6 @@
 # Windows T3 operator for V2
 
-The Mac writes code. Run only readiness checks on the Windows PC for this milestone. The implementation and push instructions in memory-v2.md are for the Mac. Keep all private data local. Do not open evaluation/validation, change files tracked by Git, push, install models, start training, or run benchmarks yet.
+The Mac writes code. Run readiness checks and the frozen reader pilot on the Windows PC for this milestone. The implementation and push instructions in memory-v2.md are for the Mac. Keep all private data local. Do not open evaluation/validation, change files tracked by Git, push, install models, start training, or run any other benchmarks.
 
 Confirm you are on the Windows PC in the ayushkdl12/Memory-Architecture-for-LLM checkout. Check git status --short --branch and git fetch origin. If dirty or divergent, preserve the checkout and stop. Switch to codex/memory-v2-information-temporal tracking the same origin branch, fast-forward only. Verify HEAD equals origin/codex/memory-v2-information-temporal and review the incoming code before running it. Stop on errors.
 
@@ -11,4 +11,10 @@ From the repository root in PowerShell run each command separately. Use python i
     py -3 evaluation/v2/desktop_check.py
     git status --short --branch
 
-Report only commit SHA, test counts, number of local reader candidates and sanitized blockers. Keep inventory files, machine details and model data private. Wait for the Mac's paired evaluation runner. Training requires a separately approved training split and a leakage check against all evaluation sets. Never train on test cases.
+After successful checks inspect the newest local inventory privately. For each installed reader_candidate confirmed to run entirely offline, run sequentially, substituting its exact tag. Skip uncertain or cloud models. Do not download anything.
+
+    py -3 -m evaluation.v2.pilot --model "EXACT_LOCAL_TAG"
+
+Each completed run must contain six cases with four arms each and a complete marker. Keep incomplete runs separate. This is a frozen-context reader pilot with a known single-slot assumption. Mention flags are diagnostics only. Do not claim end-to-end performance. Check git status again.
+
+Report only commit SHA, test counts, completed reader count, completed case counts and sanitized blockers. Keep inventory files, machine details, answers and data private. Training requires a separately approved training split and a leakage check against all evaluation sets. Never train on test cases.

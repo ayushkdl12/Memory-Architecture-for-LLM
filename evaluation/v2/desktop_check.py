@@ -8,7 +8,7 @@ from tempfile import NamedTemporaryFile
 
 def request(path, body=None):
     # Direct loopback only. No proxy settings or HTTP redirects.
-    client = HTTPConnection("127.0.0.1", 11434, timeout=15)
+    client = HTTPConnection("127.0.0.1", 11434, timeout=300 if path == "generate" else 15)
     try:
         client.request("GET" if body is None else "POST", "/api/" + path,
                        None if body is None else json.dumps(body),
