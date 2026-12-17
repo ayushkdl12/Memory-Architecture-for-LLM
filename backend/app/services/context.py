@@ -55,6 +55,9 @@ def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> 
         flag = "" if atom.is_confirmed else " (unconfirmed)"
         prefix = f"[{atom.memory_type.title()}|{atom.priority}]{flag} (since {_date(atom.valid_from)}): "
         content = atom.content
+        # V2: prefer the clean preserved value over the verbose content sentence.
+        if item.get("use_value"):
+            content = atom.value
         # For a confirmed direct answer, metadata can be mistaken for the value.
         if item.get("direct_lookup") and atom.is_confirmed:
             prefix = ""

@@ -15,8 +15,11 @@ from ..schemas import ChatRequest
 from .. import provider
 from ..services.context import assemble_memory_context, build_system_prompt
 from ..services.extractor import MemoryExtractor, is_withdrawal
+from ..services.extractor_v2 import MemoryExtractorV2
 from ..services.retrieval import RetrievalEngine
+from ..services.retrieval_v2 import RetrievalEngineV2
 from ..services.temporal import TemporalManager
+from ..services.temporal_v2 import TemporalManagerV2
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -156,6 +159,112 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 )
                 memory_block, included = assemble_memory_context(retrieved)
                 engine.last_log.injected_memory_ids = [str(r["atom"].memory_id) for r in included]
+                db.commit()
+
+                candidates = [dict(atom_item(r["atom"]), score=float(r["score"])) for r in retrieved]
+
+            elif body.memory_mode == "architecture_v2":
+                # Memory Architecture V2: information preservation + temporal
+                # conflict resolution. Keeps V1 behaviour untouched behind a
+                # switch (Section 5 of memory-v2.md).
+                from ..services.retention import (
+                    archive_idle_sessions,
+                    auto_archive,
+                    expire_due_atoms,
+                    reactivate_session_atoms,
+                )
+                from ..provider import get_vector_store as _get_vs
+
+                vs_ = _get_vs()
+                reactivated = reactivate_session_atoms(db, session.session_id)
+                for row in db.scalars(
+                    select(MemoryAtom).where(MemoryAtom.memory_id.in_(
+                        [a.memory_id for a in reactivated]))
+                ).all():
+                    vs_.upsert(
+                        str(row.memory_id),
+                        row.content,
+                        {
+                            "memory_type": row.memory_type,
+                            "subject": row.subject,
+                            "attribute": row.attribute,
+                            "priority": row.priority,
+                            "is_active": row.is_active,
+                        },
+                    )
+                expired = expire_due_atoms(db)
+                archived = auto_archive(db)
+                idle_archived = archive_idle_sessions(
+                    db, exclude_session_id=session.session_id
+                )
+                for gone in [*expired, *archived, *idle_archived]:
+                    vs_.delete(str(gone.memory_id))
+
+                # 1. V2 memory extraction (information preservation)
+                turn_context = "\n".join(
+                    f"{t.role}: {t.content}" for t in body.history[-6:]
+                )
+                atoms = MemoryExtractorV2(provider.get_llm()).extract(
+                    body.text, turn_context, expires_at=body.expires_at
+                )
+
+                # 3. V2 temporal fact tracking (conflict resolution)
+                tm = TemporalManagerV2(db)
+                withdrawn_id = None
+                if is_withdrawal(body.text):
+                    previous_id = db.scalar(select(Message.message_id).where(
+                        Message.session_id == session.session_id,
+                        Message.role == "user",
+                        Message.message_id != user_msg.message_id,
+                    ).order_by(Message.created_at.desc(), Message.message_id.desc()).limit(1))
+                    withdrawn_id = tm.withdraw_previous(
+                        user.user_id, body.text, previous_id
+                    )
+                created = tm.process_atoms(
+                    user.user_id, session.session_id, user_msg.message_id, atoms
+                )
+                db.commit()
+
+                # embed new atoms, drop embeddings of closed versions
+                vs = provider.get_vector_store()
+                if withdrawn_id:
+                    vs.delete(str(withdrawn_id))
+                ids = [c.memory_id for c in created]
+                rows = (
+                    db.scalars(select(MemoryAtom).where(MemoryAtom.memory_id.in_(ids))).all()
+                    if ids
+                    else []
+                )
+                for row in rows:
+                    vs.upsert(
+                        str(row.memory_id),
+                        row.content,
+                        {
+                            "memory_type": row.memory_type,
+                            "subject": row.subject,
+                            "attribute": row.attribute,
+                            "priority": row.priority,
+                            "is_active": row.is_active,
+                        },
+                    )
+                for c in created:
+                    if c.closed_memory_id:
+                        vs.delete(str(c.closed_memory_id))
+
+                # 5. V2 retrieval (ownership + temporal validity + active filter + priority)
+                engine = RetrievalEngineV2(db, vs, provider.get_llm())
+                retrieved = engine.retrieve(
+                    user.user_id,
+                    user_text,
+                    top_k=8,
+                    session_id=session.session_id,
+                    message_id=user_msg.message_id,
+                )
+                memory_block, included = assemble_memory_context(retrieved)
+                if engine.last_log is not None:
+                    engine.last_log.injected_memory_ids = [
+                        str(r["atom"].memory_id) for r in included
+                    ]
                 db.commit()
 
                 candidates = [dict(atom_item(r["atom"]), score=float(r["score"])) for r in retrieved]
