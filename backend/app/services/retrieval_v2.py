@@ -51,68 +51,13 @@ class RetrievalEngineV2:
                  session_id: uuid.UUID | None = None,
                  message_id: uuid.UUID | None = None):
         """Return list of {"atom": MemoryAtom, "score": float, ...}."""
-        try:
-            qv = self.llm.embed([query])[0]
-        except Exception:
-            qv = None
-        candidates = self.vector_store.query(qv, top_k=top_k) if qv is not None else []
-
-        min_score = settings.retrieval_min_score
-        if min_score > 0:
-            candidates = [c for c in candidates if c.get("score", 0.0) >= min_score]
-
-        atom_ids = []
-        for c in candidates:
-            cid = c.get("memory_id")
-            if isinstance(cid, str) and cid.startswith("doc:"):
-                continue
-            try:
-                atom_ids.append(uuid.UUID(str(cid)))
-            except (TypeError, ValueError):
-                continue
-
-        # V2 filter: ownership + temporal validity + active + not expired.
         now = self.now
-        active = {}
-        if atom_ids:
-            rows = self.db.scalars(
-                select(MemoryAtom).where(
-                    MemoryAtom.memory_id.in_(atom_ids),
-                    MemoryAtom.user_id == user_id,
-                    MemoryAtom.is_active.is_(True),
-                    MemoryAtom.retention_status == "ACTIVE",
-                    MemoryAtom.valid_from <= now,
-                ).where(
-                    (MemoryAtom.valid_until.is_(None))
-                    | (MemoryAtom.valid_until > now)
-                ).where(
-                    (MemoryAtom.expires_at.is_(None))
-                    | (MemoryAtom.expires_at > now)
-                )
-            ).all()
-            active = {str(a.memory_id): a for a in rows}
 
-        results = []
-        seen_slots: set[tuple[str, str]] = set()
-        for c in candidates:
-            cid = c.get("memory_id")
-            if isinstance(cid, str) and cid.startswith("doc:"):
-                continue
-            atom = active.get(str(cid))
-            if atom is None:
-                continue
-            slot = (atom.subject, atom.attribute)
-            if slot in seen_slots:
-                # Only one active version per slot is meaningful; keep the newest.
-                continue
-            seen_slots.add(slot)
-            results.append({"atom": atom, "score": c.get("score", 0.0), "use_value": True})
-
-        # Standing rules always included.
-        candidate_ids = {r["atom"].memory_id for r in results}
-        rules = self.db.scalars(select(MemoryAtom).where(
+        # V2: Get ALL active atoms for this user first (ownership + temporal
+        # validity + retention filtering), then rank by recency to ensure
+        # the current value wins. Vector similarity is only a tiebreaker.
+        stmt = select(MemoryAtom).where(
             MemoryAtom.user_id == user_id,
-            MemoryAtom.memory_type == "RULE",
             MemoryAtom.is_active.is_(True),
             MemoryAtom.retention_status == "ACTIVE",
             MemoryAtom.valid_from <= now,
@@ -122,13 +67,50 @@ class RetrievalEngineV2:
         ).where(
             (MemoryAtom.expires_at.is_(None))
             | (MemoryAtom.expires_at > now)
-        ))
-        results.extend({"atom": rule, "score": 0.0} for rule in rules
-                       if rule.memory_id not in candidate_ids)
+        )
+        all_active = list(self.db.scalars(stmt))
+
+        if not all_active:
+            from ..models import RetrievalLog
+            self.last_log = RetrievalLog(
+                session_id=session_id,
+                message_id=message_id,
+                query_text=query,
+                retrieved_memory_ids=[],
+                retrieval_reason="v2: ownership + temporal validity + active filter (no atoms)",
+            )
+            self.db.add(self.last_log)
+            self.db.flush()
+            return []
+
+        # Build full result list with vector similarity scores as tiebreaker
+        try:
+            qv = self.llm.embed([query])[0]
+        except Exception:
+            qv = None
+
+        full_results = []
+        for atom in all_active:
+            # Get vector similarity score if available
+            score = 0.0
+            if qv is not None:
+                try:
+                    vec = self.vector_store.query(qv, top_k=1000)
+                    for v in vec:
+                        if str(v.get("memory_id")) == str(atom.memory_id):
+                            score = v.get("score", 0.0)
+                            break
+                except Exception:
+                    pass
+
+            # V2: min_score is a vector-search filter. With the all-active DB
+            # scan, vector similarity is only a tiebreaker — atoms not in the
+            # vector store get score 0.0 and must not be dropped by min_score.
+            full_results.append({"atom": atom, "score": score, "use_value": True})
 
         is_task = any(k in query.lower() for k in TASK_KEYWORDS)
         kept = []
-        for r in results:
+        for r in full_results:
             t = r["atom"].memory_type
             if t == "RULE":
                 kept.append(r)
@@ -137,18 +119,36 @@ class RetrievalEngineV2:
             elif t in ("FACT", "PREFERENCE", "EVENT"):
                 kept.append(r)
 
-        # Rank: priority, then recency, then similarity.
+        # Rank: recency first (most recent value for a slot wins), then
+        # priority as tiebreaker, then similarity. This ensures temporal
+        # resolution picks the current value over stale ones regardless
+        # of priority differences.
         kept.sort(
             key=lambda r: (
                 r["atom"].memory_type != "RULE",
-                PRIORITY_RANK.get(r["atom"].priority, 9),
                 -_recency(r["atom"], now),
+                PRIORITY_RANK.get(r["atom"].priority, 9),
                 -r["score"],
             )
         )
 
-        retrieved_ids = []
+        # Now dedup: only one active version per (subject, attribute) slot.
+        # Since we sorted by recency first, the newest version is kept.
+        seen_slots: set[tuple[str, str]] = set()
+        results = []
         for r in kept:
+            atom = r["atom"]
+            slot = (atom.subject, atom.attribute)
+            if slot in seen_slots:
+                continue
+            seen_slots.add(slot)
+            results.append(r)
+
+        # Limit to top_k
+        results = results[:top_k]
+
+        retrieved_ids = []
+        for r in results:
             r["atom"].access_count = (r["atom"].access_count or 0) + 1
             self.db.add(r["atom"])
             retrieved_ids.append(str(r["atom"].memory_id))
@@ -159,8 +159,8 @@ class RetrievalEngineV2:
             message_id=message_id,
             query_text=query,
             retrieved_memory_ids=retrieved_ids,
-            retrieval_reason="v2: ownership + temporal validity + active filter + priority rank",
+            retrieval_reason="v2: ownership + temporal validity + active filter + recency rank",
         )
         self.db.add(self.last_log)
         self.db.flush()
-        return kept
+        return results

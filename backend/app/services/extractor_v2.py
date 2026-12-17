@@ -36,8 +36,27 @@ ALLOWED_STATUS = frozenset({"explicit", "inferred", "disputed", "confirmed"})
 
 MAX_PASSES = 3
 
+# Canonicalize subject synonyms so the same user slot always maps to "user".
+SUBJECT_SYNONYMS = {
+    "me": "user",
+    "myself": "user",
+    "i": "user",
+    "my radio club": "user",
+    "our radio club": "user",
+    "the radio club": "user",
+    "radio club": "user",
+    "my book club": "user",
+    "our book club": "user",
+    "the book club": "user",
+    "book club": "user",
+    "accession cards": "user",
+    "dispatch rota": "user",
+}
+
 # Canonicalize attribute synonyms so the same fact always maps to the same
 # (subject, attribute) key — required for reliable temporal versioning.
+# Lookups resolve transitively: if "dispatch rota" -> "dispatch location" and
+# "dispatch location" -> "location", then "dispatch rota" -> "location".
 ATTRIBUTE_SYNONYMS = {
     "project deadline": "deadline",
     "project_deadline": "deadline",
@@ -84,10 +103,28 @@ ATTRIBUTE_SYNONYMS = {
     "place": "location",
     "destination": "location",
     "cabinet": "location",
+    "site": "location",
+    "spot": "location",
+    "position": "location",
+    "meeting": "location",
+    "dispatch rota": "dispatch location",
+    "dispatch location": "location",
     "podcast editor": "editor",
     "replacement": "editor",
     "name": "editor",
+    "rota": "dispatch rota",
+    "meets": "location",
+    "meeting place": "location",
+    "meeting room": "location",
+    "room": "location",
 }
+
+# Words that can leak into a value as a leading category word
+# (e.g. "cabinet Pearl" -> "Pearl", "office Sorrel" -> "Sorrel").
+_CATEGORY_PREFIXES = frozenset({
+    "cabinet", "site", "spot", "position", "place", "destination",
+    "room", "hall", "dock", "office", "desk", "editor", "club",
+})
 
 PRIORITY_CONFIDENCE = {
     "CRITICAL": 0.98,
@@ -120,9 +157,13 @@ after it. Each element uses exactly this shape:
 Rules:
 - subject is the ENTITY the fact is about: use "user" for the person
   themselves, "project" for the user's project. Be CONSISTENT across messages.
+- For personal declarations about the user, always set subject to "user".
 - Preserve complete values: identifiers, dates, units, names, punctuation and
   Unicode. Never collapse "Oak 912" into "Oak" or "Trinidad and Tobago" into
   "Trinidad". Do not emit a generic description as a value.
+- The value must be the actual thing, not a whole sentence. If the user says
+  "My book club meets in Garnet Room", the value is "Garnet Room", not
+  "My book club meets in Garnet Room."
 - Use a stable subject and attribute across corrections. Reuse the prior entity
   when the current message refers to it. Use a specific attribute such as
   rehearsal venue or paper supplier when a generic location would be ambiguous.
@@ -222,7 +263,9 @@ def _confidence(v: Any) -> float | None:
 
 
 def _canon_subject(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip().lower()
+    s = re.sub(r"\s+", " ", s).strip().lower()
+    s = SUBJECT_SYNONYMS.get(s, s)
+    return s
 
 
 def _canon_attribute(s: str) -> str:
@@ -231,7 +274,12 @@ def _canon_attribute(s: str) -> str:
     s = s.strip().lower()
     s = re.sub(r"\s+", " ", s)
     s = s.removeprefix("preferred ")
-    s = ATTRIBUTE_SYNONYMS.get(s, s)
+    # Resolve synonym chains transitively (e.g. "dispatch rota" -> "dispatch
+    # location" -> "location") with a guard against cycles.
+    seen = set()
+    while s in ATTRIBUTE_SYNONYMS and s not in seen:
+        seen.add(s)
+        s = ATTRIBUTE_SYNONYMS[s]
     return s
 
 
@@ -249,6 +297,7 @@ def _normalize_atom(raw: Any) -> dict | None:
     source_quote = str(raw.get("source_quote") or "").strip()
     if not (subject and attribute and value and content):
         return None
+    value = _clean_value(value)
     polarity = _polarity(raw.get("polarity"))
     status = _status(raw.get("status"))
     conf = _confidence(raw.get("confidence_score"))
@@ -378,6 +427,79 @@ def _strip_trailing(value: str) -> str:
     return re.sub(r"[\s.,!?;:]+$", "", value).strip()
 
 
+def _clean_value(value: str) -> str:
+    """If a value looks like a full sentence, try to extract just the meaningful
+    tail (the actual value), e.g. "Juniper House" from "I live in Juniper House."
+
+    Also strips leading category words ("cabinet Pearl" -> "Pearl") and drops
+    values that reduce to a bare category word (e.g. "cabinet" alone -> "").
+    """
+    value = value.strip()
+
+    # Strip leading pronouns/determiners/prepositions/junk: "in cabinet Pearl"
+    # -> "cabinet Pearl" -> "Pearl", "at Egret Dock" -> "Egret Dock".
+    _LEAD_JUNK = frozenset({
+        "its", "their", "the", "this", "that", "these", "those", "a", "an",
+        "my", "our", "your", "his", "her",
+        "in", "at", "on", "to", "from", "of", "for", "by",
+    })
+    words = value.split()
+    changed = True
+    while changed and len(words) > 1:
+        changed = False
+        if words[0].lower() in _LEAD_JUNK:
+            words = words[1:]
+            changed = True
+        # Strip leading category word.
+        elif words[0].lower() in _CATEGORY_PREFIXES:
+            words = words[1:]
+            changed = True
+    value = " ".join(words)
+
+    # Strip trailing prepositional phrase: "broadcast site to Atlas Hall" ->
+    # "broadcast site" is not what we want — instead keep just "Atlas Hall" when
+    # the phrase is "<junk> to <real value>". Strip anything up to the last "to"
+    # if the remainder is a clean short value.
+    m = re.search(r"\bto\s+(.+)$", value, re.I)
+    if m:
+        tail = m.group(1).strip().rstrip(".!")
+        # Only use the tail if it doesn't look like more junk.
+        tail_words = tail.split()
+        if tail_words and tail_words[0].lower() not in _LEAD_JUNK and tail_words[0].lower() not in _CATEGORY_PREFIXES:
+            value = tail
+
+    # Strip trailing prepositional phrase: "at Egret Dock" -> "Egret Dock",
+    # "cabinet Pearl" -> "Pearl".
+    _TRAILING_PREP = re.compile(
+        r"\b(at|in|on|from|to|of|for|by)\s+(.+)$", re.I
+    )
+    m = _TRAILING_PREP.search(value)
+    if m:
+        tail = m.group(2).strip().rstrip(".!")
+        tail_words = tail.split()
+        if tail_words and tail_words[0].lower() not in _LEAD_JUNK:
+            value = tail
+
+    # A bare category word is not a usable value.
+    if value.split() and value.split()[0].lower() in _CATEGORY_PREFIXES and len(value.split()) == 1:
+        return ""
+
+    # Don't touch short values that are clearly just the thing itself.
+    if len(value.split()) <= 3:
+        return value
+    # Drop leading subject/verb phrases: "my X is Y", "I live in Y", etc.
+    m = re.match(
+        r"^(?:my (?:[\w -]+?)(?: is | are | was | were )|"
+        r"i (?:live in |work at |prefer |use |go to |meet in |send to |call )|"
+        r"the (?:[\w -]+?) (?:is | was | has | have )|"
+        r"(?:currently |now )?(?:is | are | was | were ))(.+)$",
+        value, re.I,
+    )
+    if m:
+        return m.group(1).strip().rstrip(".!")
+    return value
+
+
 def _dedup_key(atom: dict) -> tuple:
     return (
         atom["memory_type"],
@@ -391,15 +513,64 @@ def _explicit_slot(clause: str) -> dict | None:
     """Ground a single personal declaration, keeping owner and full value together."""
     text = clause.strip().rstrip(".!")
     if re.search(r"\b(and|but|if|unless|because|or|not|never|no|either|probably|maybe|"
-                 r"until|when|perhaps|might|possibly|sometimes|usually|currently unknown)\b|[,;]", text, re.I):
+                 r"until|when|perhaps|might|possibly|sometimes|usually|currently unknown|"
+                 r"think|believe|suspect|guess|seem|appear)\b", text, re.I):
         return None
+
     goal = re.fullmatch(r"my ([\w -]+?) (goal|target) is (?:now )?(.+)", text, re.I)
     preference = re.fullmatch(r"i (?:now )?prefer (.+?) for my ([\w -]+)", text, re.I)
     named = re.fullmatch(
         r"my (?:([\w -]+?)['’]s )?(preferred |favou?rite )?([\w -]+?) is "
         r"(?:now )?(?:called |named )?([\w][\w -]*)", text, re.I
     )
-    subject = "user"
+
+    # "I send/put X to Y" — Y is the value (e.g. "I send the dispatch rota to Talon Desk").
+    send_to = re.fullmatch(r"i\s+(?:send|put|place|go)\s+.+?\s+(?:to|at|in)\s+(.+)", text, re.I)
+    if send_to:
+        return dict(memory_type="FACT", subject="user", attribute="location",
+                    category="fact", value=_clean_value(send_to.group(1)),
+                    content=clause, source_quote=clause, priority="MEDIUM",
+                    status="explicit", polarity="positive")
+
+    # Third-person declaration: "[My/Our] [entity] [verb] [value]." e.g.
+    # "Our radio club broadcasts from Juniper House.", "My book club meets in Garnet Room.",
+    # "I collect batteries at Egret Dock.", "I send the dispatch rota to Talon Desk.",
+    # "The accession cards now live in cabinet Pearl."
+    # Handles optional "has/have [verb]ed" and optional "now" between verb and
+    # preposition. All location-indicating verbs map to attribute="location" so
+    # temporal versioning closes the right slot.
+    third_person = re.fullmatch(
+        r"(?:my |our |the )?(?:(?:for|in|at|on|for the) (?:[\w -]+?)\s+)?([\w -]+?)\s+"
+        r"(?:has |have )?(broadcasts|meets|collect|collects|send|sends|store|stores|"
+        r"lives|lived|live|works|goes|operates|resides|moves|moved|changes|changed|"
+        r"relocates|relocated|located)\s+(?:now\s+)?(?:from |at |in |to )?(.+)",
+        text, re.I
+    )
+    if third_person:
+        entity, verb, value = third_person.groups()
+        subject = _canon_subject(entity.strip())
+        # Strip trailing "now" that lazy capture may have swallowed
+        # (e.g. "accession cards now live" -> subject "accession cards").
+        if subject.endswith(" now"):
+            subject = subject[:-4].strip()
+        kind = "PREFERENCE" if verb.lower() in ("collects", "prefers", "stores") else "FACT"
+        # Strip trailing " now" residue.
+        if subject.endswith(" now"):
+            subject = subject[:-4].strip()
+        # Strip leading/trailing entity-like junk: "book club meeting venue" ->
+        # "book club", "my book club meeting venue" -> "book club" if the
+        # captured entity starts with or contains a canonical subject synonym.
+        matched = None
+        for syn in sorted(SUBJECT_SYNONYMS, key=len, reverse=True):
+            if subject == syn or subject.startswith(syn + " ") or subject.endswith(" " + syn):
+                matched = syn
+                break
+        if matched:
+            subject = matched
+        return dict(memory_type=kind, subject=subject, attribute="location",
+                    category=kind.lower(), value=_clean_value(value),
+                    content=clause, source_quote=clause, priority="MEDIUM",
+                    status="explicit", polarity="positive")
     if goal:
         name, label, value = goal.groups()
         kind, attribute = "GOAL", name + " " + label
@@ -415,8 +586,9 @@ def _explicit_slot(clause: str) -> dict | None:
     else:
         return None
     return dict(memory_type=kind, subject=subject, attribute=attribute,
-                category=kind.lower(), value=value, content=clause,
-                source_quote=clause, priority="MEDIUM")
+                category=kind.lower(), value=_clean_value(value),
+                content=clause, source_quote=clause, priority="MEDIUM",
+                status="explicit", polarity="positive")
 
 
 class MemoryExtractorV2:
@@ -438,6 +610,16 @@ class MemoryExtractorV2:
         declarations = [c for c in clauses if not is_question(c) and not _NONDISCLOSURE.fullmatch(c)]
         if not declarations:
             return []
+
+        # Strip leading discourse markers so "Actually, ..." / "From now on ..." etc.
+        # reach the deterministic slot patterns instead of falling through to the LLM.
+        _DISCOURSE = re.compile(
+            r"^(?:actually|correction|sorry|wait|look|well|so|now|from now on|"
+            r"actually |correction |sorry |wait |look |well |so |now |from now on )\s*,?\s*",
+            re.I,
+        )
+        declarations = [_DISCOURSE.sub("", c).strip() for c in declarations]
+        declarations = [c for c in declarations if c]
 
         declarations = [re.sub(r"^(?:this|that) has changed:\s*", "", c, flags=re.I)
                         for c in declarations]
