@@ -28,7 +28,8 @@ def inventory(api):
         tag = entry["name"]
         info = api("show", {"model": tag})
         capabilities = info.get("capabilities") or []
-        remote = bool(info.get("remote_host") or info.get("remote_model")
+        remote = bool(entry.get("remote_host") or entry.get("remote_model")
+                      or info.get("remote_host") or info.get("remote_model")
                       or "cloud" in tag.lower())
         rows.append(dict(tag=tag, digest=entry["digest"], capabilities=capabilities,
                          reader_candidate=bool(entry["digest"] and not remote
@@ -57,6 +58,7 @@ def main():
     print(f"{count} candidate readers. Private inventory saved in local-runs.")
     if not count:
         raise SystemExit("No local completion models confirmed")
+    return result
 
 
 if __name__ == "__main__":

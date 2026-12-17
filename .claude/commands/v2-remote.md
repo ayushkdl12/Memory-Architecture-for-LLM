@@ -11,9 +11,9 @@ From the repository root in PowerShell run each command separately. Use python i
     py -3 evaluation/v2/desktop_check.py
     git status --short --branch
 
-After successful checks inspect the newest local inventory privately. For each installed reader_candidate confirmed to run entirely offline, run sequentially, substituting its exact tag. Skip uncertain or cloud models. Do not download anything.
+After successful checks inspect the newest local inventory privately. Run one batch with one --model argument per verified offline reader_candidate. Substitute exact tags. Readers run sequentially. If a reader fails, check the final counts and retry only incomplete readers after diagnosis. Skip uncertain or cloud models. Do not download anything.
 
-    py -3 -m evaluation.v2.pilot --model "EXACT_LOCAL_TAG"
+    py -3 -m evaluation.v2.pilot --model "FIRST_LOCAL_TAG" --model "SECOND_LOCAL_TAG"
 
 Each completed run must contain six cases with four arms each and a complete marker. Keep incomplete runs separate. This is a frozen-context reader pilot with a known single-slot assumption. Mention flags are diagnostics only. Do not claim end-to-end performance. Check git status again.
 

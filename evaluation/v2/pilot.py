@@ -1,5 +1,6 @@
 """Frozen reader pilot only. Each fixture describes one changing single-valued slot."""
 import argparse
+from http.client import HTTPException
 import hashlib
 import json
 from pathlib import Path
@@ -56,16 +57,36 @@ def read(model, question, context, api=request):
                 prompt_tokens=result.get("prompt_eval_count"), finish="stop")
 
 
+def batch(tags, info, execute):
+    candidates = {m["tag"]: m for m in info["models"] if m["reader_candidate"]}
+    if not tags or any(tag not in candidates for tag in tags):
+        raise SystemExit("All requested tags must be installed local completion models")
+    failures = 0
+    models = list(dict.fromkeys(tags))
+    for i, tag in enumerate(models, 1):
+        print(f"Reader {i}/{len(models)}", flush=True)
+        try:
+            execute(candidates[tag], info)
+        except (RuntimeError, HTTPException, TimeoutError, ConnectionError, json.JSONDecodeError) as exc:
+            failures += 1
+            print(f"Incomplete reader {i} ({type(exc).__name__})", flush=True)
+    print(f"Completed {len(models)-failures}/{len(models)} readers.")
+    if failures:
+        raise SystemExit(1)
+
+
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True)
-    model = parser.parse_args().model
-    preflight()
-    info = inventory(request)
-    candidate = next((m for m in info["models"] if m["tag"] == model
-                      and m["reader_candidate"]), None)
-    if not candidate:
-        raise SystemExit("Choose an installed local completion tag")
+    parser.add_argument("--model", required=True, action="append",
+                        help="Repeat for each verified offline reader")
+    args = parser.parse_args()
+    batch(args.model, preflight(), execute_reader)
+
+
+def execute_reader(candidate, info):
+    model = candidate["tag"]
+    if candidate not in inventory(request)["models"]:
+        raise RuntimeError("Model inventory changed")
     data = DATA.read_bytes()
     cases = [json.loads(line) for line in data.splitlines()]
     pairs = [(row, prepare(row)) for row in cases]
@@ -74,7 +95,7 @@ def run():
                             suffix=".jsonl", delete=False, encoding="utf8") as out:
         def save(record):
             print(json.dumps(record), file=out, flush=True)
-        save(dict(model=candidate, options=OPTIONS, version=info["version"],
+        save(dict(commit=info["commit"], model=candidate, options=OPTIONS, version=info["version"],
                   data_sha256=hashlib.sha256(data).hexdigest(), cases=len(cases)))
         for row, arms in pairs:
             order = list(arms)
@@ -85,6 +106,8 @@ def run():
                 save(dict(case=row["id"], arm=arm, **response,
                           expected_mentioned=row["expected"].casefold() in answer,
                           stale_mentioned=row["stale"].casefold() in answer))
+        if candidate not in inventory(request)["models"]:
+            raise RuntimeError("Model inventory changed")
         save(dict(complete=True))
     print(f"Completed {len(pairs)} cases, four arms per case. Results remain local.")
 
