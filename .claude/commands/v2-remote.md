@@ -24,3 +24,5 @@ Before launching any model, and again after the batch finishes, run this read-on
     py -3 -m evaluation.v2.status
 
 Counts include retries across revisions. Check local headers for revision, model digest and dataset identity before deciding what remains. Check active processes separately. Skip any matching completed or running job. Report counts only. A partial file alone cannot establish whether a reader is running.
+
+For a verified offline Windows inventory, the batch shortcut is `py -3 -m evaluation.v2.desktop_run` from the repository root. Use it instead of the manual batch when all local completion candidates are eligible. It tests first and skips complete matching digests for the same commit, data, options and Ollama version. Review prior revisions separately. Do not run both launchers.
