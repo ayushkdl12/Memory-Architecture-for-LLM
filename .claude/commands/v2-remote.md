@@ -18,3 +18,9 @@ After successful checks inspect the newest local inventory privately. Run one ba
 Each completed run must contain six cases with four arms each and a complete marker. Keep incomplete runs separate. This is a frozen-context reader pilot with a known single-slot assumption. Mention flags are diagnostics only. Do not claim end-to-end performance. Check git status again.
 
 Report only commit SHA, test counts, completed reader count, completed case counts and sanitized blockers. Keep inventory files, machine details, answers and data private. Training requires a separately approved training split and a leakage check against all evaluation sets. Never train on test cases.
+
+Before launching any model, and again after the batch finishes, run this read-only check.
+
+    py -3 -m evaluation.v2.status
+
+Counts include retries across revisions. Check local headers for revision, model digest and dataset identity before deciding what remains. Check active processes separately. Skip any matching completed or running job. Report counts only. A partial file alone cannot establish whether a reader is running.
