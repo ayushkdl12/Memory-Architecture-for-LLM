@@ -32,6 +32,36 @@ def test_validate_30_cases_and_blinded_export(tmp_path: Path):
     assert all("expected" not in row and "stale" not in row for row in pub_rows)
 
 
+def test_quote_provenance_must_match_the_atoms_own_source():
+    import audit_fourarm_150 as audit
+
+    atoms = [
+        {"value": "Alder 101", "quote": "I live in Alder 101"},
+        {"value": "Birch 202", "quote": "I work at Birch 202"},
+    ]
+    turns = ["I live in Alder 101", "I work at Birch 202"]
+
+    def reasons(lines, active=atoms, source=turns):
+        return [m["reason"] for m in audit.verify_quote_lines(lines, active, source)]
+
+    assert reasons(["User lives in Alder 101. [source: I live in Alder 101]"]) == []
+    # a quote that belongs to ANOTHER active atom must fail
+    assert reasons(["User lives in Alder 101. [source: I work at Birch 202]"]) == [
+        "quote_not_from_this_atom"]
+    # claiming no quote while one exists must fail
+    assert reasons(["User lives in Alder 101. [source: source quote unavailable]"]) == [
+        "missing_quote_although_available"]
+    # a quote with no basis in the conversation must fail
+    unsupported = [{"value": "Alder 101", "quote": "I live in Alder 999"}]
+    assert reasons(["User lives in Alder 101. [source: I live in Alder 999]"],
+                   active=unsupported) == ["quote_not_in_source_turns"]
+    # unknown atom text and truly missing quotes are handled explicitly
+    assert reasons(["Nobody said this. [source: x]"]) == [
+        "atom_part_not_in_active_values"]
+    assert reasons(["User likes tea. [source: source quote unavailable]"],
+                   active=[{"value": "tea", "quote": None}], source=[]) == []
+
+
 def test_manifest_identity_blocks_incompatible_resume(tmp_path: Path):
     data = tmp_path / "cases.json"
     data.write_text('[{"id": 1}]')

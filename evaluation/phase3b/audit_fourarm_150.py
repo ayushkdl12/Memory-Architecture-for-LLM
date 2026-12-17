@@ -24,6 +24,50 @@ def normalized(text: str) -> str:
     return " ".join(re.findall(r"\w+", (text or "").casefold()))
 
 
+def verify_quote_lines(body: list[str], active_atoms: list[dict],
+                       turn_texts: list[str]) -> list[dict]:
+    """Check each memory_quotes line against ITS OWN atom, not the quote pool.
+
+    A line is ``{atom text} [source: {atom source_quote}]``. The atoms are
+    identified by the value embedded in the line, and the quote must belong to
+    one of THOSE atoms: a swapped quote from another active atom fails even
+    though it exists somewhere in the context. The quote must also appear
+    verbatim in the source conversation, and "source quote unavailable" is
+    only accepted when the atom truly has no quote.
+    """
+    norm_turns = [normalized(t) for t in turn_texts]
+    mismatches = []
+    for line in body:
+        if " [source: " not in line or not line.endswith("]"):
+            mismatches.append({"reason": "malformed_quote_line", "line": line})
+            continue
+        atom_part, quote_part = line.rsplit(" [source: ", 1)
+        quote_text = quote_part[:-1]
+        atom_norm = normalized(atom_part)
+        matches = [
+            a for a in active_atoms
+            if normalized(a.get("value")) and normalized(a.get("value")) in atom_norm
+        ]
+        if not matches:
+            mismatches.append({"reason": "atom_part_not_in_active_values",
+                               "atom_part": atom_part})
+            continue
+        own_quotes = {a.get("quote") for a in matches if a.get("quote")}
+        if quote_text == "source quote unavailable":
+            if own_quotes:
+                mismatches.append({"reason": "missing_quote_although_available",
+                                   "atom_part": atom_part})
+            continue
+        if quote_text not in own_quotes:
+            mismatches.append({"reason": "quote_not_from_this_atom",
+                               "atom_part": atom_part, "quote": quote_text})
+            continue
+        if not any(normalized(quote_text) in turn for turn in norm_turns):
+            mismatches.append({"reason": "quote_not_in_source_turns",
+                               "quote": quote_text})
+    return mismatches
+
+
 def exact_mcnemar_p(b: int, c: int) -> float:
     n = b + c
     if n == 0:
@@ -69,19 +113,8 @@ def audit() -> dict:
             if lines[0] != "<memory context>" or lines[-1] != "</memory context>":
                 quote_mismatches.append({"id": cid, "reason": "missing_delimiters"})
             else:
-                body = lines[1:-1]
-                active_quotes = {a["quote"] for a in active_atoms if a.get("quote")}
-                active_vals = [normalized(a["value"]) for a in active_atoms]
-                for line in body:
-                    if " [source: " not in line or not line.endswith("]"):
-                        quote_mismatches.append({"id": cid, "reason": "malformed_quote_line", "line": line})
-                        continue
-                    atom_part, quote_part = line.rsplit(" [source: ", 1)
-                    quote_text = quote_part[:-1]
-                    if quote_text != "source quote unavailable" and quote_text not in active_quotes:
-                        quote_mismatches.append({"id": cid, "reason": "quote_not_from_active_atom", "quote": quote_text})
-                    if not any(v and v in normalized(atom_part) for v in active_vals):
-                        quote_mismatches.append({"id": cid, "reason": "atom_part_not_in_active_values", "atom_part": atom_part})
+                for mismatch in verify_quote_lines(lines[1:-1], active_atoms, case["turns"]):
+                    quote_mismatches.append({"id": cid, **mismatch})
 
         # Check stale leakage in structured contexts
         stale = case.get("stale")
