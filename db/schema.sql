@@ -116,6 +116,7 @@ CREATE TABLE memory_atoms (
     valid_from          TIMESTAMPTZ NOT NULL DEFAULT now(),
     valid_until         TIMESTAMPTZ,               -- NULL == currently active
     expires_at          TIMESTAMPTZ,               -- user-set expiry; atom auto-archived after this
+    archived_at         TIMESTAMPTZ,               -- when it entered ARCHIVED; purge grace starts here
 
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()

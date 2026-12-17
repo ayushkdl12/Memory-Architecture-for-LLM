@@ -164,6 +164,9 @@ class MemoryAtom(Base):
     expires_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), index=True
     )
+    # Set when the atom enters ARCHIVED; the purge grace period is measured
+    # from this, never from valid_until (which records fact history).
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

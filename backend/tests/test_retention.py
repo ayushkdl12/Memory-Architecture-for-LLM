@@ -347,19 +347,22 @@ def test_purge_expired_archives_respects_grace_period_and_exemptions(db):
     pinned_archived.valid_until = NOW - timedelta(days=45)
     db.flush()
 
-    purged = purge_expired_archives(db, grace_days=30, now=NOW)
+    purged = purge_expired_archives(db, grace_days=30, now=NOW, allow_when_disabled=True)
     assert purged == [old_archived.memory_id]
     assert db.get(MemoryAtom, old_archived.memory_id) is None
     assert db.get(MemoryAtom, recent_archived.memory_id) is not None
     assert db.get(MemoryAtom, pinned_archived.memory_id) is not None
 
 
-def _old_archived(db, user_id, attribute):
+def _old_archived(db, user_id, attribute, *, valid_until_days=35,
+                  archived_at_days=None):
     atom = _atom(db, user_id, mtype="FACT", priority="MEDIUM",
                  valid_from=NOW - timedelta(days=90), attribute=attribute)
     atom.is_active = False
     atom.retention_status = "ARCHIVED"
-    atom.valid_until = NOW - timedelta(days=35)
+    atom.valid_until = NOW - timedelta(days=valid_until_days)
+    if archived_at_days is not None:
+        atom.archived_at = NOW - timedelta(days=archived_at_days)
     db.flush()
     return atom
 
@@ -378,10 +381,66 @@ def test_purge_expired_archives_is_user_scoped(db):
     mine = _old_archived(db, user.user_id, "mine")
     theirs = _old_archived(db, other.user_id, "theirs")
 
-    purged = purge_expired_archives(db, grace_days=30, now=NOW, user_id=user.user_id)
+    purged = purge_expired_archives(db, grace_days=30, now=NOW,
+                                    user_id=user.user_id, allow_when_disabled=True)
     assert purged == [mine.memory_id]
     assert db.get(MemoryAtom, mine.memory_id) is None
     assert db.get(MemoryAtom, theirs.memory_id) is not None
 
     # The unscoped maintenance path still cleans up everyone.
-    assert purge_expired_archives(db, grace_days=30, now=NOW) == [theirs.memory_id]
+    assert purge_expired_archives(db, grace_days=30, now=NOW,
+                                  allow_when_disabled=True) == [theirs.memory_id]
+
+
+def test_restore_eligibility_only_allows_archived_and_unexpired(db):
+    from app.services.retention import restore_eligibility
+
+    user = get_or_create_demo_user(db)
+    archived = _old_archived(db, user.user_id, "restorable")
+    assert restore_eligibility(archived, NOW) is None
+
+    superseded = _atom(db, user.user_id, mtype="FACT", priority="MEDIUM",
+                       valid_from=NOW - timedelta(days=10), attribute="superseded")
+    superseded.is_active = False
+    superseded.valid_until = NOW - timedelta(days=1)
+    assert "superseded or withdrawn" in restore_eligibility(superseded, NOW)
+
+    expired = _old_archived(db, user.user_id, "expired")
+    expired.expires_at = NOW - timedelta(days=1)
+    assert "expired" in restore_eligibility(expired, NOW)
+
+    future = _old_archived(db, user.user_id, "future_expiry")
+    future.expires_at = NOW + timedelta(days=1)
+    assert restore_eligibility(future, NOW) is None
+
+
+def test_purge_is_disabled_by_default(db, monkeypatch):
+    from app.config import settings
+    from app.services.retention import purge_expired_archives
+
+    user = get_or_create_demo_user(db)
+    old = _old_archived(db, user.user_id, "purge_disabled")
+    monkeypatch.setattr(settings, "retention_purge_enabled", False)
+
+    assert purge_expired_archives(db, grace_days=30, now=NOW) == []
+    assert db.get(MemoryAtom, old.memory_id) is not None
+
+    assert purge_expired_archives(db, grace_days=30, now=NOW,
+                                  allow_when_disabled=True) == [old.memory_id]
+
+
+def test_purge_measures_grace_from_archived_at(db):
+    from app.services.retention import purge_expired_archives
+
+    user = get_or_create_demo_user(db)
+    # Fact history is old, but it was archived only two days ago.
+    recently_archived = _old_archived(db, user.user_id, "recent_archive",
+                                     valid_until_days=90, archived_at_days=2)
+    # Fact history is recent, but it has been archived for 45 days.
+    long_archived = _old_archived(db, user.user_id, "long_archive",
+                                 valid_until_days=1, archived_at_days=45)
+
+    purged = purge_expired_archives(db, grace_days=30, now=NOW,
+                                    allow_when_disabled=True)
+    assert purged == [long_archived.memory_id]
+    assert db.get(MemoryAtom, recently_archived.memory_id) is not None

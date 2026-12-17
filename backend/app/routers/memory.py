@@ -195,9 +195,15 @@ def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
     from datetime import datetime, timezone
 
     row = _owned_atom(db, memory_id)
+    from ..services.retention import restore_eligibility
+
+    refusal = restore_eligibility(row)
+    if refusal:
+        raise HTTPException(status_code=409, detail=refusal)
     row.is_active = True
     row.retention_status = "ACTIVE"
     row.valid_until = None
+    row.archived_at = None
     row.updated_at = datetime.now(timezone.utc)
     row.access_count = (row.access_count or 0) + 1
     try:

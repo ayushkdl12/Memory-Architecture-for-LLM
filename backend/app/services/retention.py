@@ -161,6 +161,7 @@ class RetentionManager:
                 atom.retention_status = "ARCHIVED"
                 atom.is_active = False
                 atom.valid_until = atom.valid_until or now
+                atom.archived_at = atom.archived_at or now
                 self.db.add(atom)
             archived.append(AtomOut.model_validate(atom))
             if not dry_run:
@@ -206,6 +207,7 @@ def expire_due_atoms(db: Session, now: datetime | None = None,
         atom.retention_status = "ARCHIVED"
         atom.is_active = False
         atom.valid_until = atom.valid_until or now
+        atom.archived_at = atom.archived_at or now
         db.add(
             RetentionLog(
                 memory_id=atom.memory_id,
@@ -218,6 +220,27 @@ def expire_due_atoms(db: Session, now: datetime | None = None,
     if due:
         db.flush()
     return expired
+
+
+def restore_eligibility(atom: MemoryAtom, now: datetime | None = None) -> str | None:
+    """Return why an atom must not be reactivated, or None when it may be.
+
+    Only ARCHIVED memories are eligible: superseded/withdrawn versions are
+    historical fact history, and expired memories need a renewed expiry
+    rather than a plain restore.
+    """
+    now = now or datetime.now(timezone.utc)
+    if atom.retention_status == "IGNORED":
+        return "atom was ignored by the user"
+    if not atom.is_active and atom.retention_status != "ARCHIVED":
+        return "superseded or withdrawn atom: create a new memory instead"
+    if atom.expires_at is not None:
+        expires = atom.expires_at
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+        if expires <= now:
+            return "atom has expired: set a new expiry or create a new memory"
+    return None
 
 
 def _age_days(dt: datetime, now: datetime) -> float:
@@ -258,6 +281,7 @@ def auto_archive(db: Session, now: datetime | None = None,
         atom.retention_status = "ARCHIVED"
         atom.is_active = False
         atom.valid_until = atom.valid_until or now
+        atom.archived_at = atom.archived_at or now
         db.add(
             RetentionLog(
                 memory_id=atom.memory_id,
@@ -280,14 +304,22 @@ def purge_expired_archives(
     now: datetime | None = None,
     dry_run: bool = False,
     user_id=None,
+    allow_when_disabled: bool = False,
 ) -> list:
     """Permanently delete ARCHIVED non-exempt atoms past the grace period.
+
+    Permanent deletion is disabled unless ``retention_purge_enabled`` is set
+    (or a test/maintenance caller passes ``allow_when_disabled``). The grace
+    period is measured from ``archived_at``; ``valid_until`` is only a legacy
+    fallback, since it records fact history rather than archival time.
 
     Pass ``user_id`` from any request-scoped caller so a single user's turn
     can never delete another user's memories. Omit it only for maintenance
     paths (startup/offline cleanup) that intentionally span all users.
     """
     now = now or datetime.now(timezone.utc)
+    if not allow_when_disabled and not settings.retention_purge_enabled:
+        return []
     days = settings.retention_purge_grace_days if grace_days is None else grace_days
     if days <= 0:
         return []
@@ -305,7 +337,10 @@ def purge_expired_archives(
 
     purged_ids = []
     for atom in candidates:
-        archived_at = atom.valid_until or atom.updated_at or atom.created_at
+        # Legacy rows archived before archived_at existed fall back to the
+        # historical timestamps; new rows always use the archive timestamp.
+        archived_at = (atom.archived_at or atom.valid_until
+                       or atom.updated_at or atom.created_at)
         if archived_at is None:
             continue
         if archived_at.tzinfo is None:
@@ -394,6 +429,7 @@ def archive_idle_sessions(
             continue
         atom.retention_status = "ARCHIVED"
         atom.is_active = False
+        atom.archived_at = atom.archived_at or now
         db.add(
             RetentionLog(
                 memory_id=atom.memory_id,
