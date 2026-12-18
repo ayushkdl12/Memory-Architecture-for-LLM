@@ -164,3 +164,28 @@ def test_v2_past_valid_until_excluded(db):
     assert row.valid_until == past
     mgr = TemporalManagerV2(db)
     assert mgr._find_active(row.user_id, "user", "language", "FACT") is None
+
+
+@pytest.mark.parametrize("op", ["WITHDRAW", "NEGATE", "EXPIRE", "ADD"])
+def test_selective_same_attribute(db, op):
+    tea = dict(FAST, memory_type="PREFERENCE", attribute="drink", value="tea", operation="APPEND")
+    first, second = _run(db, [tea, dict(tea, value="coffee")])
+    assert _run(db, [dict(tea, operation=op, value="", polarity="negative")])[0].action == "NOOP"
+    _run(db, [dict(tea, operation=op, polarity="negative")])
+    assert not db.get(MemoryAtom, first.memory_id).is_active
+    assert db.get(MemoryAtom, second.memory_id).is_active
+
+
+def test_explicit_target_scoped_to_slot(db):
+    first = _run(db, [FAST])[0]
+    change = dict(FAST, operation="UPDATE", value="Rust", supersedes=str(first.memory_id))
+    assert _run(db, [dict(change, attribute="editor")])[0].action == "NOOP"
+    assert db.get(MemoryAtom, first.memory_id).is_active
+    assert _run(db, [change])[0].closed_memory_id == first.memory_id
+    assert _run(db, [change])[0].action == "NOOP"
+
+
+@pytest.mark.parametrize("op", ["NOOP", "bad-operation", "REINFORCE"])
+def test_no_unintended_insert(db, op):
+    assert _run(db, [dict(FAST, operation=op)])[0].action == "NOOP"
+    assert db.scalar(select(MemoryAtom)) is None

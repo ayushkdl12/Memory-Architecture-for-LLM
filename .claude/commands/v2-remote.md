@@ -26,3 +26,23 @@ Before launching any model, and again after the batch finishes, run this read-on
 Counts include retries across revisions. Check local headers for revision, model digest and dataset identity before deciding what remains. Check active processes separately. Skip any matching completed or running job. Report counts only. A partial file alone cannot establish whether a reader is running.
 
 For a verified offline Windows inventory, the batch shortcut is `py -3 -m evaluation.v2.desktop_run` from the repository root. Use it instead of the manual batch when all local completion candidates are eligible. It tests first and skips complete matching digests for the same commit, data, options and Ollama version. Review prior revisions separately. Do not run both launchers.
+
+## Follow-up for the existing pilot
+
+For the requested model comparison, run the following after syncing the V2 branch.
+Do not repeat the pilot. Keep the results local and report only model tags,
+matched counts and aggregate mention diagnostics to the project owner.
+
+    py -3 -m evaluation.v2.compare --commit 2432464
+
+Each pair counts expected mentions without stale text and any stale mention.
+A zero denominator means unavailable. The tool chooses one run per configuration,
+preferring complete runs, then the most matched cases, then earliest modification
+time. Keep incomplete runs separate from completed runs.
+
+Once the pilot processes stop, validate each confirmed local reader sequentially
+with the following command, substituting the exact installed tag. Skip checks
+already completed for the same code and model. Report failures without relaxing
+the validator. This checks three synthetic scenarios on the replay path only.
+
+    py -3 -m evaluation.v2.local_extractor --model "LOCAL_TAG"
