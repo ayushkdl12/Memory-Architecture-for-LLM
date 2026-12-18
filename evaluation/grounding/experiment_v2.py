@@ -106,8 +106,8 @@ def evaluate(case):
         # V2 extractor
         v2_extractor = MemoryExtractorV2(get_llm())
 
-        # --- Ingest both V1 and V2 atoms for this case ---
-        start = time.perf_counter()
+        # --- V1 Ingestion ---
+        v1_start = time.perf_counter()
         for i, turn in enumerate(turns):
             chat = ChatSession(user_id=uid, title=f"Session {i+1}")
             db.add(chat)
@@ -126,20 +126,46 @@ def evaluate(case):
             v1_candidates = v1_extractor.extract(turn, turn_context)
             TemporalManager(db).process_atoms(uid, chat.session_id, msg.message_id, v1_candidates)
 
-            # V2 extraction and temporal processing
-            v2_candidates = v2_extractor.extract(turn, turn_context)
-            TemporalManagerV2(db).process_atoms(uid, chat.session_id, msg.message_id, v2_candidates)
-
-        v1_ingest = time.perf_counter() - start
+        v1_ingest = time.perf_counter() - v1_start
         db.commit()
-
-        now = datetime.now(timezone.utc)
 
         # Get active V1 atoms (all active, like V1 retrieval)
         v1_active = db.scalars(select(MemoryAtom).where(
             MemoryAtom.user_id == uid,
             MemoryAtom.is_active == True
         )).all()
+
+        # Clear V1 atoms to prevent contamination of V2 retrieval
+        db.execute(_delete(models.MemoryAtom.__table__))
+        db.execute(_delete(models.Message.__table__))
+        db.execute(_delete(models.ChatSession.__table__))
+        db.commit()
+
+        # --- V2 Ingestion (fresh sessions) ---
+        v2_start = time.perf_counter()
+        for i, turn in enumerate(turns):
+            chat = ChatSession(user_id=uid, title=f"Session {i+1}")
+            db.add(chat)
+            db.flush()
+            msg = Message(session_id=chat.session_id, role="user", content=turn)
+            db.add(msg)
+            db.flush()
+
+            # Turn context for extraction (previous turn only)
+            turn_context = ""
+            if i > 0:
+                prev = Message(role="user", content=turns[0])
+                turn_context = f"user: {prev.content}"
+
+            # V2 extraction and temporal processing
+            v2_candidates = v2_extractor.extract(turn, turn_context)
+            TemporalManagerV2(db).process_atoms(uid, chat.session_id, msg.message_id, v2_candidates)
+
+        v2_ingest = time.perf_counter() - v2_start
+        db.commit()
+
+        # Capture "now" AFTER V2 ingestion so V2 atoms' valid_from is not in the future.
+        now = datetime.now(timezone.utc)
 
         # Get active V2 atoms (ownership + temporal validity + retention)
         v2_active = db.scalars(select(MemoryAtom).where(
@@ -162,8 +188,9 @@ def evaluate(case):
 
         # Raw vectors (same for all arms)
         excerpts = [f"Session {i+1}: {t}" for i, t in enumerate(turns)]
+        raw_start = time.perf_counter()
         raw_vectors = np.array(get_llm().embed(excerpts))
-        raw_ingest = time.perf_counter() - start
+        raw_ingest = time.perf_counter() - raw_start
 
         # Arms: S0, S1, S2, S3, S4, S5, S6
         order = ["S0", "S1", "S2", "S3", "S4", "S5", "S6"]
@@ -253,7 +280,7 @@ def evaluate(case):
             id=key, question=question, expected=expected, stale=stale, turns=turns,
             v1_active=[dict(value=a.value, source_quote=a.source_quote) for a in v1_active],
             v2_active=[dict(value=a.value, source_quote=a.source_quote) for a in v2_active],
-            ingestion_seconds=dict(raw=raw_ingest, v1=v1_ingest),
+            ingestion_seconds=dict(raw=raw_ingest, v1=v1_ingest, v2=v2_ingest),
             results=results
         )
 

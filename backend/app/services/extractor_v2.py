@@ -41,6 +41,7 @@ SUBJECT_SYNONYMS = {
     "me": "user",
     "myself": "user",
     "i": "user",
+    "my": "user",
     "my radio club": "user",
     "our radio club": "user",
     "the radio club": "user",
@@ -527,10 +528,12 @@ def _explicit_slot(clause: str) -> dict | None:
     # "I send/put X to Y" — Y is the value (e.g. "I send the dispatch rota to Talon Desk").
     send_to = re.fullmatch(r"i\s+(?:send|put|place|go)\s+.+?\s+(?:to|at|in)\s+(.+)", text, re.I)
     if send_to:
-        return dict(memory_type="FACT", subject="user", attribute="location",
+        return dict(memory_type="FACT", subject="user",
+                    attribute=_canon_attribute("location"),
                     category="fact", value=_clean_value(send_to.group(1)),
                     content=clause, source_quote=clause, priority="MEDIUM",
-                    status="explicit", polarity="positive")
+                    status="explicit", polarity="positive",
+                    confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
 
     # Third-person declaration: "[My/Our] [entity] [verb] [value]." e.g.
     # "Our radio club broadcasts from Juniper House.", "My book club meets in Garnet Room.",
@@ -567,28 +570,55 @@ def _explicit_slot(clause: str) -> dict | None:
                 break
         if matched:
             subject = matched
-        return dict(memory_type=kind, subject=subject, attribute="location",
+        subject = _canon_subject(subject)
+        return dict(memory_type=kind, subject=subject,
+                    attribute=_canon_attribute("location"),
                     category=kind.lower(), value=_clean_value(value),
                     content=clause, source_quote=clause, priority="MEDIUM",
-                    status="explicit", polarity="positive")
+                    status="explicit", polarity="positive",
+                    confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
+    # Anaphoric reference: "The replacement is called Bracken.",
+    # "The new one is Bracken.", etc.
+    anaphoric = re.fullmatch(
+        r"(?:the |this |that )?(?:replacement|new (?:one|thing)|it)\s+is\s+"
+        r"(?:now )?(?:called |named )?([\w][\w -]*)",
+        text, re.I,
+    )
+    if anaphoric:
+        value = _clean_value(anaphoric.group(1))
+        # The anaphoric clause (e.g. "The replacement is called Bracken.") is not
+        # self-contained: "the replacement" has no antecedent in the memory
+        # context. Rebuild content around the canonical attribute so the atom is
+        # usable on its own (e.g. "My editor is called Bracken.").
+        return dict(memory_type="FACT", subject="user",
+                    attribute=_canon_attribute("editor"),
+                    category="fact", value=value,
+                    content=f"My editor is called {value}.",
+                    source_quote=clause, priority="MEDIUM",
+                    status="explicit", polarity="positive",
+                    confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
     if goal:
         name, label, value = goal.groups()
-        kind, attribute = "GOAL", name + " " + label
+        kind, attribute = "GOAL", _canon_attribute(name + " " + label)
     elif preference:
         value, attribute = preference.groups()
+        attribute = _canon_attribute(attribute)
         kind = "PREFERENCE"
     elif named:
         owner, qualifier, attribute, value = named.groups()
+        attribute = _canon_attribute(attribute)
         if not qualifier and not re.fullmatch(r"(?:[A-Z][\w-]*|\d+)(?: (?:[A-Z][\w-]*|\d+))*", value):
             return None
         subject = _canon_subject(owner or "user")
         kind = "PREFERENCE" if qualifier else "FACT"
     else:
         return None
-    return dict(memory_type=kind, subject=subject, attribute=attribute,
+    return dict(memory_type=kind, subject=subject,
+                attribute=_canon_attribute(attribute),
                 category=kind.lower(), value=_clean_value(value),
                 content=clause, source_quote=clause, priority="MEDIUM",
-                status="explicit", polarity="positive")
+                status="explicit", polarity="positive",
+                confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
 
 
 class MemoryExtractorV2:

@@ -106,7 +106,7 @@ class RetrievalEngineV2:
             # V2: min_score is a vector-search filter. With the all-active DB
             # scan, vector similarity is only a tiebreaker — atoms not in the
             # vector store get score 0.0 and must not be dropped by min_score.
-            full_results.append({"atom": atom, "score": score, "use_value": True})
+            full_results.append({"atom": atom, "score": score, "use_value": False})
 
         is_task = any(k in query.lower() for k in TASK_KEYWORDS)
         kept = []

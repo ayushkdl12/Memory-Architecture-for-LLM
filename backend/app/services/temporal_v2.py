@@ -383,6 +383,7 @@ class TemporalManagerV2:
             # A deliberate UPDATE replaces a prior value, so treat the new
             # version as confirmed; otherwise rely on the auto-commit threshold.
             is_confirmed=(operation == "UPDATE")
+            or atom.get("status") == "explicit"
             or atom.get("confidence_score", 0.5)
             >= settings.confidence_auto_commit,
             is_active=True,
