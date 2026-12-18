@@ -25,7 +25,7 @@ d768a98 fix(eval): reproducible run manifest and safe resume in four-arm runner
 c4151b1 fix(eval): instrument real extraction calls instead of inferring from atoms
 bd9c509 feat(config): independent extractor, reader and embedding models
 5f6d4f6 docs: record Phase 7 review, test results, migration and handoff
-4523265 feat(auth): server-side user identity and router-level isolation
+a490b30 feat(auth): server-side user identity and router-level isolation
 ```
 
 ## Status
