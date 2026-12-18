@@ -1,7 +1,7 @@
 """Conservative support checks for optional local model proposals."""
 import re
 
-from .temporal_v2 import Event
+from .replay_v2 import Event
 
 _UNSAFE = re.compile(
     r"\b(?:not|never|no|none|unknown|unsure|undecided|maybe|possibly|probably|"

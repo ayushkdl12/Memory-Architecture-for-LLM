@@ -272,3 +272,25 @@ def test_vector_cache_reuses_embeddings_and_respects_model_version(stubbed_app):
     stub.embedding_cache_key = lambda: "test/version-two"
     send("Third query")
     assert seen.count("A saved turn")==2
+
+
+def test_v2_retract_previous_in_same_session(stubbed_app):
+    app, _ = stubbed_app
+    client = TestClient(app)
+    sid = client.post("/api/sessions", json={"title": "V2 withdrawal"}).json()["session_id"]
+
+    def send(text, session=sid):
+        response = client.post("/api/chat", json={
+            "session_id": session, "text": text, "memory_mode": "architecture_v2",
+        })
+        assert '"type": "done"' in response.text, response.text
+
+    def values():
+        return {row["value"] for row in client.get("/api/memory/atoms?filter=active").json()}
+
+    send("My studio is called Ocean Park.")
+    assert "Ocean Park" in values()
+    send("I retract that.", None)
+    assert "Ocean Park" in values()
+    send("I retract that.")
+    assert "Ocean Park" not in values()

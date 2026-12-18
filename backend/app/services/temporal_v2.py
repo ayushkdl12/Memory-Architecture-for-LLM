@@ -28,6 +28,7 @@ into ``memory_mode == "architecture_v2"``.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import uuid
 from datetime import datetime, timezone
@@ -87,6 +88,26 @@ class TemporalManagerV2:
 
     # -- public API -----------------------------------------------------------
 
+    def withdraw_previous(self, user_id, message, previous_message_id):
+        """Only retract a single personal memory from the preceding user turn."""
+        from .extractor_v2 import is_withdrawal
+
+        if previous_message_id is None or not is_withdrawal(message):
+            return None
+        rows = self.db.scalars(select(MemoryAtom).where(
+            MemoryAtom.user_id == user_id,
+            MemoryAtom.source_message_id == previous_message_id,
+            MemoryAtom.is_active.is_(True),
+        ).limit(2).with_for_update()).all()
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        if row.subject != "user" or row.memory_type not in {"FACT", "PREFERENCE", "GOAL"}:
+            return None
+        self._close_version(row, "withdrawn by user")
+        self.db.flush()
+        return row.memory_id
+
     def process_atoms(
         self,
         user_id: uuid.UUID,
@@ -133,111 +154,73 @@ class TemporalManagerV2:
                 closed_memory_id=None,
             )
 
-        # Explicit supersedes takes precedence: close the named version first.
-        if operation in _CLOSING_OPS and atom.get("supersedes"):
-            closed = self._close_version(user_id, atom["supersedes"], "explicit supersede")
-            if closed is not None:
-                logger.debug(
-                    "V2 closed superseded version %s for %s/%s",
-                    atom["supersedes"], subject, attribute,
-                )
+        def noop():
+            return AtomCreated(memory_id=uuid.uuid4(), action="NOOP", closed_memory_id=None)
 
-        existing = self._find_active(user_id, subject, attribute, mtype)
+        if operation == "NOOP":
+            return noop()
+        if str(atom.get("polarity") or "").strip().lower() == "negative" and operation not in {
+            "WITHDRAW", "EXPIRE"
+        }:
+            operation = "NEGATE"
 
-        # ---- NEGATE / WITHDRAW / EXPIRE: close only, never a positive fact ----
-        if operation == "NEGATE":
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            if not all_active:
-                return AtomCreated(
-                    memory_id=uuid.uuid4(), action="NOOP", closed_memory_id=None
-                )
-            for row in all_active:
-                self._close_version(row, "negated; no positive replacement invented")
+        key = (value or "").strip().casefold()
+        # The shared table permits one active version per attribute. Give each
+        # explicitly accumulated item its own stable, addressable sub-slot.
+        if mtype in {"PREFERENCE", "GOAL"} and operation == "APPEND":
+            if not key:
+                return noop()
+            attribute += "::item:" + hashlib.sha256(key.encode()).hexdigest()
+            atom = dict(atom, attribute=attribute)
+            operation = "ADD"
+
+        active = self._find_all_active(user_id, subject, attribute, mtype)
+        if mtype in {"PREFERENCE", "GOAL"} and operation in {
+            "WITHDRAW", "NEGATE", "EXPIRE", "REINFORCE"
+        }:
+            active += self._find_all_active(user_id, subject, attribute, mtype, items=True)
+        target = atom.get("supersedes")
+        if target is not None:
+            if operation not in _CLOSING_OPS:
+                return noop()
+            active = [row for row in active if str(row.memory_id) == str(target)]
+            if not active:
+                return noop()
+
+        matching = [row for row in active if row.value.strip().casefold() == key]
+        if operation in {"NEGATE", "WITHDRAW", "EXPIRE"}:
+            if key:
+                active = matching
+            elif len({row.value.strip().casefold() for row in active}) > 1:
+                return noop()
+            if not active:
+                return noop()
+            for row in active:
+                self._close_version(row, operation)
             self.db.flush()
-            return AtomCreated(
-                memory_id=all_active[0].memory_id,
-                action="NEGATE",
-                closed_memory_id=all_active[0].memory_id,
-            )
+            return AtomCreated(memory_id=active[0].memory_id, action=operation,
+                               closed_memory_id=active[0].memory_id)
 
-        # A negative-polarity ADD closes the existing slot (like NEGATE) but
-        # never invents a positive replacement. This prevents "[negated]"
-        # duplicates from resurrecting stale values during retrieval.
-        if operation == "ADD" and str(atom.get("polarity") or "").lower() == "negative":
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            if not all_active:
-                return AtomCreated(
-                    memory_id=uuid.uuid4(), action="NOOP", closed_memory_id=None
-                )
-            for row in all_active:
-                self._close_version(row, "negated; no positive replacement invented")
-            self.db.flush()
-            return AtomCreated(
-                memory_id=all_active[0].memory_id,
-                action="NEGATE",
-                closed_memory_id=all_active[0].memory_id,
-            )
-
-        if operation == "WITHDRAW":
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            if not all_active:
-                return AtomCreated(
-                    memory_id=uuid.uuid4(), action="NOOP", closed_memory_id=None
-                )
-            # Withdrawal targets a single unambiguous slot only.
-            for row in all_active:
-                self._close_version(row, "withdrawn by user")
-            self.db.flush()
-            return AtomCreated(
-                memory_id=all_active[0].memory_id,
-                action="WITHDRAW",
-                closed_memory_id=all_active[0].memory_id,
-            )
-
-        if operation == "EXPIRE":
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            if not all_active:
-                return AtomCreated(
-                    memory_id=uuid.uuid4(), action="NOOP", closed_memory_id=None
-                )
-            for row in all_active:
-                self._close_version(row, "expired")
-            self.db.flush()
-            return AtomCreated(
-                memory_id=all_active[0].memory_id,
-                action="EXPIRE",
-                closed_memory_id=all_active[0].memory_id,
-            )
-
-        # ---- ADD / UPDATE / REINFORCE / APPEND -------------------------------
-        if existing is None:
-            # Guard against stale active rows left by V1 or earlier atoms in
-            # this batch that _find_active may not have seen (different
-            # memory_type filter, uncommitted inserts, etc.). Close every
-            # active version for this slot before inserting a new one.
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            if all_active:
-                for row in all_active:
-                    self._close_version(row, "superseded by newer value")
-                row = self._insert_new(
-                    user_id, session_id, source_message_id, atom, effective, "UPDATE"
-                )
-                self.db.flush()
-                return AtomCreated(
-                    memory_id=row.memory_id,
-                    action="UPDATE_NEW",
-                    closed_memory_id=all_active[0].memory_id,
-                )
+        if operation == "REINFORCE" and not matching:
+            return noop()
+        if not active:
+            if mtype in VERSIONED_TYPES and self.db.scalar(select(MemoryAtom.memory_id).where(
+                MemoryAtom.user_id == user_id, MemoryAtom.subject == subject,
+                MemoryAtom.attribute == attribute, MemoryAtom.is_active.is_(True),
+                MemoryAtom.memory_type.in_(VERSIONED_TYPES),
+            )) is not None:
+                # A different type or scheduled row owns this unique key.
+                return noop()
             row = self._insert_new(
                 user_id, session_id, source_message_id, atom, effective, operation
             )
             return AtomCreated(memory_id=row.memory_id, action="ADD")
 
-        same_value = existing.value.strip() == value.strip()
-        same_type = existing.memory_type == mtype
+        existing = (matching or active)[0]
+        same_value = bool(matching)
 
         if operation == "REINFORCE" or (
-            operation == "ADD" and same_value and same_type
+            operation == "ADD" and same_value
         ):
             # Restatement of the same fact: reinforce, no duplicate.
             existing.confidence_score = min(
@@ -252,6 +235,9 @@ class TemporalManagerV2:
                 memory_id=existing.memory_id, action="REINFORCE"
             )
 
+        if operation == "APPEND" and mtype in VERSIONED_TYPES:
+            return noop()
+
         if operation == "UPDATE" or (
             operation == "ADD" and not same_value and mtype in VERSIONED_TYPES
         ):
@@ -259,9 +245,8 @@ class TemporalManagerV2:
             # antecedent. Close ALL stale active versions for this slot so that
             # duplicate extractions don't leave old values alive. Open the new
             # interval at t, atomically.
-            all_active = self._find_all_active(user_id, subject, attribute, mtype)
-            closed_ids = [a.memory_id for a in all_active]
-            for row in all_active:
+            closed_ids = [a.memory_id for a in active]
+            for row in active:
                 self._close_version(row, "superseded by newer value")
             row = self._insert_new(
                 user_id, session_id, source_message_id, atom, effective, "UPDATE"
@@ -287,7 +272,7 @@ class TemporalManagerV2:
         if op is None:
             return "ADD"
         u = str(op).strip().upper()
-        return u if u in _ALL_OPERATIONS else "ADD"
+        return u if u in _ALL_OPERATIONS else "NOOP"
 
     def _effective_time(self, atom: dict) -> datetime:
         """Resolve the effective time for this atom.
@@ -304,7 +289,7 @@ class TemporalManagerV2:
         return self.now
 
     def _find_all_active(
-        self, user_id: uuid.UUID, subject: str, attribute: str, mtype: str
+        self, user_id: uuid.UUID, subject: str, attribute: str, mtype: str, *, items=False
     ) -> list[MemoryAtom]:
         """Return every current active version for a slot.
 
@@ -315,37 +300,23 @@ class TemporalManagerV2:
         stmt = select(MemoryAtom).where(
             MemoryAtom.user_id == user_id,
             MemoryAtom.subject == subject,
-            MemoryAtom.attribute == attribute,
+            (MemoryAtom.attribute.startswith(attribute + "::item:", autoescape=True)
+             if items else MemoryAtom.attribute == attribute),
             MemoryAtom.is_active.is_(True),
             MemoryAtom.valid_from <= self.now,
         )
-        if mtype in ACCUMULATION_TYPES:
-            stmt = stmt.where(MemoryAtom.memory_type == "EVENT")
-        else:
-            stmt = stmt.where(MemoryAtom.memory_type.in_(VERSIONED_TYPES))
+        stmt = stmt.where(MemoryAtom.memory_type == mtype)
         stmt = stmt.where(
             (MemoryAtom.valid_until.is_(None))
             | (MemoryAtom.valid_until > self.now)
         )
         return list(self.db.scalars(stmt))
 
-    def _find_active(
-        self, user_id: uuid.UUID, subject: str, attribute: str, mtype: str
-    ) -> MemoryAtom | None:
-        """Find the single current active version for a slot."""
-        active = self._find_all_active(user_id, subject, attribute, mtype)
-        return active[0] if active else None
+    def _find_active(self, user_id, subject, attribute, mtype):
+        return next(iter(self._find_all_active(user_id, subject, attribute, mtype)), None)
 
-    def _close_version(
-        self, atom: MemoryAtom | uuid.UUID, reason: str
-    ) -> MemoryAtom | None:
-        """Close one active version: ``is_active=False``, ``valid_until=now``."""
-        if isinstance(atom, uuid.UUID):
-            row = self.db.get(MemoryAtom, atom)
-            if row is None:
-                return None
-        else:
-            row = atom
+    def _close_version(self, row: MemoryAtom, reason: str) -> MemoryAtom:
+        """Close a row already selected within the owner and slot."""
         if not row.is_active:
             return row
         row.is_active = False
