@@ -41,3 +41,14 @@ The runner uses four fresh users per case, one transaction rolled back on close 
 | S9 | V2 | V2 | V2 | Neutral punctuation matching S7 byte length |
 
 S4 tests V2 extraction and preserved content using the common renderer. S5 retains V1 candidates, which can lack V2 operation metadata. S6 changes retrieval as well as combining both components. S7–S9 add material only when a supporting quote contains the full value, occurs in a turn and fits all three budgets. Byte matching does not guarantee equal token counts. Check whether actual prompts differ before attributing effects. The six fixtures are development diagnostics.
+
+## 30- and 150-case development comparisons
+
+Use one writer per name. Run from the repository root with local PostgreSQL and Ollama. The flag below selects the dedicated memory_eval_v2 database using the configured local PostgreSQL connection. The application database is never selected for the evaluation.
+
+```powershell
+python -m evaluation.v2.development --name paired01 --use-eval-db
+python -m evaluation.v2.development --name paired01 --report
+```
+
+The first command processes both sets in order. Repeat it to resume the same run. Add --size 30 or --size 150 to select one set. Output stays in the ignored local-runs directory. Each case uses an isolated history and shares a seeded answer across byte-identical prompts within that case. Each extra session links to the preceding message for withdrawal handling, as in the original synthetic protocol. The scorer requires a whole expected phrase and excludes any supplied stale phrase. Missing and withdrawn answers use the fixture's Unknown target. The two sets are separate development benchmarks. Their totals should not be pooled.

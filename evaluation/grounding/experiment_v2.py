@@ -99,6 +99,8 @@ def answer(context, question):
 
 
 def has(text, term):
+    if not term:
+        return False
     return bool(re.search(r"(?<!\w)"+re.escape(term)+r"(?!\w)", text, re.I))
 
 
@@ -120,6 +122,7 @@ def ingest(db, turns, candidates, temporal):
     uid = uuid.uuid4()
     db.add(User(user_id=uid, name="evaluation"))
     db.flush()
+    previous_id = None
     for i, (turn, atoms) in enumerate(zip(turns, candidates, strict=True)):
         chat = ChatSession(user_id=uid, title=f"Session {i+1}")
         db.add(chat)
@@ -127,7 +130,10 @@ def ingest(db, turns, candidates, temporal):
         msg = Message(session_id=chat.session_id, role="user", content=turn)
         db.add(msg)
         db.flush()
-        temporal(db).process_atoms(uid, chat.session_id, msg.message_id, deepcopy(atoms))
+        manager = temporal(db)
+        manager.withdraw_previous(uid, turn, previous_id)
+        previous_id = msg.message_id
+        manager.process_atoms(uid, chat.session_id, msg.message_id, deepcopy(atoms))
     db.flush()
     active = db.scalars(select(MemoryAtom).where(
         MemoryAtom.user_id == uid, MemoryAtom.is_active.is_(True)
@@ -162,8 +168,12 @@ def controls(block, kept, turns):
 
 def evaluate(case):
     from app.database import SessionLocal
-    key, old_turn, new_turn, question, expected, stale = case
-    turns = [old_turn, new_turn]
+    if isinstance(case, dict):
+        key, turns, question = case["id"], case["turns"], case["query"]
+        expected, stale = case["expected"], case.get("stale")
+    else:
+        key, old_turn, new_turn, question, expected, stale = case
+        turns = [old_turn, new_turn]
     llm = get_llm()
     # Every condition gets an independent user. Closing the session rolls back all inserts.
     with SessionLocal() as db:
@@ -209,10 +219,14 @@ def evaluate(case):
         results = {}
         order = list(contexts)
         random.Random(key).shuffle(order)
+        generated = {}
         for arm in order:
             block, retrieval = contexts[arm], costs[arm]
-            reply, first, generation = answer(block, question)
-            results[arm] = dict(answer=reply, correct=has(reply, expected) and not has(reply, stale),
+            # Share one seeded generation only for byte-identical prompts in this case.
+            if block not in generated:
+                generated[block] = (arm, *answer(block, question))
+            source, reply, first, generation = generated[block]
+            results[arm] = dict(generated_by=source, answer=reply, correct=has(reply, expected) and not has(reply, stale),
                 stale_mentioned=has(reply, stale), context=block, injected=has(block, expected),
                 ranked_values=ranks.get(arm, []), raw_ranked=raw.get(arm, []),
                 ttft_seconds=first + retrieval if first is not None else None,

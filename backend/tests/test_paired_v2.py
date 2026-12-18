@@ -39,3 +39,18 @@ def test_paired_isolation_and_controls(monkeypatch):
     assert result["S7"]["context"].endswith("Source: current latest")
     assert result["S8"]["context"].endswith("Value: latest")
     assert len(result["S9"]["context"].encode()) == len(result["S7"]["context"].encode())
+
+
+def test_development_sets_and_withdrawal(monkeypatch):
+    from evaluation.v2.development import load, verify
+    llm = Mock()
+    llm.embed.side_effect = lambda texts: [[1., 0.] for _ in texts]
+    llm.complete_json.return_value = []
+    monkeypatch.setattr(paired, "get_llm", lambda: llm)
+    monkeypatch.setattr(paired, "answer", lambda *_: ("Unknown", 0, 0))
+    for case in [load(30)[18], *load(150)[:3]]:
+        row = paired.evaluate(case)
+        verify(case, row)
+        if case["group"] == "negation":
+            assert not row["v1_active"] and not row["v2_active"]
+        assert len(row["turns"]) == len(case["turns"])
