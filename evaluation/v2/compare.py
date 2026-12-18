@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from .pilot import DATA, ROOT, OPTIONS, prepare
+from .pilot import DATA, ROOT, add_modes, options, prepare, run_folder
 from .status import check
 
 
@@ -25,7 +25,7 @@ def matched(cases, rows, arms):
     return len(common), scores
 
 
-def report(root, data, revision):
+def report(root, data, revision, think=None):
     if root.resolve() != root or not re.fullmatch("[0-9a-f]{7,40}", revision):
         raise ValueError("Expected direct run directory and Git commit prefix")
     cases = [json.loads(line) for line in data.splitlines()]
@@ -40,7 +40,8 @@ def report(root, data, revision):
         try:
             header, *rows = map(json.loads, path.read_text(encoding="utf8").splitlines())
             commit = header["commit"]
-            if not commit.startswith(revision) or header["options"] != OPTIONS:
+            if (not commit.startswith(revision) or header["options"] != options(think)
+                    or header.get("think") != think):
                 continue
             key = (commit, header["version"], header["model"]["tag"], header["model"]["digest"])
             count, scores = matched(cases, rows, arms)
@@ -57,7 +58,9 @@ def report(root, data, revision):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commit", required=True)
-    results = list(report(ROOT / "local-runs", DATA.read_bytes(), parser.parse_args().commit))
+    add_modes(parser)
+    args = parser.parse_args()
+    results = list(report(run_folder(ROOT, args.think), DATA.read_bytes(), args.commit, args.think))
     if not results:
         raise SystemExit("No compatible pilot files for this revision")
     print("Counts per arm are [expected without stale, any stale] on matched cases only.")

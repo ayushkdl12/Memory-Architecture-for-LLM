@@ -26,3 +26,25 @@ class DesktopRunTest(unittest.TestCase):
             path, = root.glob("*.jsonl")
             path.write_bytes(path.read_bytes().splitlines(keepends=True)[0])
             self.assertEqual(remaining(info, root, data), ["a"])
+
+    def test_resume_only_compatible_prefix_and_keep_legacy_separate(self):
+        model = dict(reader_candidate=True, digest="abc", tag="a")
+        info = dict(commit="x", version="1", models=[model], think=False)
+        with TemporaryDirectory() as tmp, patch.object(pilot, "ROOT", Path(tmp).resolve()), \
+                patch.object(pilot, "inventory", return_value=info), \
+                patch.object(pilot, "read", return_value=dict(answer="unknown", finish="stop")) as reader:
+            root = pilot.ROOT / "local-runs"
+            root.mkdir()
+            pilot.execute_reader(model, info)
+            path, = (root/"direct").glob("*.jsonl")
+            prefix = path.read_bytes().splitlines(keepends=True)[:9]
+            path.write_bytes(b"".join(prefix))
+            reader.reset_mock()
+            pilot.execute_reader(model, info)
+            self.assertEqual(reader.call_count, 16)
+            self.assertEqual(path.read_bytes(), b"".join(prefix))
+            pilot.execute_reader(model, info)
+            self.assertEqual(reader.call_count, 16)
+            pilot.execute_reader(model, dict(info, version="other"))
+            self.assertEqual(reader.call_count, 40)
+            self.assertEqual(remaining(info, root, pilot.DATA.read_bytes()), ["a"])

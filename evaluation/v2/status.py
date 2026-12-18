@@ -3,7 +3,7 @@ from collections import Counter
 import hashlib
 import json
 
-from .pilot import DATA, ROOT, prepare
+from .pilot import DATA, ROOT, add_modes, prepare, run_folder
 
 
 def check(path, expected, digest):
@@ -42,9 +42,10 @@ def main():
     cases = [json.loads(line) for line in data.splitlines()]
     expected = {(row["id"], arm) for row in cases for arm in prepare(row)}
     digest = hashlib.sha256(data).hexdigest()
-    root = ROOT / "local-runs"
-    if root.resolve() != root:
-        raise SystemExit("Refusing redirected run directory")
+    import argparse
+    parser = argparse.ArgumentParser()
+    add_modes(parser)
+    root = run_folder(ROOT, parser.parse_args().think)
     counts = Counter(check(path, expected, digest) for path in root.glob("pilot-*.jsonl"))
     print("Pilot file counts (all revisions, including retries)", dict(counts))
 

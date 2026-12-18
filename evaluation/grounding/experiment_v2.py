@@ -9,7 +9,8 @@ Compares S0-S6 arms:
 - S5: V2 temporal resolution only, with comparable V1 formatting
 - S6: Complete V2 preservation and temporal resolution
 
-Uses identical available history, speaker labels, timestamps, session boundaries,
+S7/S8/S9 append source quotes, repeated values or byte-matched neutral padding.
+Uses identical available history, speaker labels, session boundaries,
 question, reader instructions, generation parameters and evidence budget.
 """
 import hashlib
@@ -19,22 +20,21 @@ import random
 import re
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 import numpy as np
 
-# Use V2 evaluation database
-os.environ["DATABASE_URL"] = "postgresql+psycopg2://memory:memory_pass@localhost:5432/memory_eval_v2"
+from copy import deepcopy
+import uuid
+from sqlalchemy import select
+from sqlalchemy.engine import make_url
 
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[1]
 sys.path.insert(0, str(ROOT/"backend"))
-sys.path.insert(0, str(ROOT/"evaluation/synthetic"))
 
-from app.database import SessionLocal
-from app import models
+from app.config import settings
 from app.models import ChatSession, MemoryAtom, Message, User
 from app.services.extractor import MemoryExtractor
 from app.services.extractor_v2 import MemoryExtractorV2
@@ -43,13 +43,26 @@ from app.services.retrieval_v2 import RetrievalEngineV2
 from app.services.temporal import TemporalManager
 from app.services.temporal_v2 import TemporalManagerV2
 from app.services.context import assemble_memory_context
-from app.vectorstore import build_vector_store
 from app.provider import get_llm
-from sqlalchemy import select
-import uuid
-import sys
-sys.path.insert(0, str(ROOT/"evaluation/synthetic"))
-from experiment import IndexedVectors
+
+
+class IndexedVectors:
+    """Per-arm in-memory index. No persistent vector cache or cross-arm candidates."""
+    def __init__(self, atoms, vectors, queries):
+        self.ids = [str(a.memory_id) for a in atoms]
+        self.matrix = np.asarray([vectors[a.content] for a in atoms])
+        self.queries = queries
+
+    def embed(self, texts):
+        return [self.queries[text] for text in texts]
+
+    def query(self, embedding, top_k):
+        if not self.ids:
+            return []
+        scores = self.matrix @ embedding
+        return [dict(memory_id=self.ids[i], score=float(scores[i]))
+                for i in np.argsort(-scores, kind="stable")[:top_k]]
+
 
 MODEL = "llama3.2:3b"
 BUDGET = 768
@@ -58,248 +71,178 @@ BUDGET = 768
 def answer(context, question):
     payload = dict(model=MODEL, stream=True,
                    prompt=f"Use current facts to answer briefly. If unavailable, answer Unknown.\nContext:\n{context}\nQuestion: {question}",
-                   options=dict(temperature=0,seed=42,num_ctx=2048,num_predict=48))
+                   options=dict(temperature=0,seed=42,num_ctx=4096,num_predict=512))
     start = time.perf_counter()
     pieces = []
     first = None
+    finished = False
     with urlopen(Request("http://localhost:11434/api/generate", data=json.dumps(payload).encode(),
                          headers={"Content-Type":"application/json"}),timeout=300) as response:
         for line in response:
             chunk = json.loads(line)
+            if finished:
+                raise RuntimeError("Extra stream records")
+            if chunk.get("done"):
+                if chunk.get("done_reason") != "stop":
+                    raise RuntimeError("Incomplete generation")
+                finished = True
             if chunk.get("error"):
                 raise RuntimeError(chunk["error"])
             if chunk.get("response"):
                 pieces.append(chunk["response"])
                 if first is None:
                     first = time.perf_counter()-start
-    return "".join(pieces).strip(), first, time.perf_counter()-start
+    text = "".join(pieces).strip()
+    if not finished or not text or re.search(r"</?think", text, re.I):
+        raise RuntimeError("Missing or unseparated final answer")
+    return text, first, time.perf_counter()-start
 
 
 def has(text, term):
     return bool(re.search(r"(?<!\w)"+re.escape(term)+r"(?!\w)", text, re.I))
 
 
+# (extractor, temporal policy, retrieval). Use the same candidates for paired arms.
+SWITCHES = {"S3": (1, 1, 1), "S4": (2, 1, 1), "S5": (1, 2, 1), "S6": (2, 2, 2)}
+
+
+def raw_orders(excerpts, scores):
+    chosen = []
+    for i in np.argsort(-scores, kind="stable")[:8]:
+        trial = chosen + [int(i)]
+        if len("\n".join(excerpts[j] for j in trial).encode()) <= BUDGET:
+            chosen = trial
+    return {arm: [excerpts[i] for i in order]
+            for arm, order in (("S1", chosen), ("S2", sorted(chosen)))}
+
+
+def ingest(db, turns, candidates, temporal):
+    uid = uuid.uuid4()
+    db.add(User(user_id=uid, name="evaluation"))
+    db.flush()
+    for i, (turn, atoms) in enumerate(zip(turns, candidates, strict=True)):
+        chat = ChatSession(user_id=uid, title=f"Session {i+1}")
+        db.add(chat)
+        db.flush()
+        msg = Message(session_id=chat.session_id, role="user", content=turn)
+        db.add(msg)
+        db.flush()
+        temporal(db).process_atoms(uid, chat.session_id, msg.message_id, deepcopy(atoms))
+    db.flush()
+    active = db.scalars(select(MemoryAtom).where(
+        MemoryAtom.user_id == uid, MemoryAtom.is_active.is_(True)
+    ).order_by(MemoryAtom.valid_from)).all()
+    return uid, active
+
+
+def pack_memory(items):
+    kept, block = [], ""
+    for item in items:
+        trial, included = assemble_memory_context(kept + [item])
+        if (len(included) == len(kept)+1 and len(trial.encode()) <= BUDGET
+                and "…\n" not in trial):
+            kept.append(item)
+            block = trial
+    return block, kept
+
+
+def controls(block, kept, turns):
+    arms = dict.fromkeys(("S7", "S8", "S9"), block)
+    for item in kept:
+        atom = item["atom"]
+        quote, value = atom.source_quote, atom.value
+        if not quote or not value or value not in quote or not any(quote in t for t in turns):
+            continue
+        extras = ("Source: " + quote, "Value: " + value, "." * len(("Source: " + quote).encode()))
+        if all(len((arms[k]+"\n"+extra).encode()) <= BUDGET for k, extra in zip(arms, extras)):
+            for k, extra in zip(arms, extras):
+                arms[k] += "\n" + extra
+    return arms
+
+
 def evaluate(case):
+    from app.database import SessionLocal
     key, old_turn, new_turn, question, expected, stale = case
     turns = [old_turn, new_turn]
-
+    llm = get_llm()
+    # Every condition gets an independent user. Closing the session rolls back all inserts.
     with SessionLocal() as db:
-        # Clear existing data to ensure a clean state for each case
-        from sqlalchemy import delete as _delete
-        db.execute(_delete(models.MemoryAtom.__table__))
-        db.execute(_delete(models.Message.__table__))
-        db.execute(_delete(models.ChatSession.__table__))
-        db.execute(_delete(models.User.__table__))
-        db.commit()
-
-        # Ensure demo user exists (reuse if another case left it behind)
-        demo_id = uuid.UUID('00000000-0000-0000-0000-000000000001')
-        user = db.scalar(select(User).where(User.user_id == demo_id))
-        if user is None:
-            user = User(user_id=demo_id, name='demo')
-            db.add(user)
-            db.flush()
-        uid = user.user_id
-
-        # V1 extractor
-        v1_extractor = MemoryExtractor(get_llm())
-        # V2 extractor
-        v2_extractor = MemoryExtractorV2(get_llm())
-
-        # --- V1 Ingestion ---
-        v1_start = time.perf_counter()
-        for i, turn in enumerate(turns):
-            chat = ChatSession(user_id=uid, title=f"Session {i+1}")
-            db.add(chat)
-            db.flush()
-            msg = Message(session_id=chat.session_id, role="user", content=turn)
-            db.add(msg)
-            db.flush()
-
-            # Turn context for extraction (previous turn only)
-            turn_context = ""
-            if i > 0:
-                prev = Message(role="user", content=turns[0])
-                turn_context = f"user: {prev.content}"
-
-            # V1 extraction and temporal processing
-            v1_candidates = v1_extractor.extract(turn, turn_context)
-            TemporalManager(db).process_atoms(uid, chat.session_id, msg.message_id, v1_candidates)
-
-        v1_ingest = time.perf_counter() - v1_start
-        db.commit()
-
-        # Get active V1 atoms (all active, like V1 retrieval)
-        v1_active = db.scalars(select(MemoryAtom).where(
-            MemoryAtom.user_id == uid,
-            MemoryAtom.is_active == True
-        )).all()
-
-        # Clear V1 atoms to prevent contamination of V2 retrieval
-        db.execute(_delete(models.MemoryAtom.__table__))
-        db.execute(_delete(models.Message.__table__))
-        db.execute(_delete(models.ChatSession.__table__))
-        db.commit()
-
-        # --- V2 Ingestion (fresh sessions) ---
-        v2_start = time.perf_counter()
-        for i, turn in enumerate(turns):
-            chat = ChatSession(user_id=uid, title=f"Session {i+1}")
-            db.add(chat)
-            db.flush()
-            msg = Message(session_id=chat.session_id, role="user", content=turn)
-            db.add(msg)
-            db.flush()
-
-            # Turn context for extraction (previous turn only)
-            turn_context = ""
-            if i > 0:
-                prev = Message(role="user", content=turns[0])
-                turn_context = f"user: {prev.content}"
-
-            # V2 extraction and temporal processing
-            v2_candidates = v2_extractor.extract(turn, turn_context)
-            TemporalManagerV2(db).process_atoms(uid, chat.session_id, msg.message_id, v2_candidates)
-
-        v2_ingest = time.perf_counter() - v2_start
-        db.commit()
-
-        # Capture "now" AFTER V2 ingestion so V2 atoms' valid_from is not in the future.
-        now = datetime.now(timezone.utc)
-
-        # Get active V2 atoms (ownership + temporal validity + retention)
-        v2_active = db.scalars(select(MemoryAtom).where(
-            MemoryAtom.user_id == uid,
-            MemoryAtom.is_active == True,
-            MemoryAtom.retention_status == "ACTIVE",
-            MemoryAtom.valid_from <= now,
-        ).where(
-            (MemoryAtom.valid_until.is_(None)) | (MemoryAtom.valid_until > now)
-        ).where(
-            (MemoryAtom.expires_at.is_(None)) | (MemoryAtom.expires_at > now)
-        )).all()
-
-        # Build vector embeddings for V1 and V2 atoms
-        v1_texts = list(dict.fromkeys(a.content for a in v1_active))
-        v1_vectors = dict(zip(v1_texts, get_llm().embed(v1_texts))) if v1_texts else {}
-
-        v2_texts = list(dict.fromkeys(a.content for a in v2_active))
-        v2_vectors = dict(zip(v2_texts, get_llm().embed(v2_texts))) if v2_texts else {}
-
-        # Raw vectors (same for all arms)
-        excerpts = [f"Session {i+1}: {t}" for i, t in enumerate(turns)]
-        raw_start = time.perf_counter()
-        raw_vectors = np.array(get_llm().embed(excerpts))
-        raw_ingest = time.perf_counter() - raw_start
-
-        # Arms: S0, S1, S2, S3, S4, S5, S6
-        order = ["S0", "S1", "S2", "S3", "S4", "S5", "S6"]
-        random.Random(key).shuffle(order)
-        results = {}
-
-        for arm in order:
+        candidates, timings, active, contexts, ranks = {}, {}, {}, {"S0": ""}, {}
+        for version, extractor in enumerate((MemoryExtractor, MemoryExtractorV2), 1):
             start = time.perf_counter()
-            ranked = []
-            raw = []
-            block = ""
+            worker = extractor(llm)
+            candidates[version] = [worker.extract(t, f"user: {turns[i-1]}" if i else "")
+                                   for i, t in enumerate(turns)]
+            timings[f"extract_v{version}"] = time.perf_counter()-start
 
-            if arm == "S0":
-                # Question and common reader instructions only
-                block = "Use current facts to answer briefly. If unavailable, answer Unknown."
+        start = time.perf_counter()
+        excerpts = [f"Session {i+1}: {t}" for i, t in enumerate(turns)]
+        vectors = np.asarray(llm.embed(excerpts))
+        timings["raw"] = time.perf_counter()-start
+        start = time.perf_counter()
+        query = llm.embed([question])[0]
+        embedding_time = time.perf_counter()-start
+        start = time.perf_counter()
+        raw = raw_orders(excerpts, vectors @ query)
+        contexts.update({k: "\n".join(v) for k,v in raw.items()})
+        costs = dict.fromkeys(raw, embedding_time + time.perf_counter()-start)
+        costs["S0"] = 0
+        for arm, (extract, temporal, retrieval) in SWITCHES.items():
+            start = time.perf_counter()
+            manager = TemporalManagerV2 if temporal == 2 else TemporalManager
+            uid, atoms = ingest(db, turns, candidates[extract], manager)
+            active[arm] = [dict(value=a.value, source_quote=a.source_quote) for a in atoms]
+            texts = list(dict.fromkeys(a.content for a in atoms))
+            vecs = dict(zip(texts, llm.embed(texts), strict=True)) if texts else {}
+            index = IndexedVectors(atoms, vecs, {question: query})
+            timings[arm] = time.perf_counter()-start
+            start = time.perf_counter()
+            engine = RetrievalEngineV2 if retrieval == 2 else RetrievalEngine
+            items = engine(db, index, index).retrieve(uid, question, top_k=8)
+            ranks[arm] = [r["atom"].value for r in items]
+            contexts[arm], kept = pack_memory(items)
+            costs[arm] = embedding_time + time.perf_counter()-start
+            if arm == "S6":
+                for k, text in controls(contexts[arm], kept, turns).items():
+                    contexts[k], costs[k], ranks[k] = text, costs[arm], ranks[arm]
 
-            elif arm in ("S1", "S2"):
-                # Raw user turns ranked by semantic similarity (S1) or chronological (S2)
-                query_vec = np.array(get_llm().embed([question])[0])
-                if arm == "S1":
-                    raw = [excerpts[i] for i in (raw_vectors @ query_vec).argsort()[::-1][:8]]
-                else:
-                    raw = excerpts  # chronological order
-                block = "\n".join(raw)
-
-            elif arm == "S3":
-                # Frozen V1 structured memory
-                query_vec = get_llm().embed([question])[0]
-                index = IndexedVectors(v1_active, v1_vectors, {question: query_vec})
-                retrieved = RetrievalEngine(db, index, index).retrieve(uid, question)
-                ranked = [r["atom"].value for r in retrieved]
-                block, _ = assemble_memory_context(retrieved)
-
-            elif arm == "S4":
-                # V2 preservation and formatting only (no temporal resolution)
-                query_vec = get_llm().embed([question])[0]
-                index = IndexedVectors(v2_active, v2_vectors, {question: query_vec})
-                retrieved = RetrievalEngine(db, index, index).retrieve(uid, question)
-                ranked = [r["atom"].value for r in retrieved]
-                block, _ = assemble_memory_context(retrieved)
-
-            elif arm == "S5":
-                # V2 temporal resolution only, with comparable V1 formatting
-                # Use V1 extractor's atom format but V2 temporal processing for filtering
-                # We use V2 active atoms (which went through temporal resolution) but
-                # assemble context with V1-style formatting
-                query_vec = get_llm().embed([question])[0]
-                index = IndexedVectors(v2_active, v2_vectors, {question: query_vec})
-                retrieved = RetrievalEngine(db, index, index).retrieve(uid, question)
-                ranked = [r["atom"].value for r in retrieved]
-                block, _ = assemble_memory_context(retrieved)
-
-            elif arm == "S6":
-                # Complete V2 preservation and temporal resolution
-                vs = build_vector_store("numpy", "eval_vectors", get_llm())
-                # Upsert V2 active atoms into the vector store
-                for a in v2_active:
-                    vs.upsert(str(a.memory_id), a.content, {
-                        "memory_type": a.memory_type,
-                        "subject": a.subject,
-                        "attribute": a.attribute,
-                        "priority": a.priority,
-                        "is_active": a.is_active,
-                    })
-                engine = RetrievalEngineV2(db, vs, get_llm())
-                retrieved = engine.retrieve(uid, question, top_k=8)
-                ranked = [r["atom"].value for r in retrieved]
-                block, _ = assemble_memory_context(retrieved)
-
-            block = block.encode()[:BUDGET].decode(errors="ignore")
-            retrieval = time.perf_counter() - start
-
+        results = {}
+        order = list(contexts)
+        random.Random(key).shuffle(order)
+        for arm in order:
+            block, retrieval = contexts[arm], costs[arm]
             reply, first, generation = answer(block, question)
-            results[arm] = dict(
-                answer=reply,
-                correct=has(reply, expected) and not has(reply, stale),
-                stale_mentioned=has(reply, stale),
-                context=block,
-                injected=has(block, expected),
-                ranked_values=ranked,
-                raw_ranked=raw,
+            results[arm] = dict(answer=reply, correct=has(reply, expected) and not has(reply, stale),
+                stale_mentioned=has(reply, stale), context=block, injected=has(block, expected),
+                ranked_values=ranks.get(arm, []), raw_ranked=raw.get(arm, []),
                 ttft_seconds=first + retrieval if first is not None else None,
-                total_seconds=retrieval + generation
-            )
+                total_seconds=retrieval + generation)
 
-        return dict(
-            id=key, question=question, expected=expected, stale=stale, turns=turns,
-            v1_active=[dict(value=a.value, source_quote=a.source_quote) for a in v1_active],
-            v2_active=[dict(value=a.value, source_quote=a.source_quote) for a in v2_active],
-            ingestion_seconds=dict(raw=raw_ingest, v1=v1_ingest, v2=v2_ingest),
-            results=results
-        )
+        return dict(id=key, question=question, expected=expected, stale=stale, turns=turns,
+                    v1_active=active["S3"], v2_active=active["S6"], active_by_arm=active,
+                    switches=SWITCHES, ingestion_seconds=timings, results=results)
 
 
 if __name__ == "__main__":
-    cases = OUT/"cases.json"
-    output = OUT/"results_v2.jsonl"
-    fingerprint = hashlib.sha256(cases.read_bytes()).hexdigest()
-    completed = set()
-    if output.exists():
-        for line in output.read_text().splitlines():
-            row = json.loads(line)
-            if row.get("cases_sha256") != fingerprint:
-                raise ValueError("Cases changed")
-            completed.add(row["id"])
-
-    for case in json.loads(cases.read_text()):
-        if case[0] not in completed:
+    url = make_url(os.environ["DATABASE_URL"])
+    if url.database != "memory_eval_v2" or url.host not in (None, "127.0.0.1", "localhost"):
+        raise SystemExit("Use a dedicated local memory_eval_v2 database")
+    if settings.llm_provider != "ollama" or settings.ollama_base_url not in (
+            "http://localhost:11434", "http://127.0.0.1:11434"):
+        raise SystemExit("Local Ollama required")
+    from tempfile import NamedTemporaryFile
+    import subprocess
+    folder = OUT.parent/"v2"/"local-runs"
+    if folder.resolve() != folder:
+        raise SystemExit("Refusing redirected output")
+    subprocess.run(["git", "check-ignore", "-q", "evaluation/v2/local-runs/probe"],
+                   cwd=ROOT, check=True)
+    folder.mkdir(exist_ok=True)
+    cases = (OUT/"cases.json").read_bytes()
+    with NamedTemporaryFile(mode="w", dir=folder, delete=False, prefix="paired-",
+                            suffix=".jsonl", encoding="utf8") as output:
+        for case in json.loads(cases):
             result = evaluate(case)
-            with output.open("a") as f:
-                print(json.dumps(dict(cases_sha256=fingerprint, **result), default=str), file=f)
+            print(json.dumps(dict(cases_sha256=hashlib.sha256(cases).hexdigest(),
+                                  **result), default=str), file=output, flush=True)
             print(case[0], flush=True)

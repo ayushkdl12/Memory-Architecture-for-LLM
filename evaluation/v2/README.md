@@ -1,0 +1,43 @@
+# Running the correction evaluations
+
+## Frozen four-context reader pilot
+
+Run from the repository root on Windows. Confirm an installed local model and adequate free memory before selecting it. The following commands illustrate two distinct protocols. Substitute tags from the local inventory.
+
+```powershell
+python -m evaluation.v2.pilot --direct --model gemma4:12b
+python -m evaluation.v2.pilot --reasoning --model deepseek-r1:8b
+python -m evaluation.v2.status --direct
+python -m evaluation.v2.compare --direct --commit (git rev-parse HEAD)
+python -m evaluation.v2.compare --reasoning --commit (git rev-parse HEAD)
+```
+
+Omit both switches for the original provider-default 512-token protocol. Direct requests set think=false with 512 output tokens. Reasoning requests set think=true with 2,048 output tokens. Each protocol has its own results directory. The context window remains 4,096 tokens. Only compare readers under the same protocol. A complete file has six cases, four responses per case and a completion marker. A matched case has all four answers. Mention counts track expected values without stale values, and any stale mentions. They are diagnostics on frozen evidence.
+
+Use one writer at a time. Repeat the identical pilot command after resolving an infrastructure failure. It copies the longest compatible prefix to a new file and generates the missing responses. It never selects by answer correctness. If the runner, commit, options, model inventory entry, fixture hash or provider version differs, it starts fresh. The Windows desktop_run module can process remaining candidates sequentially with the same switches. Check all candidate model sizes first.
+
+## Live paired evaluation
+
+This run rebuilds memory. Install the backend dependencies and use a dedicated local PostgreSQL database named `memory_eval_v2`. Set DATABASE_URL explicitly. Use local Ollama with llama3.2:3b and all-minilm installed. From the repository root run the following commands, substituting the actual private output filename.
+
+```sh
+LLM_PROVIDER=ollama OLLAMA_CHAT_MODEL=llama3.2:3b OLLAMA_EMBED_MODEL=all-minilm backend/.venv/bin/python evaluation/grounding/experiment_v2.py
+backend/.venv/bin/python -m evaluation.v2.paired_report evaluation/v2/local-runs/paired-EXAMPLE.jsonl
+```
+
+The runner uses four fresh users per case, one transaction rolled back on close and independent in-memory indexes. Application database initialization may create or upgrade tables. Never use the application database. The evidence allowance is 768 UTF-8 bytes. Raw arms share selected turns. Structured arms share extraction outputs within an extractor version.
+
+| Arm | Extractor | Temporal policy | Retrieval | Added context |
+|---|---|---|---|---|
+| S0 | None | None | None | None |
+| S1 | Raw | None | Similarity | None |
+| S2 | Raw | None | Same turns as S1 in time order | None |
+| S3 | V1 | V1 | V1 | None |
+| S4 | V2 | V1 | V1 | None |
+| S5 | V1 | V2 | V1 | None |
+| S6 | V2 | V2 | V2 | None |
+| S7 | V2 | V2 | V2 | Supporting source quotations |
+| S8 | V2 | V2 | V2 | Repeated values |
+| S9 | V2 | V2 | V2 | Neutral punctuation matching S7 byte length |
+
+S4 tests V2 extraction and preserved content using the common renderer. S5 retains V1 candidates, which can lack V2 operation metadata. S6 changes retrieval as well as combining both components. S7–S9 add material only when a supporting quote contains the full value, occurs in a turn and fits all three budgets. Byte matching does not guarantee equal token counts. Check whether actual prompts differ before attributing effects. The six fixtures are development diagnostics.

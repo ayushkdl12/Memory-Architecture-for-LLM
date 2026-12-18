@@ -1,10 +1,11 @@
 """Run the frozen pilot sequentially on remaining local Windows readers."""
+import argparse
 import hashlib
 import json
 import subprocess
 import sys
 
-from .pilot import DATA, ROOT, OPTIONS, batch, execute_reader, prepare, preflight
+from .pilot import DATA, ROOT, add_modes, batch, execute_reader, options, prepare, preflight, run_folder
 from .status import check
 
 
@@ -18,7 +19,8 @@ def remaining(info, folder, data):
             continue
         with path.open(encoding="utf8") as stream:
             header = json.loads(next(stream))
-        if (header.get("commit") == info["commit"] and header.get("options") == OPTIONS
+        if (header.get("commit") == info["commit"] and header.get("options") == options(info.get("think"))
+                and header.get("think") == info.get("think")
                 and header.get("version") == info["version"]):
             finished.add(header["model"]["digest"])
     tags = []
@@ -36,7 +38,11 @@ def main():
 
     subprocess.run([sys.executable, "-m", "unittest", "discover", "-b", "-s", "evaluation/v2"],
                    check=True)
+    parser = argparse.ArgumentParser()
+    add_modes(parser)
+    args = parser.parse_args()
     info = preflight()
+    info["think"] = args.think
     folder = ROOT / "local-runs"
     with (folder / "desktop.lock").open("a+b") as lock:
         lock.seek(0)
@@ -50,7 +56,10 @@ def main():
                         r"$_.Name -match '^(python(w|[0-9.]*)?|py)\.exe$' -and "
                         "$_.CommandLine -match 'evaluation[./\\\\]v2[./\\\\]pilot' }; "
                         "if ($jobs) {throw 'Pilot already running'}"], check=True)
-        tags = remaining(info, folder, DATA.read_bytes())
+        tags = remaining(info, run_folder(ROOT, args.think), DATA.read_bytes())
+        if args.think is True:
+            tags = [tag for tag in tags if any(m["tag"] == tag and "thinking" in m["capabilities"]
+                                               for m in info["models"])]
         if tags:
             batch(tags, info, execute_reader)
         else:
