@@ -31,3 +31,14 @@ class CompareTest(unittest.TestCase):
             result, = report(root, data, "1234567")
             self.assertEqual(result["matched"], 1)
             self.assertFalse(result["complete"])
+
+    def test_source_selected_from_provenance_without_labels(self):
+        from evaluation.v2.source_check import presentations
+        for line in DATA.read_bytes().splitlines():
+            case = json.loads(line)
+            case.pop("expected")
+            case.pop("stale")
+            original, source = presentations(case)
+            record = json.loads(original[1])
+            self.assertIn(record[-1], source[1])
+            self.assertIn(record[-2], source[1])
