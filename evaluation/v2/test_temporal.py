@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 import unittest
 
-from backend.app.services.temporal_v2 import Event, TimedEvent
+from backend.app.services.replay_v2 import Event, TimedEvent
 from evaluation.v2.evidence import pack_at
 
 

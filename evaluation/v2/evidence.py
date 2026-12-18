@@ -1,7 +1,7 @@
 """V2 evidence serialization for authorized events."""
 import json
 
-from backend.app.services.temporal_v2 import Event, resolve, visible_events
+from backend.app.services.replay_v2 import Event, resolve, visible_events
 
 
 def pack_at(history, owner, single_fields, *, as_of, known_at, budget=768):

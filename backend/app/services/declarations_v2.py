@@ -8,7 +8,7 @@ from datetime import datetime
 import re
 
 from .grounding_v2 import validate, valid_value
-from .temporal_v2 import Event, TimedEvent, _utc
+from .replay_v2 import Event, TimedEvent, _utc
 
 FIELDS = {"preferred editor": "editor", "primary editor": "editor",
           "employer": "employer", "hometown": "hometown",
