@@ -72,6 +72,11 @@ class Settings(BaseSettings):
 
     # --- Memory pipeline ---
     default_user_id: str = "00000000-0000-0000-0000-000000000001"  # demo user UUID
+    # Identity: "demo" keeps the single-user application. "token" requires a
+    # server-held bearer token (AUTH_TOKENS="token:user-uuid,...") - the user
+    # is derived from that secret, never from a request body/query/header id.
+    auth_mode: str = "demo"
+    auth_tokens: str = ""
     default_session_title: str = "New chat"
     retrieval_top_k: int = 8                     # candidates from semantic search
     retrieval_min_score: float = 0.12            # cosine threshold (all-minilm scores run low; 0.35 was too strict)

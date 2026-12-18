@@ -133,14 +133,15 @@ class RetentionManager:
         return "KEEP", f"retention score {s:.2f} >= threshold"
 
     # -- sweep -------------------------------------------------------------------
-    def run_sweep(self, *, dry_run: bool = False) -> tuple[list[AtomOut], list[RetentionLog]]:
+    def run_sweep(self, *, dry_run: bool = False, user_id=None) -> tuple[list[AtomOut], list[RetentionLog]]:
         now = datetime.now(timezone.utc)
-        atoms = self.db.scalars(
-            select(MemoryAtom).where(
-                MemoryAtom.is_active.is_(True),
-                MemoryAtom.retention_status == "ACTIVE",
-            )
-        ).all()
+        stmt = select(MemoryAtom).where(
+            MemoryAtom.is_active.is_(True),
+            MemoryAtom.retention_status == "ACTIVE",
+        )
+        if user_id is not None:
+            stmt = stmt.where(MemoryAtom.user_id == user_id)
+        atoms = self.db.scalars(stmt).all()
 
         archived: list[AtomOut] = []
         logs: list[RetentionLog] = []
@@ -174,9 +175,15 @@ class RetentionManager:
 
         if not dry_run:
             self.db.flush()
-            logs = self.db.scalars(
-                select(RetentionLog).order_by(RetentionLog.created_at.desc())
-            ).all()
+            log_stmt = select(RetentionLog).order_by(RetentionLog.created_at.desc())
+            if user_id is not None:
+                log_stmt = (
+                    select(RetentionLog)
+                    .join(MemoryAtom, RetentionLog.memory_id == MemoryAtom.memory_id)
+                    .where(MemoryAtom.user_id == user_id)
+                    .order_by(RetentionLog.created_at.desc())
+                )
+            logs = self.db.scalars(log_stmt).all()
         return archived, logs
 
 
@@ -446,7 +453,7 @@ def archive_idle_sessions(
     return archivable
 
 
-def reactivate_session_atoms(db: Session, session_id) -> list[MemoryAtom]:
+def reactivate_session_atoms(db: Session, session_id, user_id=None) -> list[MemoryAtom]:
     """Make a session's atoms active again when that session is resumed.
 
     Reverses ``archive_idle_sessions`` for one session: atoms that were
@@ -454,7 +461,7 @@ def reactivate_session_atoms(db: Session, session_id) -> list[MemoryAtom]:
     they participate in retrieval again. Atoms archived by other policies
     (user-set expiry, stale EVENT, low score) stay archived.
     """
-    return _restore_idle_atoms(db, MemoryAtom.session_id == session_id)
+    return _restore_idle_atoms(db, MemoryAtom.session_id == session_id, user_id=user_id)
 
 
 def restore_legacy_idle_facts(db: Session) -> list[MemoryAtom]:
@@ -462,11 +469,11 @@ def restore_legacy_idle_facts(db: Session) -> list[MemoryAtom]:
     return _restore_idle_atoms(db, MemoryAtom.memory_type.in_(["FACT", "PREFERENCE", "GOAL"]))
 
 
-def _restore_idle_atoms(db: Session, scope) -> list[MemoryAtom]:
+def _restore_idle_atoms(db: Session, scope, user_id=None) -> list[MemoryAtom]:
     now = datetime.now(timezone.utc)
     manager = RetentionManager(db)
     candidates = db.scalars(select(MemoryAtom).where(
-        scope, MemoryAtom.user_id == demo_user_id(), MemoryAtom.retention_status == "ARCHIVED",
+        scope, MemoryAtom.user_id == (user_id or demo_user_id()), MemoryAtom.retention_status == "ARCHIVED",
         MemoryAtom.is_active.is_(False), MemoryAtom.valid_until.is_(None),
     ).order_by(MemoryAtom.valid_from.desc(), MemoryAtom.memory_id.desc())).all()
     restored = []

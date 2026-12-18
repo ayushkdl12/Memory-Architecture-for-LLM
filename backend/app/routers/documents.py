@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..demo import get_or_create_demo_user
+from ..auth import current_user_id, get_or_create_user
 from ..models import ChatSession, Document, DocumentChunk, UserSettings
 from ..schemas import DocumentOut, DocumentUploadResult
 from ..services.documents import chunk_text, extract_text, is_supported
@@ -26,12 +26,11 @@ router = APIRouter(prefix="/api/documents", tags=["documents"])
 
 
 @router.get("", response_model=list[DocumentOut])
-def list_documents(db: Session = Depends(get_db)):
-    from ..demo import demo_user_id
-
+def list_documents(db: Session = Depends(get_db),
+                   user_id: uuid.UUID = Depends(current_user_id)):
     rows = db.scalars(
         select(Document)
-        .where(Document.user_id == demo_user_id())
+        .where(Document.user_id == user_id)
         .order_by(Document.created_at.desc())
     ).all()
     return rows
@@ -42,8 +41,9 @@ def upload_document(
     file: UploadFile = File(...),
     session_id: uuid.UUID | None = None,
     db: Session = Depends(get_db),
+    user_id: uuid.UUID = Depends(current_user_id),
 ):
-    user = get_or_create_demo_user(db)
+    user = get_or_create_user(db, user_id)
     filename = file.filename or "document"
     mime = file.content_type or ""
 
@@ -101,11 +101,10 @@ def upload_document(
 
 
 @router.delete("/{doc_id}", status_code=204)
-def delete_document(doc_id: uuid.UUID, db: Session = Depends(get_db)):
-    from ..demo import demo_user_id
-
+def delete_document(doc_id: uuid.UUID, db: Session = Depends(get_db),
+                    user_id: uuid.UUID = Depends(current_user_id)):
     doc = db.get(Document, doc_id)
-    if doc is None or doc.user_id != demo_user_id():
+    if doc is None or doc.user_id != user_id:
         raise HTTPException(404, "Document not found")
     db.delete(doc)
     db.commit()
@@ -118,11 +117,10 @@ class StudyRequest(BaseModel):
 
 
 @router.post("/{doc_id}/study")
-def study(doc_id: uuid.UUID, body: StudyRequest, db: Session = Depends(get_db)):
-    from ..demo import demo_user_id
-
+def study(doc_id: uuid.UUID, body: StudyRequest, db: Session = Depends(get_db),
+          user_id: uuid.UUID = Depends(current_user_id)):
     doc = db.get(Document, doc_id)
-    if doc is None or doc.user_id != demo_user_id():
+    if doc is None or doc.user_id != user_id:
         raise HTTPException(404, "Document not found")
     if body.mode == "ask" and not body.question.strip():
         raise HTTPException(422, "Enter a question")

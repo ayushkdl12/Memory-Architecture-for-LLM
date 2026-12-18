@@ -7,8 +7,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..auth import current_user_id, get_or_create_user
 from ..database import get_db
-from ..demo import demo_user_id
 from ..models import (
     ChatSession,
     FactVersion,
@@ -34,9 +34,9 @@ from ..services.temporal import TemporalManager
 router = APIRouter(prefix="/api/memory", tags=["memory"])
 
 
-def _owned_atom(db: Session, memory_id: uuid.UUID) -> MemoryAtom:
+def _owned_atom(db: Session, memory_id: uuid.UUID, user_id: uuid.UUID) -> MemoryAtom:
     row = db.get(MemoryAtom, memory_id)
-    if row is None or row.user_id != demo_user_id():
+    if row is None or row.user_id != user_id:
         raise HTTPException(status_code=404, detail="Atom not found")
     return row
 
@@ -59,8 +59,8 @@ def _embed(row: MemoryAtom):
 
 
 @router.get("/summary", response_model=DashboardSummary)
-def summary(db: Session = Depends(get_db)):
-    uid = demo_user_id()
+def summary(db: Session = Depends(get_db), user_id: uuid.UUID = Depends(current_user_id)):
+    uid = user_id
     total = db.scalar(
         select(func.count()).select_from(MemoryAtom).where(MemoryAtom.user_id == uid)
     ) or 0
@@ -77,8 +77,18 @@ def summary(db: Session = Depends(get_db)):
     sessions = db.scalar(
         select(func.count()).select_from(ChatSession).where(ChatSession.user_id == uid)
     ) or 0
-    retr = db.scalar(select(func.count()).select_from(RetrievalLog)) or 0
-    retn = db.scalar(select(func.count()).select_from(RetentionLog)) or 0
+    # Logs are owned through their session / memory, so the counts are scoped
+    # by joining instead of counting every user's rows.
+    retr = db.scalar(
+        select(func.count()).select_from(RetrievalLog)
+        .join(ChatSession, RetrievalLog.session_id == ChatSession.session_id)
+        .where(ChatSession.user_id == uid)
+    ) or 0
+    retn = db.scalar(
+        select(func.count()).select_from(RetentionLog)
+        .join(MemoryAtom, RetentionLog.memory_id == MemoryAtom.memory_id)
+        .where(MemoryAtom.user_id == uid)
+    ) or 0
     from datetime import datetime, timedelta, timezone
 
     expiring = db.scalar(
@@ -108,8 +118,9 @@ def list_atoms(
     memory_type: str | None = Query(None),
     priority: str | None = Query(None),
     db: Session = Depends(get_db),
+    user_id: uuid.UUID = Depends(current_user_id),
 ):
-    stmt = select(MemoryAtom).where(MemoryAtom.user_id == demo_user_id())
+    stmt = select(MemoryAtom).where(MemoryAtom.user_id == user_id)
     if filter == "active":
         stmt = stmt.where(MemoryAtom.is_active.is_(True))
     elif filter == "archived":
@@ -127,12 +138,14 @@ def list_atoms(
 
 
 @router.post("/atoms", response_model=AtomOut)
-def create_atom(body: AtomIn, db: Session = Depends(get_db)):
+def create_atom(body: AtomIn, db: Session = Depends(get_db),
+                user_id: uuid.UUID = Depends(current_user_id)):
     """Manually add a memory atom; runs through TemporalManager so versioning
     and the active-uniqueness invariant stay intact."""
+    get_or_create_user(db, user_id)
     tm = TemporalManager(db)
     result = tm.process_atoms(
-        demo_user_id(), session_id=None, source_message_id=None, atoms=[body.model_dump()]
+        user_id, session_id=None, source_message_id=None, atoms=[body.model_dump()]
     )[0]
     row = db.get(MemoryAtom, result.memory_id)
     if result.closed_memory_id:
@@ -147,9 +160,10 @@ def create_atom(body: AtomIn, db: Session = Depends(get_db)):
 
 @router.patch("/atoms/{memory_id}", response_model=AtomOut)
 def update_atom(
-    memory_id: uuid.UUID, body: AtomUpdate, db: Session = Depends(get_db)
+    memory_id: uuid.UUID, body: AtomUpdate, db: Session = Depends(get_db),
+    user_id: uuid.UUID = Depends(current_user_id),
 ):
-    row = _owned_atom(db, memory_id)
+    row = _owned_atom(db, memory_id, user_id)
     data = body.model_dump(exclude_unset=True)
     if any(key in data and data[key] != getattr(row, key)
            for key in ("memory_type", "subject", "attribute", "value", "content")):
@@ -180,8 +194,9 @@ def update_atom(
 
 
 @router.delete("/atoms/{memory_id}", status_code=204)
-def delete_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
-    row = _owned_atom(db, memory_id)
+def delete_atom(memory_id: uuid.UUID, db: Session = Depends(get_db),
+                user_id: uuid.UUID = Depends(current_user_id)):
+    row = _owned_atom(db, memory_id, user_id)
     db.delete(row)
     db.commit()
     from ..provider import get_vector_store
@@ -190,11 +205,12 @@ def delete_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @router.post("/atoms/{memory_id}/restore", response_model=AtomOut)
-def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
+def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db),
+                 user_id: uuid.UUID = Depends(current_user_id)):
     """Re-activate an archived or superseded atom and re-embed it."""
     from datetime import datetime, timezone
 
-    row = _owned_atom(db, memory_id)
+    row = _owned_atom(db, memory_id, user_id)
     from ..services.retention import restore_eligibility
 
     refusal = restore_eligibility(row)
@@ -229,20 +245,24 @@ def restore_atom(memory_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/atoms/{memory_id}/versions", response_model=list[FactVersionOut])
-def atom_versions(memory_id: uuid.UUID, db: Session = Depends(get_db)):
+def atom_versions(memory_id: uuid.UUID, db: Session = Depends(get_db),
+                  user_id: uuid.UUID = Depends(current_user_id)):
+    _owned_atom(db, memory_id, user_id)
     return db.scalars(
         select(FactVersion).where(
+            FactVersion.user_id == user_id,
             (FactVersion.old_memory_id == memory_id)
-            | (FactVersion.new_memory_id == memory_id)
+            | (FactVersion.new_memory_id == memory_id),
         )
     ).all()
 
 
 @router.get("/fact-versions", response_model=list[FactVersionOut])
-def list_fact_versions(db: Session = Depends(get_db)):
+def list_fact_versions(db: Session = Depends(get_db),
+                       user_id: uuid.UUID = Depends(current_user_id)):
     return db.scalars(
         select(FactVersion)
-        .where(FactVersion.user_id == demo_user_id())
+        .where(FactVersion.user_id == user_id)
         .order_by(FactVersion.changed_at.desc())
         .limit(200)
     ).all()
@@ -250,22 +270,31 @@ def list_fact_versions(db: Session = Depends(get_db)):
 
 @router.get("/retrieval-logs", response_model=list[RetrievalLogOut])
 def list_retrieval_logs(
-    limit: int = Query(50, ge=1, le=1000), db: Session = Depends(get_db)
+    limit: int = Query(50, ge=1, le=1000), db: Session = Depends(get_db),
+    user_id: uuid.UUID = Depends(current_user_id),
 ):
     return db.scalars(
-        select(RetrievalLog).order_by(RetrievalLog.created_at.desc()).limit(limit)
+        select(RetrievalLog)
+        .join(ChatSession, RetrievalLog.session_id == ChatSession.session_id)
+        .where(ChatSession.user_id == user_id)
+        .order_by(RetrievalLog.created_at.desc()).limit(limit)
     ).all()
 
 
 @router.get("/retention-logs", response_model=list[RetentionLogOut])
-def list_retention_logs(db: Session = Depends(get_db)):
+def list_retention_logs(db: Session = Depends(get_db),
+                        user_id: uuid.UUID = Depends(current_user_id)):
     return db.scalars(
-        select(RetentionLog).order_by(RetentionLog.created_at.desc()).limit(200)
+        select(RetentionLog)
+        .join(MemoryAtom, RetentionLog.memory_id == MemoryAtom.memory_id)
+        .where(MemoryAtom.user_id == user_id)
+        .order_by(RetentionLog.created_at.desc()).limit(200)
     ).all()
 
 
 @router.post("/retention/sweep", response_model=RetentionSweepResult)
-def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db)):
+def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db),
+                    user_id: uuid.UUID = Depends(current_user_id)):
     from ..config import settings
     from ..provider import get_vector_store
 
@@ -276,10 +305,10 @@ def retention_sweep(body: RetentionSweepRequest, db: Session = Depends(get_db)):
         stale_unused_days=settings.retention_stale_unused_days,
         purge_grace_days=settings.retention_purge_grace_days,
     )
-    archived, logs = mgr.run_sweep(dry_run=body.dry_run)
+    archived, logs = mgr.run_sweep(dry_run=body.dry_run, user_id=user_id)
     purged_ids = purge_expired_archives(
         db, grace_days=settings.retention_purge_grace_days, dry_run=body.dry_run,
-        user_id=demo_user_id(),
+        user_id=user_id,
     )
     if not body.dry_run:
         vs = get_vector_store()

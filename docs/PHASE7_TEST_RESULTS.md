@@ -21,14 +21,14 @@ python -m pytest evaluation/phase3b/test_phase3b.py -q
 
 | Suite | Result |
 |---|---|
-| Backend (`pytest tests/ -q`) | **79 passed, 2 skipped** |
+| Backend (`pytest tests/ -q`) | **91 passed, 2 skipped** |
 | Phase 3B tooling (`pytest evaluation/phase3b/test_phase3b.py -q`) | **9 passed** |
 
 The two skips are ChromaDB-only tests (`chromadb` is not installed on this
 machine); the NumPy vector path runs.
 
 Progression during the phase (each after its fix): 66 → 69 → 70 → 73 → 74 →
-77 → 79 passed.
+77 → 79 → 84 → 91 passed.
 
 ## Coverage of the requested matrices
 
@@ -36,21 +36,21 @@ Progression during the phase (each after its fix): 66 → 69 → 70 → 73 → 7
 
 | # | Item | Status |
 |---:|---|---|
-| 1 | User A creates a memory | Covered by existing tests |
-| 2 | User B cannot retrieve A's memory | Vector query isolation covered; RetrievalEngine filter present but its cross-user case needs auth to exercise end-to-end |
-| 3 | B cannot modify A's memory | Pending (router-level requires auth) |
-| 4 | B cannot delete A's memory | Pending (router-level requires auth) |
-| 5 | B cannot restore A's memory | `_owned_atom` enforces ownership; router-level test pending |
-| 6 | A's retention sweep preserves B | `test_expire_due_atoms_is_user_scoped`, `test_auto_archive_is_user_scoped`, `test_archive_idle_sessions_is_user_scoped`, `test_purge_expired_archives_is_user_scoped` |
-| 7 | A's chat preserves B's archives | Same chat-path scoping; covered at service level |
-| 8 | A cannot read B's retrieval logs | Pending (auth) |
-| 9 | A cannot read B's retention logs | Pending (auth) |
-| 10 | A cannot access B's documents | Pending (auth) |
+| 1 | User A creates a memory | Covered by existing tests; token-derived owner in `create_atom` |
+| 2 | User B cannot retrieve A's memory | `test_query_is_user_scoped_before_top_k`; router lists scoped in `test_sessions_and_documents_are_scoped` and `test_atoms_and_versions_are_listed_only_for_the_token_user` |
+| 3 | B cannot modify A's memory | `test_cross_user_atom_update_delete_and_restore_are_rejected` (PATCH → 404) |
+| 4 | B cannot delete A's memory | Same test (DELETE → 404, row unchanged) |
+| 5 | B cannot restore A's memory | Same test (restore → 404) |
+| 6 | A's retention sweep preserves B | `test_retention_sweep_does_not_touch_another_users_memories` plus the four service-level scoping tests |
+| 7 | A's chat preserves B's archives | Chat passes the token user to every retention pass; covered at service level |
+| 8 | A cannot read B's retrieval logs | `test_logs_are_scoped_through_their_owning_row` |
+| 9 | A cannot read B's retention logs | Same test |
+| 10 | A cannot access B's documents | `test_sessions_and_documents_are_scoped` (list, delete, study → 404) |
 | 11 | Vector retrieval isolated | `test_query_is_user_scoped_before_top_k` |
-| 12 | Session ownership validated | Pending (auth) |
-| 13 | Cross-user source associations rejected | Pending (auth) |
+| 12 | Session ownership validated | `test_sessions_and_documents_are_scoped` (get/rename/delete → 404) |
+| 13 | Cross-user source associations rejected | Upload/check paths compare `doc.user_id`/`session.user_id` with the token user (reviewed; no dedicated cross-user upload test) |
 | 14 | Evaluation users isolated | Phase 3B runner uses an isolated DB |
-| 15 | Auth failures return appropriate responses | Pending (auth) |
+| 15 | Auth failures return appropriate responses | `test_token_is_required_and_client_cannot_choose_the_user` (401 for missing/invalid token, client id ignored) |
 
 ### Memory lifecycle matrix
 

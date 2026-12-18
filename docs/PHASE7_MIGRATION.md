@@ -35,6 +35,8 @@ run the test suite (79 passed, 2 skipped).
 | Variable | Default | Meaning |
 |---|---|---|
 | `RETENTION_PURGE_ENABLED` | `false` | Permanent deletion of archived memories. Off until explicitly enabled. |
+| `AUTH_MODE` | `demo` | `demo` keeps the single-user app; `token` requires a bearer token. |
+| `AUTH_TOKENS` | empty | `token:user-uuid,token2:user-uuid2` server-side map used only in `token` mode. |
 | `OLLAMA_EXTRACTOR_MODEL` | empty → `OLLAMA_CHAT_MODEL` | Model used for memory extraction. |
 | `OLLAMA_READER_MODEL` | empty → `OLLAMA_CHAT_MODEL` | Model used to answer (evaluation runner default). |
 | `OLLAMA_EMBED_MODEL` | `all-minilm` | Unchanged: the single embedding model. |
@@ -46,6 +48,9 @@ run the test suite (79 passed, 2 skipped).
 - `POST /memory/atoms/{id}/restore` now returns **409** for superseded,
   withdrawn, ignored or expired atoms; only eligible archived memories are
   restored.
+- With `AUTH_MODE=token`, every API request needs `Authorization: Bearer ...`;
+  missing/invalid tokens get **401** and ids supplied by the client are ignored.
+  Frontend clients must be updated to send the header.
 
 ## Vector index
 

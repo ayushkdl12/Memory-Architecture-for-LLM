@@ -8,36 +8,38 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from ..auth import current_user_id, get_or_create_user
 from ..database import get_db
-from ..demo import demo_user_id, get_or_create_demo_user
 from ..models import ChatSession, Message
 from ..schemas import ComparisonRequest, MessageOut, SessionCreate, SessionOut
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
 
-def _get_session(db: Session, session_id: uuid.UUID) -> ChatSession:
+def _get_session(db: Session, session_id: uuid.UUID, user_id: uuid.UUID) -> ChatSession:
     sess = db.get(ChatSession, session_id)
-    if sess is None:
+    if sess is None or sess.user_id != user_id:
         raise HTTPException(status_code=404, detail="session not found")
     return sess
 
 
 @router.get("", response_model=list[SessionOut])
-def list_sessions(db: Session = Depends(get_db)):
-    get_or_create_demo_user(db)
+def list_sessions(db: Session = Depends(get_db),
+                  user_id: uuid.UUID = Depends(current_user_id)):
+    get_or_create_user(db, user_id)
     db.commit()
     rows = db.scalars(
         select(ChatSession)
-        .where(ChatSession.user_id == demo_user_id())
+        .where(ChatSession.user_id == user_id)
         .order_by(ChatSession.updated_at.desc())
     ).all()
     return rows
 
 
 @router.post("", response_model=SessionOut)
-def create_session(body: SessionCreate, db: Session = Depends(get_db)):
-    user = get_or_create_demo_user(db)
+def create_session(body: SessionCreate, db: Session = Depends(get_db),
+                   user_id: uuid.UUID = Depends(current_user_id)):
+    user = get_or_create_user(db, user_id)
     sess = ChatSession(user_id=user.user_id, title=body.title or "New chat")
     db.add(sess)
     db.commit()
@@ -46,8 +48,9 @@ def create_session(body: SessionCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/{session_id}", response_model=dict)
-def get_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
-    sess = _get_session(db, session_id)
+def get_session(session_id: uuid.UUID, db: Session = Depends(get_db),
+                user_id: uuid.UUID = Depends(current_user_id)):
+    sess = _get_session(db, session_id, user_id)
     msgs = db.scalars(
         select(Message)
         .where(Message.session_id == session_id)
@@ -60,8 +63,9 @@ def get_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
 
 
 @router.patch("/{session_id}", response_model=SessionOut)
-def rename_session(session_id: uuid.UUID, title: str, db: Session = Depends(get_db)):
-    sess = _get_session(db, session_id)
+def rename_session(session_id: uuid.UUID, title: str, db: Session = Depends(get_db),
+                   user_id: uuid.UUID = Depends(current_user_id)):
+    sess = _get_session(db, session_id, user_id)
     sess.title = title
     db.commit()
     db.refresh(sess)
@@ -69,15 +73,17 @@ def rename_session(session_id: uuid.UUID, title: str, db: Session = Depends(get_
 
 
 @router.delete("/{session_id}", status_code=204)
-def delete_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
-    sess = _get_session(db, session_id)
+def delete_session(session_id: uuid.UUID, db: Session = Depends(get_db),
+                   user_id: uuid.UUID = Depends(current_user_id)):
+    sess = _get_session(db, session_id, user_id)
     db.delete(sess)
     db.commit()
 
 
 @router.post("/{session_id}/touch", status_code=204)
-def touch_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
-    sess = _get_session(db, session_id)
+def touch_session(session_id: uuid.UUID, db: Session = Depends(get_db),
+                  user_id: uuid.UUID = Depends(current_user_id)):
+    sess = _get_session(db, session_id, user_id)
     db.execute(
         update(ChatSession)
         .where(ChatSession.session_id == sess.session_id)
@@ -88,12 +94,13 @@ def touch_session(session_id: uuid.UUID, db: Session = Depends(get_db)):
 
 @router.get("/{session_id}/memory-view")
 def session_memory_view(session_id: uuid.UUID, mode: Literal["none", "vector", "architecture"],
-                        db: Session = Depends(get_db)):
+                        db: Session = Depends(get_db),
+                        user_id: uuid.UUID = Depends(current_user_id)):
     from ..models import ChatMemoryTrace, MemoryAtom, RetrievalLog
     from ..services.chat_memory import session_chunks, atom_item
 
-    session = _get_session(db, session_id)
-    if session.user_id != demo_user_id():
+    session = _get_session(db, session_id, user_id)
+    if session.user_id != user_id:
         raise HTTPException(status_code=404, detail="session not found")
     stored = []
     if mode == "vector":
@@ -120,12 +127,13 @@ def session_memory_view(session_id: uuid.UUID, mode: Literal["none", "vector", "
 
 
 @router.post("/{session_id}/compare")
-def compare_session(session_id: uuid.UUID, body: ComparisonRequest, db: Session = Depends(get_db)):
+def compare_session(session_id: uuid.UUID, body: ComparisonRequest, db: Session = Depends(get_db),
+                    user_id: uuid.UUID = Depends(current_user_id)):
     from ..provider import get_llm
     from ..services.comparison import compare
 
-    session = _get_session(db, session_id)
-    if session.user_id != demo_user_id():
+    session = _get_session(db, session_id, user_id)
+    if session.user_id != user_id:
         raise HTTPException(status_code=404, detail="session not found")
     try:
         return compare(db, session_id, body.question, get_llm())

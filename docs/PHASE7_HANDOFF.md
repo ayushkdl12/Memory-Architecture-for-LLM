@@ -3,8 +3,9 @@
 ## Revisions
 
 - Starting revision: `b1d3e39` (origin/main when the branch was created).
-- Implementation head: `bd9c509` plus the documentation commit on top
-  (`git log --oneline origin/main..codex/phase7-memory-stabilization`).
+- Implementation head: see `git log --oneline origin/main..codex/phase7-memory-stabilization`
+  (earlier `bd9c509` model config, `5f6d4f6` docs, then authentication and
+  its documentation update).
 - Remote branch: `codex/phase7-memory-stabilization` on
   https://github.com/ayushkdl12/Memory-Architecture-for-LLM
 - Pull request: none yet. `gh` is not authenticated on this machine, so the
@@ -23,6 +24,8 @@ d768a98 fix(eval): reproducible run manifest and safe resume in four-arm runner
 1b535a8 fix(audit): verify each quotation against its own atom, not the quote pool
 c4151b1 fix(eval): instrument real extraction calls instead of inferring from atoms
 bd9c509 feat(config): independent extractor, reader and embedding models
+5f6d4f6 docs: record Phase 7 review, test results, migration and handoff
+4523265 feat(auth): server-side user identity and router-level isolation
 ```
 
 ## Status
@@ -41,15 +44,16 @@ bd9c509 feat(config): independent extractor, reader and embedding models
 | Quote provenance | Implemented and verified (value-level; ID-level impossible on legacy traces) |
 | Extraction instrumentation | Implemented and verified |
 | Independent model roles | Implemented and verified |
-| Authentication / user identity | **Pending** (P0 for full multi-user isolation) |
-| Router-level multi-user matrix | Pending (needs auth) |
+| Authentication / user identity | Implemented (`demo` and static-token modes) and verified |
+| Router-level multi-user matrix | 7 dedicated tests executed; see `test_multi_user_router.py` |
 | Frontend build / integration | Pending |
 | Astra independent review | Blocked (external reviewer) |
 
 ## Test evidence
 
-- Backend: 79 passed, 2 skipped (`pytest tests/ -q`).
+- Backend: 91 passed, 2 skipped (`pytest tests/ -q`).
 - Phase 3B tooling: 9 passed.
+- Multi-user router tests: 7 passed (`tests/test_multi_user_router.py`).
 - Details and matrix coverage: `docs/PHASE7_TEST_RESULTS.md`.
 
 ## Independent review instructions
@@ -59,15 +63,15 @@ bd9c509 feat(config): independent extractor, reader and embedding models
 3. Start a disposable PostgreSQL database, apply
    `docs/PHASE7_MIGRATION.md`, and run the suites in
    `docs/PHASE7_TEST_RESULTS.md`.
-4. Focus on: auth still absent; Chroma provider unverified; the value-level
-   quote check on legacy traces; the simulated concurrency test.
+4. Focus on: static-token auth (no login/rotation); Chroma provider unverified;
+   the value-level quote check on legacy traces; the simulated concurrency test.
 5. Do not merge to main until the review gate passes.
 
 ## Known limitations
 
-- No authentication: the API still acts as one demo user. Service-level
-  user scoping is in place, but a full multi-user matrix needs an identity
-  dependency.
+- Authentication is a static server-held token map, not a production login;
+  no token rotation or expiry. Demo mode remains the default and is
+  single-user by design.
 - `chromadb` is not installed here, so the Chroma code path is reviewed but
   not executed.
 - The frontend was not built or tested in this phase.

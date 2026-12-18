@@ -73,6 +73,31 @@ verification, remaining limitation.
   handling.
 - **Test:** `test_restore_eligibility_only_allows_archived_and_unexpired`.
 
+## 7A.7 Server-side user identity (P0)
+
+- **Location:** `app/auth.py`, `config.py` (`auth_mode`, `auth_tokens`) and all
+  routers (`memory`, `sessions`, `documents`, `settings`, `chat`).
+- **Root cause:** every router called `demo_user_id()` directly, so there was
+  no authenticated identity to scope requests by; client-supplied ids could
+  not be trusted and the router-level multi-user matrix could not run.
+- **Fix:** `current_user_id` FastAPI dependency. `demo` mode preserves the
+  single-user app; `token` mode requires `Authorization: Bearer <token>` and
+  maps it to a user UUID from the server-held `AUTH_TOKENS` (constant-time
+  lookup). The identity is never read from the body/query/headers. All routers
+  now depend on it; ownership is checked for atoms, sessions, documents and
+  settings; logs and summaries are scoped through their owning rows; sweep and
+  chat retention passes use the same identity. `get_or_create_user` creates
+  the FK row for a newly seen token. The service-level demo fallbacks stay
+  for maintenance paths only.
+- **Tests:** `test_auth.py` (5) and `test_multi_user_router.py` (7):
+  missing/invalid tokens return 401, a client-supplied `X-User-Id` is ignored,
+  lists are per-user, cross-user PATCH/DELETE/restore/versions return 404,
+  logs/summary are isolated, sessions/documents/settings are private, and a
+  sweep for A leaves B's expired atom active.
+- **Limitation:** token mode is a minimal server-held static token map; there
+  is no password/OAuth flow, token rotation or expiry. It is enough to run the
+  isolation matrix, not a production login system.
+
 ## 7A.8 Concurrent memory updates (P1)
 
 - **Location:** `services/temporal.py`.
@@ -126,11 +151,13 @@ verification, remaining limitation.
 
 ## Open findings (not resolved here)
 
-- **P0 Authentication / user identity:** the API is still single-user
-  (demo user). Multi-user isolation is enforced in services, but there is
-  no authenticated identity dependency yet, so the router-level multi-user
-  matrix cannot be executed.
-- **P1 Retrieval/retention log endpoint isolation:** endpoints are demo-user
-  scoped; no cross-user test exists until auth lands.
-- **P1 Frontend validation:** not run in this phase.
+- **P0 Production authentication:** token mode uses a static server-held map
+  (`AUTH_TOKENS`). There is no password/OAuth login, token rotation, expiry
+  or per-token scoping beyond the mapped UUID. Deployments must supply their
+  own identity provider or extend this dependency.
+- **P1 Frontend validation:** not run in this phase; the frontend also needs
+  to send `Authorization: Bearer ...` when `AUTH_MODE=token`.
+- **P1 RetrievalEngine router case:** the endpoint-level cross-user search
+  request needs a bearer token and an LLM stub; vector query isolation itself
+  is covered by `test_query_is_user_scoped_before_top_k`.
 - **P2 Chroma provider:** unverified locally (dependency absent).

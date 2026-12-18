@@ -3,12 +3,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from fastapi import APIRouter
+import uuid
+
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
 from ..database import SessionLocal
-from ..demo import get_or_create_demo_user
+from ..auth import current_user_id, get_or_create_user
 from ..services.chat_memory import atom_item, vector_context
 from ..models import ChatMemoryTrace, ChatSession, MemoryAtom, Message, UserSettings
 from ..schemas import ChatRequest
@@ -26,11 +28,11 @@ def _sse(obj: dict) -> str:
 
 
 @router.post("")
-def chat(body: ChatRequest) -> StreamingResponse:
+def chat(body: ChatRequest, user_id: uuid.UUID = Depends(current_user_id)) -> StreamingResponse:
     def gen():
         db = SessionLocal()
         try:
-            user = get_or_create_demo_user(db)
+            user = get_or_create_user(db, user_id)
 
             # --- resolve session -------------------------------------------------
             if body.session_id:
@@ -73,7 +75,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
                 from ..provider import get_vector_store as _get_vs
 
                 vs_ = _get_vs()
-                reactivated = reactivate_session_atoms(db, session.session_id)
+                reactivated = reactivate_session_atoms(db, session.session_id, user_id=user.user_id)
                 for row in db.scalars(
                     select(MemoryAtom).where(MemoryAtom.memory_id.in_(
                         [a.memory_id for a in reactivated]))
