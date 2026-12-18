@@ -88,6 +88,26 @@ class TemporalManagerV2:
 
     # -- public API -----------------------------------------------------------
 
+    def withdraw_previous(self, user_id, message, previous_message_id):
+        """Only retract a single personal memory from the preceding user turn."""
+        from .extractor_v2 import is_withdrawal
+
+        if previous_message_id is None or not is_withdrawal(message):
+            return None
+        rows = self.db.scalars(select(MemoryAtom).where(
+            MemoryAtom.user_id == user_id,
+            MemoryAtom.source_message_id == previous_message_id,
+            MemoryAtom.is_active.is_(True),
+        ).limit(2).with_for_update()).all()
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        if row.subject != "user" or row.memory_type not in {"FACT", "PREFERENCE", "GOAL"}:
+            return None
+        self._close_version(row, "withdrawn by user")
+        self.db.flush()
+        return row.memory_id
+
     def process_atoms(
         self,
         user_id: uuid.UUID,
