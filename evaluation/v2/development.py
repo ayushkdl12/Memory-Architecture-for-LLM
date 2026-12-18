@@ -1,6 +1,7 @@
 """Run and audit the two development sets using the paired S0–S9 evaluator."""
 import argparse
 from collections import Counter
+from functools import partial
 import hashlib
 import json
 from pathlib import Path
@@ -12,6 +13,36 @@ ROOT = Path(__file__).resolve().parent
 DATA = {30: ROOT.parent/"phase3"/"untouched_holdout.json",
         150: ROOT.parent/"synthetic"/"test_cases.json"}
 ARMS = tuple(f"S{i}" for i in range(10))
+
+
+EXTRACTION_OPTIONS = dict(num_predict=512, num_ctx=4096, temperature=0, seed=42)
+
+
+class BoundedExtraction:
+    """Keep the application chat payload, with explicit limits and per-version accounting."""
+    def __init__(self, llm):
+        self.llm = llm
+        self.stats = Counter()
+
+    def complete_json(self, prompt, *, schema=None):
+        from app.services.llm import _parse_json
+        self.stats["calls"] += 1
+        try:
+            response = self.llm.http.post("/api/chat", timeout=120, json={
+                "model": self.llm.chat_model, "stream": False, "format": schema or "json",
+                "messages": [{"role": "user", "content": prompt}], "options": EXTRACTION_OPTIONS,
+            })
+            response.raise_for_status()
+            result = response.json()
+            if result.get("done_reason") == "length":
+                self.stats["cutoffs"] += 1
+                raise RuntimeError("Extraction token limit")
+            if not result.get("done") or result.get("done_reason") != "stop":
+                raise RuntimeError("Incomplete extraction")
+            return _parse_json(result["message"]["content"])
+        except Exception:
+            self.stats["failed"] += 1
+            raise
 
 
 def load(size):
@@ -55,6 +86,9 @@ def summary(cases, rows):
         for group in ("all", case["group"]):
             counts = groups.setdefault(group, Counter())
             counts["n"] += 1
+            for version, stats in row.get("extraction_stats", {}).items():
+                for key, value in stats.items():
+                    counts[version+"_"+key] += value
             for arm, result in row["results"].items():
                 counts[arm] += result["correct"]
                 counts["stale_"+arm] += result["stale_mentioned"]
@@ -80,6 +114,9 @@ def display(size, groups):
     print("stale", *(all_rows["stale_"+a] for a in ARMS))
     print("S6 vs vector/V1 wins losses", *(all_rows[k+a] for a in ("S1", "S3")
                                                for k in ("win_", "loss_")))
+    for version in ("v1", "v2"):
+        print(version, "extraction calls / failures / cutoffs",
+              *(all_rows[version+"_"+k] for k in ("calls", "failed", "cutoffs")))
     print("Verified", size, "cases. Reader calls", all_rows["calls"], flush=True)
 
 
@@ -118,6 +155,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", required=True)
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--bounded", action="store_true", help="Seed and limit extraction to 512 tokens")
     parser.add_argument("--use-eval-db", action="store_true", help="Use memory_eval_v2 with the configured local PostgreSQL login")
     parser.add_argument("--size", type=int, choices=DATA, action="append")
     args = parser.parse_args()
@@ -151,6 +189,9 @@ def main():
                        cwd=ROOT.parents[1], check=True)
         identity = dict(commit=info["commit"], ollama=info["version"], models=chosen,
                         seed=42, num_ctx=4096, num_predict=512, evidence_bytes=768)
+        if args.bounded:
+            identity["extraction"] = EXTRACTION_OPTIONS
+            evaluate = partial(evaluate, extraction_factory=BoundedExtraction)
         folder.mkdir(exist_ok=True)
     for size in args.size or DATA:
         dest = folder/str(size)

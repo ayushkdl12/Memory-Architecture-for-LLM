@@ -52,3 +52,5 @@ python -m evaluation.v2.development --name paired01 --report
 ```
 
 The first command processes both sets in order. Repeat it to resume the same run. Add --size 30 or --size 150 to select one set. Output stays in the ignored local-runs directory. Each case uses an isolated history and shares a seeded answer across byte-identical prompts within that case. Each extra session links to the preceding message for withdrawal handling, as in the original synthetic protocol. The scorer requires a whole expected phrase and excludes any supplied stale phrase. Missing and withdrawn answers use the fixture's Unknown target. The two sets are separate development benchmarks. Their totals should not be pooled.
+
+Use --bounded with a fresh run name for both datasets to set the same seed (42), temperature (0), context window (4096) and token cap (512) on both extractors. This also sets a 120-second HTTP timeout for extraction. The application fallback remains active. Discarded truncated JSON counts as an extraction failure and a cutoff. The summary reports these events separately. The denominator still includes affected cases.

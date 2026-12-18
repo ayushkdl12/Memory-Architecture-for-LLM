@@ -54,3 +54,18 @@ def test_development_sets_and_withdrawal(monkeypatch):
         if case["group"] == "negation":
             assert not row["v1_active"] and not row["v2_active"]
         assert len(row["turns"]) == len(case["turns"])
+
+
+def test_bounded_extractor_tracks_failures_without_returning_partial_json():
+    import pytest
+    from evaluation.v2.development import BoundedExtraction
+    llm = Mock()
+    provider = BoundedExtraction(llm)
+    result = llm.http.post.return_value.json
+    result.return_value = dict(done=True, done_reason="length", message={"content": "[]"})
+    with pytest.raises(RuntimeError, match="token limit"):
+        provider.complete_json("input")
+    result.return_value = dict(done=True, done_reason="stop", message={"content": "[]"})
+    assert provider.complete_json("input") == []
+    assert llm.http.post.call_args.kwargs["json"]["options"]["num_predict"] == 512
+    assert provider.stats == {"calls": 2, "cutoffs": 1, "failed": 1}

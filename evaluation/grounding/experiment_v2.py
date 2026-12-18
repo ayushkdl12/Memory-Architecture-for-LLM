@@ -166,7 +166,7 @@ def controls(block, kept, turns):
     return arms
 
 
-def evaluate(case):
+def evaluate(case, *, extraction_factory=None):
     from app.database import SessionLocal
     if isinstance(case, dict):
         key, turns, question = case["id"], case["turns"], case["query"]
@@ -178,11 +178,15 @@ def evaluate(case):
     # Every condition gets an independent user. Closing the session rolls back all inserts.
     with SessionLocal() as db:
         candidates, timings, active, contexts, ranks = {}, {}, {}, {"S0": ""}, {}
+        extraction_stats = {}
         for version, extractor in enumerate((MemoryExtractor, MemoryExtractorV2), 1):
             start = time.perf_counter()
-            worker = extractor(llm)
+            provider = extraction_factory(llm) if extraction_factory else llm
+            worker = extractor(provider)
             candidates[version] = [worker.extract(t, f"user: {turns[i-1]}" if i else "")
                                    for i, t in enumerate(turns)]
+            if extraction_factory:
+                extraction_stats[f"v{version}"] = provider.stats
             timings[f"extract_v{version}"] = time.perf_counter()-start
 
         start = time.perf_counter()
@@ -234,7 +238,7 @@ def evaluate(case):
 
         return dict(id=key, question=question, expected=expected, stale=stale, turns=turns,
                     v1_active=active["S3"], v2_active=active["S6"], active_by_arm=active,
-                    switches=SWITCHES, ingestion_seconds=timings, results=results)
+                    switches=SWITCHES, ingestion_seconds=timings, extraction_stats=extraction_stats, results=results)
 
 
 if __name__ == "__main__":
