@@ -46,7 +46,7 @@ a490b30 feat(auth): server-side user identity and router-level isolation
 | Independent model roles | Implemented and verified |
 | Authentication / user identity | Implemented (`demo` and static-token modes) and verified |
 | Router-level multi-user matrix | 7 dedicated tests executed; see `test_multi_user_router.py` |
-| Frontend build / integration | Pending |
+| Frontend build / integration | Production build verified (12 routes); browser/API integration pending |
 | Astra independent review | Blocked (external reviewer) |
 
 ## Test evidence

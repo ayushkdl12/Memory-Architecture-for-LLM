@@ -23,6 +23,7 @@ python -m pytest evaluation/phase3b/test_phase3b.py -q
 |---|---|
 | Backend (`pytest tests/ -q`) | **91 passed, 2 skipped** |
 | Phase 3B tooling (`pytest evaluation/phase3b/test_phase3b.py -q`) | **9 passed** |
+| Frontend (`npm ci && npm run build`) | **Compiled successfully**, 12/12 static pages generated |
 
 The two skips are ChromaDB-only tests (`chromadb` is not installed on this
 machine); the NumPy vector path runs.
@@ -80,6 +81,6 @@ Progression during the phase (each after its fix): 66 → 69 → 70 → 73 → 7
 
 ## Not run in this phase
 
-- Frontend build/integration tests.
+- Browser/API integration tests (the production build itself passed).
 - Chroma provider tests (dependency not installed).
 - True multi-process concurrency test.

@@ -155,8 +155,9 @@ verification, remaining limitation.
   (`AUTH_TOKENS`). There is no password/OAuth login, token rotation, expiry
   or per-token scoping beyond the mapped UUID. Deployments must supply their
   own identity provider or extend this dependency.
-- **P1 Frontend validation:** not run in this phase; the frontend also needs
-  to send `Authorization: Bearer ...` when `AUTH_MODE=token`.
+- **P1 Frontend API integration:** the Next.js production build compiles and
+  prerenders all 12 routes; no browser/API integration test was run. The
+  frontend also needs to send `Authorization: Bearer ...` when `AUTH_MODE=token`.
 - **P1 RetrievalEngine router case:** the endpoint-level cross-user search
   request needs a bearer token and an LLM stub; vector query isolation itself
   is covered by `test_query_is_user_scoped_before_top_k`.
