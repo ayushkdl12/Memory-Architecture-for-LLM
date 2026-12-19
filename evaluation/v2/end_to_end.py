@@ -73,6 +73,7 @@ def extract(turns, model, v1):
     worker = extractor.MemoryExtractor(model) if v1 else extractor_v2.MemoryExtractorV2(model)
     result = []
     for n, (idx, when, text, context) in enumerate(turns, 1):
+        model.begin_turn(text, module.is_question)
         with patch.object(module, "datetime", clock(when)):
             atoms = worker.extract(text, context)
         if model.failure:

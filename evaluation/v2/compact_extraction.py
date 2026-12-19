@@ -2,6 +2,7 @@
 from collections import Counter
 from hashlib import sha256
 import json
+import re
 
 from .development import EXTRACTION_OPTIONS, save
 
@@ -29,6 +30,21 @@ def schema_for(v2, limit):
                       "additionalProperties": False}}
 
 
+def fully_covered(clauses, rows):
+    """Avoid a duplicate pass only for simple assertions with grounded values."""
+    if len(rows) >= LIMITS[0][0] or len(rows) != len(clauses):
+        return False
+    for clause in clauses:
+        if re.search(r"\b(and|or|but|also|except|instead|plus|while|with)\b|[,\n:]", clause, re.I):
+            return False
+        if len(clause.split()) > 24 or len(re.findall(r"\d+(?:\.\d+)?", clause)) > 1:
+            return False
+        matches = [r for r in rows if r["source_quote"] in clause and r["value"] in r["source_quote"]]
+        if len(matches) != 1:
+            return False
+    return True
+
+
 class ExhaustedExtraction(RuntimeError):
     """Two unusable responses. Preserve prior grounded atoms for this turn."""
 
@@ -41,9 +57,20 @@ class CachedModel:
         self.stats = Counter()
         self.failure = None
 
+    def begin_turn(self, text, is_question):
+        self.pending = [part.strip() for part in re.split(r"(?<=[.!?])\s+|;\s*", text)
+                        if part.strip() and not is_question(part.strip())]
+        self.covered = False
+
     def complete_json(self, prompt, *, schema=None):
+        if getattr(self, "covered", False):
+            self.stats["avoided_passes"] += 1
+            return []
         try:
-            return self._complete(prompt, v2=schema is None)
+            rows = self._complete(prompt, v2=schema is None)
+            if getattr(self, "pending", None) and rows and not self.retry:
+                self.covered = fully_covered(self.pending, rows)
+            return rows
         except ExhaustedExtraction:
             # The application ends this pass and retains only earlier validated facts.
             raise
@@ -59,7 +86,9 @@ class CachedModel:
         path = self.cache / (key + ".cache")
         if path.exists():
             self.stats["reused"] += 1
-            return json.loads(path.read_bytes())
+            saved = json.loads(path.read_bytes())
+            self.retry = saved["retry"]
+            return saved["rows"]
         for limit, tokens in LIMITS:
             schema = schema_for(v2, limit)
             # Replace only the fixed output template, keeping all extraction rules
@@ -104,7 +133,8 @@ class CachedModel:
                 self.stats["recovered"] += 1
             for row in rows:
                 row["content"] = row["source_quote"]
-            save(path, rows)
+            self.retry = limit == 1
+            save(path, dict(rows=rows, retry=self.retry))
             return rows
         self.stats["discarded"] += 1
         raise ExhaustedExtraction("No complete extraction after retry")

@@ -53,3 +53,26 @@ def test_compact_format_keeps_rules_and_message_and_reuses_quote(tmp_path):
     sent = llm.http.post.call_args.kwargs["json"]["messages"][0]["content"]
     assert "verbose" not in sent
     assert sent.endswith("Rules:\nDo not infer.\nCurrent user message: I spent €25.")
+
+
+def test_skip_only_covered_simple_turns_and_reset_between_messages(tmp_path):
+    llm = Mock(chat_model="local")
+    row = dict(memory_type="FACT", subject="user", attribute="city", value="Oslo",
+               source_quote="I live in Oslo.", priority="HIGH")
+    llm.http.post.return_value = response("stop", json.dumps([row]))
+    model = CachedModel(llm, tmp_path)
+    model.begin_turn("I live in Oslo. Where is it?", lambda text: text.endswith("?"))
+    assert model.complete_json("first", schema={})
+    assert model.complete_json("repeat", schema={}) == []
+    assert model.stats["avoided_passes"] == 1 and llm.http.post.call_count == 1
+    model.begin_turn("I live in Oslo. I work in Bergen.", lambda text: False)
+    assert model.complete_json("next", schema={})
+    assert model.complete_json("followup", schema={})
+    assert llm.http.post.call_count == 3
+
+
+def test_keep_passes_for_ambiguous_or_compound_messages():
+    from evaluation.v2.compact_extraction import fully_covered
+    row = dict(value="12", source_quote="12")
+    for text in ("I ran 12 and walked home.", "I ran 12 on May 5.", "I ran 8."):
+        assert not fully_covered([text], [row])

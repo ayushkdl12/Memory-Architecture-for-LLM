@@ -105,3 +105,8 @@ Arm timings include cache reuse, so they measure elapsed replay work and
 cannot be used as independent cold-start latency benchmarks. Compare the
 three versions within this protocol. Historical unrestricted generations
 and the shared-index experiment are separate measurements.
+
+For short, simple declarations, the evaluator skips a redundant follow-up
+generation when each clause already has a matching quoted value. Compound
+sentences, multiple quantities, responses at capacity, and retries retain
+the original follow-up path. The model statistics count avoided passes.
