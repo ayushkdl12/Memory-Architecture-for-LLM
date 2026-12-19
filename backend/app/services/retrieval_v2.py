@@ -35,6 +35,12 @@ what which who where when how many much why most currently now recently
 """.split())
 
 
+AGGREGATE_QUERY = re.compile(
+    r"\b(?:how many|how much|total|combined|altogether|difference|compare|"
+    r"average|sum|left|remaining|more than|less than)\b", re.I
+)
+
+
 def _terms(text):
     words = re.findall(r"\w+", text.casefold())
     return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
@@ -59,8 +65,7 @@ def _rank(items, query, now, top_k):
         -_recency(r["atom"], now),
         r["atom"].content,
     ))
-    if not re.search(r"\b(?:total|compare|difference|combined|how many|how much|altogether)\b",
-                     query, re.I):
+    if not AGGREGATE_QUERY.search(query):
         return ranked
     # Reserve early evidence space for complementary parts of a comparison.
     # Only promote candidates with an actual term match, never bypass rules.

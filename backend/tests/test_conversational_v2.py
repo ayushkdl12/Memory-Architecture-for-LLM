@@ -81,3 +81,35 @@ def test_temporal_opening_and_object_move_are_events():
         assert atom["memory_type"] == "EVENT" and atom["source_quote"] == text
     assert not reader.extract("When I visited Quito, what did I buy?", "")
     assert reader.extract("I moved to Oslo.", "")[0]["attribute"] == "location"
+
+
+def test_average_retrieves_complementary_session_before_duplicate():
+    from types import SimpleNamespace
+    from app.services.retrieval_v2 import _rank
+
+    now = datetime.now(timezone.utc)
+    items = [
+        dict(score=score, atom=SimpleNamespace(
+            content=text, session_id=sid, valid_from=now, is_confirmed=True,
+            memory_type="EVENT", priority="MEDIUM", subject="user"
+        ))
+        for score, sid, text in [
+            (0.93, 1, "The climbing lesson fee was $20."),
+            (0.90, 1, "I paid the climbing lesson fee yesterday."),
+            (0.85, 2, "The climbing lesson fee was $30."),
+        ]
+    ]
+    query = "What was my average climbing lesson fee?"
+    selected = _rank(items, query, now, 2)[:2]
+    assert [item["atom"].session_id for item in selected] == [1, 2]
+    block, _ = assemble_v2_context(selected, query, byte_budget=768)
+    assert "Combine distinct" in block and "$30" in block
+
+
+def test_short_completed_action_survives_without_model_support():
+    text = "I finished the mural."
+    atoms = MemoryExtractorV2(None, max_passes=0).extract(text, "")
+    assert [a["source_quote"] for a in atoms] == [text]
+    for text in ("I might finish the mural.", "I was thinking about it.",
+                 "I wanted to paint.", "I finished it."):
+        assert MemoryExtractorV2(None, max_passes=0).extract(text, "") == []

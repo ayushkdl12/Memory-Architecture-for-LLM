@@ -641,7 +641,15 @@ def _personal_report(text: str) -> dict | None:
     """
     if not re.search(r"\b(?:I|my|we|our|me)\b", text, re.I):
         return None
-    if (len(text.split()) < 7 and not re.search(r"\d", text)) or len(text) > 600:
+    # Short statements can name durable outcomes. Require an explicit actor,
+    # completed action and object instead of accepting vague acknowledgements.
+    completed = re.fullmatch(
+        r"(?:I|we) (?:finished|completed|built|bought|sold|visited|attended|"
+        r"joined|started|adopted|won|read|wrote|published) "
+        r"(?:(?:the|a|an|my|our) )?(?!(?:it|that|this|them|one)\b)[\w-]+(?: [\w-]+)*[.!]?",
+        text, re.I
+    )
+    if len(text) > 600 or (len(text.split()) < 7 and not completed and not re.search(r"\d", text)):
         return None
     if re.search(
         r"\b(?:if|unless|maybe|might|possibly|perhaps|would|should|could|"
@@ -652,7 +660,7 @@ def _personal_report(text: str) -> dict | None:
     ):
         return None
     # Exclude requests and conversational filler without a reported state/action.
-    if not re.search(
+    if not completed and not re.search(
         r"\b(?:i|we)['’](?:ve|m|re)\b|\b(?:was|were|is|are|am|have|has|had|"
         r"got|took|went|bought|paid|spent|cost|ran|saw|made|won|lost|"
         r"read|wrote|met|gave|keep|kept|own|use|live|work|\w{3,}ed)\b", text, re.I
