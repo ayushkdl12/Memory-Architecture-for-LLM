@@ -32,16 +32,25 @@ def schema_for(v2, limit):
 
 def fully_covered(clauses, rows):
     """Avoid a duplicate pass only for simple assertions with grounded values."""
-    if len(rows) >= LIMITS[0][0] or len(rows) != len(clauses):
+    if not rows or len(rows) >= LIMITS[0][0] or len(rows) != len(clauses):
         return False
     for clause in clauses:
         if re.search(r"\b(and|or|but|also|except|instead|plus|while|with)\b|[,\n:]", clause, re.I):
             return False
         if len(clause.split()) > 24 or len(re.findall(r"\d+(?:\.\d+)?", clause)) > 1:
             return False
-        matches = [r for r in rows if r["source_quote"] in clause and r["value"] in r["source_quote"]]
-        if len(matches) != 1:
+    matched = set()
+    for row in rows:
+        quote, value = row["source_quote"].strip(), row["value"].strip()
+        if not quote or not value:
             return False
+        pattern = r"(?<!\w)" + re.escape(value) + r"(?!\w)"
+        if not re.search(pattern, quote):
+            return False
+        hits = [i for i, clause in enumerate(clauses) if quote in clause]
+        if len(hits) != 1 or hits[0] in matched:
+            return False
+        matched.add(hits[0])
     return True
 
 

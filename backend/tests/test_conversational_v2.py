@@ -193,5 +193,6 @@ def test_expense_arithmetic_is_bounded_and_grounded():
     assert not expense_check(question, [first, payment("I paid $10 for a pottery class in June.")])
     assert not expense_check(question, [first, payment("I paid €10 for a music class in June.")])
     assert not expense_check(question + " Last month?", rows)
+    assert not expense_check("How much did I spend on a pottery class in total in July?", rows)
     second["atom"].is_confirmed = False
     assert not expense_check(question, rows)

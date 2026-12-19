@@ -76,3 +76,34 @@ def test_keep_passes_for_ambiguous_or_compound_messages():
     row = dict(value="12", source_quote="12")
     for text in ("I ran 12 and walked home.", "I ran 12 on May 5.", "I ran 8."):
         assert not fully_covered([text], [row])
+
+
+def test_require_distinct_grounded_matches():
+    from evaluation.v2.compact_extraction import fully_covered
+    clauses = ["I ran 12 miles.", "I swam 12 laps."]
+    repeated = dict(value="12", source_quote="12")
+    unrelated = dict(value="15", source_quote="15")
+    assert not fully_covered(clauses, [repeated, unrelated])
+    assert not fully_covered(clauses[:1], [dict(value="2", source_quote="12 miles")])
+    assert not fully_covered([], [])
+    assert not fully_covered(clauses[:1], [dict(value="", source_quote="")])
+    assert fully_covered(clauses, [dict(value="12", source_quote=q) for q in reversed(clauses)])
+
+
+def test_retry_then_normal_turn_matches_cache(tmp_path):
+    llm = Mock(chat_model="local")
+    row = dict(memory_type="FACT", subject="user", attribute="city", value="Oslo",
+               source_quote="I live in Oslo.", priority="HIGH")
+    ok = response("stop", json.dumps([row]))
+    llm.http.post.side_effect = [response("length", "["), ok, response("stop", "[]"), ok]
+    for _ in range(2):
+        model = CachedModel(llm, tmp_path)
+        model.begin_turn("I live in Oslo.", lambda _: False)
+        assert model.complete_json("retried", schema={})
+        assert model.complete_json("check again", schema={}) == []
+        assert model.stats["avoided_passes"] == 0
+        model.begin_turn("I live in Oslo.", lambda _: False)
+        assert model.complete_json("ordinary", schema={})
+        assert model.complete_json("already done", schema={}) == []
+        assert model.stats["avoided_passes"] == 1
+    assert llm.http.post.call_count == 4

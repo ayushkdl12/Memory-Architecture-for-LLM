@@ -46,10 +46,10 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
     return selected + remaining
 
 
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _PAYMENT = re.compile(
     r"(?:I|We) (?:paid|spent) ([$€£])(\d{1,12}(?:\.\d{1,2})?) (?:for|on) "
-    r"(.+?) (?:in|on) (January|February|March|April|May|June|July|August|"
-    r"September|October|November|December)\.?$", re.I
+    rf"(.+?) (?:in|on) ({_MONTHS})\.?$", re.I
 )
 
 
@@ -60,6 +60,8 @@ def expense_check(question, rows):
     if not re.search(r"\b(pay|paid|spend|spent)\b", question, re.I):
         return ""
     if re.search(r"\b(?:except|excluding|before|after|between|last|this|per|average)\b|\d", question, re.I):
+        return ""
+    if re.search(rf"\b(?:{_MONTHS})\b", question, re.I):
         return ""
     months, amounts = set(), []
     currency = topic = None
@@ -75,7 +77,7 @@ def expense_check(question, rows):
         item = re.sub(r"^(?:a|an|the) ", "", item.casefold())
         if (not re.fullmatch(r"[a-z]+(?: [a-z]+){0,4}", item)
                 or not re.search(r"\b" + re.escape(item) + r"s?\b", question, re.I)
-                or month.casefold() in months or re.search(r"\b"+month+r"\b", question, re.I)
+                or month.casefold() in months
                 or (currency and (symbol != currency or topic != item))):
             return ""
         currency, topic = symbol, item
