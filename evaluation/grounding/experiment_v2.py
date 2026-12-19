@@ -42,6 +42,7 @@ from app.services.retrieval import RetrievalEngine
 from app.services.retrieval_v2 import RetrievalEngineV2
 from app.services.temporal import TemporalManager
 from app.services.temporal_v2 import TemporalManagerV2
+from app.services.context_v2 import assemble_v2_context
 from app.services.context import assemble_memory_context
 from app.provider import get_llm
 
@@ -214,7 +215,10 @@ def evaluate(case, *, extraction_factory=None):
             engine = RetrievalEngineV2 if retrieval == 2 else RetrievalEngine
             items = engine(db, index, index).retrieve(uid, question, top_k=8)
             ranks[arm] = [r["atom"].value for r in items]
-            contexts[arm], kept = pack_memory(items)
+            if retrieval == 2:
+                contexts[arm], kept = assemble_v2_context(items, question, byte_budget=BUDGET)
+            else:
+                contexts[arm], kept = pack_memory(items)
             costs[arm] = embedding_time + time.perf_counter()-start
             if arm == "S6":
                 for k, text in controls(contexts[arm], kept, turns).items():

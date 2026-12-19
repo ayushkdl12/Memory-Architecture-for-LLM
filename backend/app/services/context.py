@@ -44,7 +44,8 @@ def direct_statement(content: str) -> str:
     return f"User's current {slot['attribute']}: {slot['value']}"
 
 
-def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> tuple[str, list[dict]]:
+def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None, *,
+                            truncate: bool = True) -> tuple[str, list[dict]]:
     limit = settings.context_max_atoms if max_atoms is None else max_atoms
     opening, closing = "<memory context>", "</memory context>"
     remaining = settings.context_char_budget - len(opening) - len(closing) - 1
@@ -66,6 +67,8 @@ def assemble_memory_context(atoms: list[dict], max_atoms: int | None = None) -> 
         if space < 2:
             break
         if len(content) > space:
+            if not truncate:
+                continue
             content = content[:space-1] + "…"
         line = prefix + content
         lines.append(line)

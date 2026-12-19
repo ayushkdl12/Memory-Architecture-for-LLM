@@ -13,6 +13,7 @@ from ..services.chat_memory import atom_item, vector_context
 from ..models import ChatMemoryTrace, ChatSession, MemoryAtom, Message, UserSettings
 from ..schemas import ChatRequest
 from .. import provider
+from ..services.context_v2 import assemble_v2_context
 from ..services.context import assemble_memory_context, build_system_prompt
 from ..services.extractor import MemoryExtractor, is_withdrawal
 from ..services.extractor_v2 import MemoryExtractorV2
@@ -260,7 +261,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
                     session_id=session.session_id,
                     message_id=user_msg.message_id,
                 )
-                memory_block, included = assemble_memory_context(retrieved)
+                memory_block, included = assemble_v2_context(retrieved, user_text)
                 if engine.last_log is not None:
                     engine.last_log.injected_memory_ids = [
                         str(r["atom"].memory_id) for r in included

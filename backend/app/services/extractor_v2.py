@@ -597,6 +597,7 @@ def _explicit_slot(clause: str) -> dict | None:
                     source_quote=clause, priority="MEDIUM",
                     status="explicit", polarity="positive",
                     confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
+    subject = "user"
     if goal:
         name, label, value = goal.groups()
         kind, attribute = "GOAL", _canon_attribute(name + " " + label)
@@ -607,7 +608,8 @@ def _explicit_slot(clause: str) -> dict | None:
     elif named:
         owner, qualifier, attribute, value = named.groups()
         attribute = _canon_attribute(attribute)
-        if not qualifier and not re.fullmatch(r"(?:[A-Z][\w-]*|\d+)(?: (?:[A-Z][\w-]*|\d+))*", value):
+        if not qualifier and not all(part.isdecimal() or (part and part[0].isupper())
+                                     for part in value.split(" ")):
             return None
         subject = _canon_subject(owner or "user")
         kind = "PREFERENCE" if qualifier else "FACT"
