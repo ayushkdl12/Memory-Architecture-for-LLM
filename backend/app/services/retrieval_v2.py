@@ -15,6 +15,7 @@ from sqlalchemy import select
 
 from ..models import MemoryAtom
 from ..vectorstore import VectorStore
+from .aggregation import AGGREGATE_QUERY, evidence
 from .llm import LLMService
 
 PRIORITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
@@ -35,12 +36,6 @@ what which who where when how many much why most currently now recently
 """.split())
 
 
-AGGREGATE_QUERY = re.compile(
-    r"\b(?:how many|how much|total|combined|altogether|difference|compare|"
-    r"average|sum|left|remaining|more than|less than)\b", re.I
-)
-
-
 def _terms(text):
     words = re.findall(r"\w+", text.casefold())
     return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
@@ -55,9 +50,20 @@ def _rank(items, query, now, top_k):
     weights = {word: math.log1p(len(items) / frequencies[word])
                for word in terms if frequencies[word]}
     total = sum(weights[t] for t in sorted(weights)) or 1
-    for item, doc in zip(items, documents):
-        overlap = sum(weights[t] for t in sorted(terms & doc)) / total
-        item["relevance"] = 0.55 * overlap + 0.45 * max(0, item["score"])
+    aggregate = AGGREGATE_QUERY.search(query)
+
+    def overlap(text):
+        return sum(weights[t] for t in sorted(terms & _terms(text))) / total
+
+    for item in items:
+        text, bonus = item["atom"].content, 0
+        if aggregate:
+            text, bonus = evidence(item["atom"], overlap)
+            item["excerpt"] = text
+        match = overlap(text)
+        item["relevance"] = 0.55 * match + 0.45 * max(0, item["score"])
+        if match or bonus < 0:
+            item["relevance"] += bonus
     ranked = sorted(items, key=lambda r: (
         r["atom"].memory_type != "RULE",
         -r["relevance"],
@@ -65,7 +71,7 @@ def _rank(items, query, now, top_k):
         -_recency(r["atom"], now),
         r["atom"].content,
     ))
-    if not AGGREGATE_QUERY.search(query):
+    if not aggregate:
         return ranked
     # Reserve early evidence space for complementary parts of a comparison.
     # Only promote candidates with an actual term match, never bypass rules.
@@ -73,7 +79,7 @@ def _rank(items, query, now, top_k):
     while remaining and len(selected) < top_k:
         def gain(item):
             atom = item["atom"]
-            matched = terms & _terms(atom.content)
+            matched = terms & _terms(item["excerpt"])
             novel = sum(weights[t] for t in sorted(matched - covered)) / total
             different = bool(matched and atom.session_id not in sessions)
             return (atom.memory_type == "RULE",
@@ -81,7 +87,7 @@ def _rank(items, query, now, top_k):
         best = max(remaining, key=gain)
         remaining.remove(best)
         selected.append(best)
-        covered.update(_terms(best["atom"].content))
+        covered.update(_terms(best["excerpt"]))
         sessions.add(best["atom"].session_id)
     return selected + remaining
 

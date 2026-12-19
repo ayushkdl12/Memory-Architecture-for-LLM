@@ -113,3 +113,42 @@ def test_short_completed_action_survives_without_model_support():
     for text in ("I might finish the mural.", "I was thinking about it.",
                  "I wanted to paint.", "I finished it."):
         assert MemoryExtractorV2(None, max_passes=0).extract(text, "") == []
+
+
+def test_aggregate_promotes_reports_and_keeps_corrections():
+    from types import SimpleNamespace
+    from app.services.retrieval_v2 import _rank
+
+    now = datetime.now(timezone.utc)
+    query = "How much did I spend on pottery in total?"
+    def report(content, sid, score):
+        return dict(score=score, atom=SimpleNamespace(
+            content=content, session_id=sid, valid_from=now + timedelta(seconds=sid),
+            is_confirmed=True, memory_type="EVENT", priority="MEDIUM", subject="user",
+            category="personal_report"
+        ))
+
+    rows = [
+        report("How much did I spend on pottery?", 4, .9),
+        report("I spent $24 on pottery. Where is the museum?", 1, .77),
+        report("I spent $24 on pottery.", 1, .78),
+        report("I spent $15 on pottery.", 2, .75),
+        report("I spent $9 on pottery. Actually it was $8.", 3, .72),
+    ]
+    hits = _rank(rows, query, now, 5)
+    assert hits[0]["atom"].session_id in (1, 2)
+    block, kept = assemble_v2_context(hits, query, byte_budget=768)
+    assert block.count("$24") == 1 and "$15" in block and "museum" not in block
+    assert "Actually it was $8." in block and len(kept) == 4
+    assert "Add matching amounts" in block
+
+
+@pytest.mark.parametrize(("query", "cue"), [
+    ("What percentage of my income went to rent?", "Divide the part"),
+    ("How many miles are left?", "Subtract"),
+    ("Was my first score higher than my second?", "Compare"),
+    ("What was my average pace?", "Divide the sum"),
+])
+def test_aggregate_operation(query, cue):
+    from app.services.aggregation import AGGREGATE_QUERY, instruction
+    assert AGGREGATE_QUERY.search(query) and cue in instruction(query)
