@@ -54,3 +54,28 @@ python -m evaluation.v2.development --name paired01 --report
 The first command processes both sets in order. Repeat it to resume the same run. Add --size 30 or --size 150 to select one set. Output stays in the ignored local-runs directory. Each case uses an isolated history and shares a seeded answer across byte-identical prompts within that case. Each extra session links to the preceding message for withdrawal handling, as in the original synthetic protocol. The scorer requires a whole expected phrase and excludes any supplied stale phrase. Missing and withdrawn answers use the fixture's Unknown target. The two sets are separate development benchmarks. Their totals should not be pooled.
 
 Use --bounded with a fresh run name for both datasets to set the same seed (42), temperature (0), context window (4096) and token cap (512) on both extractors. This also sets a 120-second HTTP timeout for extraction. The application fallback remains active. Discarded truncated JSON counts as an extraction failure and a cutoff. The summary reports these events separately. The denominator still includes affected cases.
+
+## Replay against private LongMemEval oracle checkpoints
+
+Use a private Windows baseline directory under `evaluation/v2/local-runs` containing
+the original `oracle.json`, `sample30.py`, `compare30.py`, manifest, extraction cache
+and 30 case files. The runner verifies the release and runner hashes, ordered case
+IDs, pinned baseline revisions, model digests and extraction settings. It does
+not execute baseline scripts or change their files. Use a new name for a new
+revision. Repeat the same command after an interrupted run.
+
+```powershell
+python -u -m evaluation.v2.longmem_replay --baseline external1219 --name timeline
+python -m evaluation.v2.longmem_replay --baseline external1219 --name timeline --report
+```
+
+Only the new V2 runs fresh inference. V1, Old (591ae52) and New (7c22fbb) are
+saved paired predictions. Plain uses the revised evidence without the timeline
+reading instructions. Revised uses the application renderer. The comparison
+holds the 768-byte ceiling, local models and seeded generation settings fixed.
+It uses the original user-only, chronological replay with a separate synthetic
+session for each message. The runner scores all cases offline with token F1,
+token exact match and whole-phrase inclusion. It counts failed baseline arms
+as zero and reports their number. Intervals use 10,000 paired bootstrap draws.
+These are adapted oracle-session diagnostics. Reserve disjoint questions and
+sessions for any transfer claim after inspecting failures.

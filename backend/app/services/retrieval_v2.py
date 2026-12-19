@@ -6,12 +6,13 @@ Filters ownership, temporal validity, withdrawal, expiration and deletion
 from __future__ import annotations
 
 import math
+import re
 import uuid
+from collections import Counter
 from datetime import datetime, timezone
 
 from sqlalchemy import select
 
-from ..config import settings
 from ..models import MemoryAtom
 from ..vectorstore import VectorStore
 from .llm import LLMService
@@ -25,6 +26,59 @@ RECENCY_HALF_LIFE_DAYS = 30.0
 def _recency(atom: MemoryAtom, now: datetime) -> float:
     age = max(0.0, (now - atom.valid_from).total_seconds() / 86400.0)
     return math.exp(-age / RECENCY_HALF_LIFE_DAYS)
+
+
+_STOP = set("""
+a an the in on for of and or to at by from with about as it that this those these
+do did does can could would is was were are have has had i me my we our you your
+what which who where when how many much why most currently now recently
+""".split())
+
+
+def _terms(text):
+    words = re.findall(r"\w+", text.casefold())
+    return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+            for w in words if len(w) > 1 and w not in _STOP}
+
+
+def _rank(items, query, now, top_k):
+    """Use query relevance across slots, recency within each versioned slot."""
+    terms = _terms(query)
+    documents = [_terms(r["atom"].content) for r in items]
+    frequencies = Counter(word for doc in documents for word in doc)
+    weights = {word: math.log1p(len(items) / frequencies[word])
+               for word in terms if frequencies[word]}
+    total = sum(weights[t] for t in sorted(weights)) or 1
+    for item, doc in zip(items, documents):
+        overlap = sum(weights[t] for t in sorted(terms & doc)) / total
+        item["relevance"] = 0.55 * overlap + 0.45 * max(0, item["score"])
+    ranked = sorted(items, key=lambda r: (
+        r["atom"].memory_type != "RULE",
+        -r["relevance"],
+        PRIORITY_RANK.get(r["atom"].priority, 9),
+        -_recency(r["atom"], now),
+        r["atom"].content,
+    ))
+    if not re.search(r"\b(?:total|compare|difference|combined|how many|how much|altogether)\b",
+                     query, re.I):
+        return ranked
+    # Reserve early evidence space for complementary parts of a comparison.
+    # Only promote candidates with an actual term match, never bypass rules.
+    remaining, selected, covered, sessions = ranked, [], set(), set()
+    while remaining and len(selected) < top_k:
+        def gain(item):
+            atom = item["atom"]
+            matched = terms & _terms(atom.content)
+            novel = sum(weights[t] for t in sorted(matched - covered)) / total
+            different = bool(matched and atom.session_id not in sessions)
+            return (atom.memory_type == "RULE",
+                    item["relevance"] + 0.25 * novel + 0.08 * different)
+        best = max(remaining, key=gain)
+        remaining.remove(best)
+        selected.append(best)
+        covered.update(_terms(best["atom"].content))
+        sessions.add(best["atom"].session_id)
+    return selected + remaining
 
 
 class RetrievalEngineV2:
@@ -53,9 +107,7 @@ class RetrievalEngineV2:
         """Return list of {"atom": MemoryAtom, "score": float, ...}."""
         now = self.now
 
-        # V2: Get ALL active atoms for this user first (ownership + temporal
-        # validity + retention filtering), then rank by recency to ensure
-        # the current value wins. Vector similarity is only a tiebreaker.
+        # Filter before scoring. A vector hit alone never grants access.
         stmt = select(MemoryAtom).where(
             MemoryAtom.user_id == user_id,
             MemoryAtom.is_active.is_(True),
@@ -83,69 +135,29 @@ class RetrievalEngineV2:
             self.db.flush()
             return []
 
-        # Build full result list with vector similarity scores as tiebreaker
         try:
             qv = self.llm.embed([query])[0]
+            scores = {str(v["memory_id"]): float(v["score"])
+                      for v in self.vector_store.query(qv, top_k=max(1000, len(all_active)))}
         except Exception:
-            qv = None
-
-        full_results = []
-        for atom in all_active:
-            # Get vector similarity score if available
-            score = 0.0
-            if qv is not None:
-                try:
-                    vec = self.vector_store.query(qv, top_k=1000)
-                    for v in vec:
-                        if str(v.get("memory_id")) == str(atom.memory_id):
-                            score = v.get("score", 0.0)
-                            break
-                except Exception:
-                    pass
-
-            # V2: min_score is a vector-search filter. With the all-active DB
-            # scan, vector similarity is only a tiebreaker — atoms not in the
-            # vector store get score 0.0 and must not be dropped by min_score.
-            full_results.append({"atom": atom, "score": score, "use_value": False})
+            # Lexical ranking still works while embeddings are unavailable.
+            scores = {}
 
         is_task = any(k in query.lower() for k in TASK_KEYWORDS)
-        kept = []
-        for r in full_results:
-            t = r["atom"].memory_type
-            if t == "RULE":
-                kept.append(r)
-            elif t == "GOAL" and is_task:
-                kept.append(r)
-            elif t in ("FACT", "PREFERENCE", "EVENT"):
-                kept.append(r)
-
-        # Rank: recency first (most recent value for a slot wins), then
-        # priority as tiebreaker, then similarity. This ensures temporal
-        # resolution picks the current value over stale ones regardless
-        # of priority differences.
-        kept.sort(
-            key=lambda r: (
-                r["atom"].memory_type != "RULE",
-                -_recency(r["atom"], now),
-                PRIORITY_RANK.get(r["atom"].priority, 9),
-                -r["score"],
-            )
-        )
-
-        # Now dedup: only one active version per (subject, attribute) slot.
-        # Since we sorted by recency first, the newest version is kept.
-        seen_slots: set[tuple[str, str]] = set()
-        results = []
-        for r in kept:
-            atom = r["atom"]
-            slot = (atom.subject, atom.attribute)
-            if slot in seen_slots:
+        latest = {}
+        for atom in all_active:
+            if atom.memory_type == "GOAL" and not is_task:
                 continue
-            seen_slots.add(slot)
-            results.append(r)
-
-        # Limit to top_k
-        results = results[:top_k]
+            if atom.memory_type not in {"RULE", "GOAL", "FACT", "PREFERENCE", "EVENT"}:
+                continue
+            # Events are cumulative. Distinct reports can share an attribute.
+            slot = (atom.subject, atom.attribute,
+                    atom.value if atom.memory_type == "EVENT" else None)
+            if slot not in latest or latest[slot].valid_from < atom.valid_from:
+                latest[slot] = atom
+        candidates = [{"atom": a, "score": scores.get(str(a.memory_id), 0.0), "use_value": False}
+                      for a in latest.values()]
+        results = _rank(candidates, query, now, top_k)[:max(0, top_k)]
 
         retrieved_ids = []
         for r in results:
@@ -159,7 +171,7 @@ class RetrievalEngineV2:
             message_id=message_id,
             query_text=query,
             retrieved_memory_ids=retrieved_ids,
-            retrieval_reason="v2: ownership + temporal validity + active filter + recency rank",
+            retrieval_reason="v2: ownership + temporal validity + active filter + lexical and vector relevance",
         )
         self.db.add(self.last_log)
         self.db.flush()

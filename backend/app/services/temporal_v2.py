@@ -102,7 +102,8 @@ class TemporalManagerV2:
         if len(rows) != 1:
             return None
         row = rows[0]
-        if row.subject != "user" or row.memory_type not in {"FACT", "PREFERENCE", "GOAL"}:
+        if row.subject != "user" or (row.memory_type not in {"FACT", "PREFERENCE", "GOAL"}
+                                     and row.category != "personal_report"):
             return None
         self._close_version(row, "withdrawn by user")
         self.db.flush()

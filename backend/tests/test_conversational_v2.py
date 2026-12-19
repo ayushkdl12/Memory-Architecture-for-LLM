@@ -1,0 +1,83 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
+
+import pytest
+
+from app.demo import get_or_create_demo_user
+from app.models import ChatSession, Message
+from app.services.context_v2 import assemble_v2_context
+from app.services.extractor_v2 import MemoryExtractorV2
+from app.services.retrieval_v2 import RetrievalEngineV2
+from app.services.temporal_v2 import TemporalManagerV2
+
+
+def test_mixed_turn_keeps_only_personal_statement():
+    model = Mock()
+    source = "We spent €24.50 on a ceramic bowl at the fair."
+    atoms = MemoryExtractorV2(model).extract(f"Thanks! {source} What did I buy?", "")
+    assert len(atoms) == 1
+    assert atoms[0]["value"] == atoms[0]["source_quote"] == source
+    assert atoms[0]["memory_type"] == "EVENT"
+    model.complete_json.assert_not_called()
+
+
+@pytest.mark.parametrize("text", [
+    "Could I have spent 42 dollars at the store?",
+    "I might have spent 42 dollars at the store.",
+    "I never spent 42 dollars at the store.",
+    "If I bought 42 postcards, I could sell them.",
+])
+def test_no_episodic_assertion_from_uncertainty(text):
+    llm = Mock()
+    llm.complete_json.return_value = []
+    assert MemoryExtractorV2(llm).extract(text, "") == []
+
+
+def test_cross_session_retrieval_and_withdrawal(db):
+    user = get_or_create_demo_user(db)
+    now = datetime.now(timezone.utc)
+    sentences = [
+        "I paid $17 for a climbing lesson in April.",
+        "I paid $23 for a climbing lesson in May.",
+        "I bought a new pair of headphones last weekend.",
+    ]
+    llm = Mock()
+    llm.embed.return_value = [[1.0]]
+    index = Mock()
+    index.query.return_value = []
+    for i, text in enumerate(sentences):
+        session = ChatSession(user_id=user.user_id, title="test")
+        db.add(session)
+        db.flush()
+        msg = Message(session_id=session.session_id, role="user", content=text)
+        db.add(msg)
+        db.flush()
+        atoms = MemoryExtractorV2(llm).extract(text, "")
+        TemporalManagerV2(db, now=now-timedelta(days=3-i)).process_atoms(
+            user.user_id, session.session_id, msg.message_id, atoms
+        )
+    engine = RetrievalEngineV2(db, index, llm, now=now)
+    query = "How much did I pay for climbing lessons in total?"
+    hits = engine.retrieve(user.user_id, query, top_k=2)
+    index.query.assert_called_once()
+    block, kept = assemble_v2_context(hits, query, byte_budget=768)
+    assert [item["atom"].content for item in kept] == sentences[:2]
+    assert block.index("$17") < block.index("$23") and "headphones" not in block
+    assert "Session 2" in block and "Combine distinct" in block
+    assert assemble_v2_context(hits, query, byte_budget=20) == ("", [])
+    first = kept[0]["atom"]
+    assert TemporalManagerV2(db).withdraw_previous(
+        user.user_id, "I retract my last answer.", first.source_message_id
+    ) == first.memory_id
+    hits = engine.retrieve(user.user_id, query)
+    assert first not in [r["atom"] for r in hits]
+
+
+def test_temporal_opening_and_object_move_are_events():
+    reader = MemoryExtractorV2(None, max_passes=0)
+    for text in ("When I visited Quito I bought a book called Indigo Glass.",
+                 "I moved the outdoor cushions to the garage yesterday."):
+        atom, = reader.extract(text, "")
+        assert atom["memory_type"] == "EVENT" and atom["source_quote"] == text
+    assert not reader.extract("When I visited Quito, what did I buy?", "")
+    assert reader.extract("I moved to Oslo.", "")[0]["attribute"] == "location"

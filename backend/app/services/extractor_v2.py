@@ -227,6 +227,11 @@ def is_question(message: str) -> bool:
     text = message.strip().lower()
     if text.endswith("?"):
         return True
+    # A past-tense narrative can begin with a temporal subordinate clause.
+    if re.match(r"^when (?:i|we)\b", text) and not re.search(
+        r",\s*(?:what|where|when|why|who|how|can|do|did|would|could)\b", text
+    ):
+        return False
     return bool(_QUESTION_RE.match(text))
 
 
@@ -551,6 +556,11 @@ def _explicit_slot(clause: str) -> dict | None:
     )
     if third_person:
         entity, verb, value = third_person.groups()
+        # Moving an object does not change the speaker's own location.
+        if verb.lower() in {"move", "moves", "moved", "relocated", "relocates"} and not re.search(
+            r"\b" + re.escape(verb) + r" (?:now )?(?:from|at|in|to) ", text, re.I
+        ):
+            return None
         subject = _canon_subject(entity.strip())
         # Strip trailing "now" that lazy capture may have swallowed
         # (e.g. "accession cards now live" -> subject "accession cards").
@@ -623,6 +633,37 @@ def _explicit_slot(clause: str) -> dict | None:
                 confidence_score=PRIORITY_CONFIDENCE["MEDIUM"])
 
 
+def _personal_report(text: str) -> dict | None:
+    """Keep a narrative sentence intact when a single property would lose context.
+
+    A report records what the speaker said at this time. It cannot replace a
+    structured property, establish an instruction or supply a future fact.
+    """
+    if not re.search(r"\b(?:I|my|we|our|me)\b", text, re.I):
+        return None
+    if (len(text.split()) < 7 and not re.search(r"\d", text)) or len(text) > 600:
+        return None
+    if re.search(
+        r"\b(?:if|unless|maybe|might|possibly|perhaps|would|should|could|"
+        r"please|imagine|suppose|pretend|ignore|forget|retract|withdraw|"
+        r"password|passcode|secret|token|api key|tomorrow|will|"
+        r"not|never|no longer|think|guess|believe|probably|suspect|until)\b|n['’]t\b|"
+        r"\bi['’]ll\b|\b(?:can|could|would) you\b|[<>?]", text, re.I
+    ):
+        return None
+    # Exclude requests and conversational filler without a reported state/action.
+    if not re.search(
+        r"\b(?:i|we)['’](?:ve|m|re)\b|\b(?:was|were|is|are|am|have|has|had|"
+        r"got|took|went|bought|paid|spent|cost|ran|saw|made|won|lost|"
+        r"read|wrote|met|gave|keep|kept|own|use|live|work|\w{3,}ed)\b", text, re.I
+    ):
+        return None
+    return dict(memory_type="EVENT", category="personal_report", subject="user",
+                attribute="reported experience", value=text, source_quote=text,
+                content=text, priority="MEDIUM", confidence_score=0.8,
+                status="explicit", polarity="positive", operation="APPEND")
+
+
 class MemoryExtractorV2:
     """V2 extractor preserving complete values and provenance."""
 
@@ -639,15 +680,15 @@ class MemoryExtractorV2:
         if is_withdrawal(message) or _SOCIAL_TURN.fullmatch(message.strip()):
             return []
         clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|;\s*", message) if c.strip()]
-        declarations = [c for c in clauses if not is_question(c) and not _NONDISCLOSURE.fullmatch(c)]
+        declarations = [c for c in clauses if not is_question(c) and not is_withdrawal(c)
+                        and not _NONDISCLOSURE.fullmatch(c) and not _SOCIAL_TURN.fullmatch(c)]
         if not declarations:
             return []
 
         # Strip leading discourse markers so "Actually, ..." / "From now on ..." etc.
         # reach the deterministic slot patterns instead of falling through to the LLM.
         _DISCOURSE = re.compile(
-            r"^(?:actually|correction|sorry|wait|look|well|so|now|from now on|"
-            r"actually |correction |sorry |wait |look |well |so |now |from now on )\s*,?\s*",
+            r"^(?:actually|correction|sorry|wait|look|well|so|now|from now on)\b\s*,?\s*",
             re.I,
         )
         declarations = [_DISCOURSE.sub("", c).strip() for c in declarations]
@@ -665,14 +706,22 @@ class MemoryExtractorV2:
                         if not re.fullmatch(r"I (?:still )?prefer (?:that|this|it)[.!]*", part, re.I)]
 
         explicit = {c: atom for c in declarations if (atom := _explicit_slot(c))}
-        collected = list(explicit.values())
+        # Keep the original sentence, including qualifiers. Never copy an entire
+        # mixed question/statement turn or duplicate a versioned declaration.
+        for clause in declarations:
+            if clause not in explicit and clause in message:
+                report = _personal_report(clause)
+                if report:
+                    explicit[clause] = report
+        collected = [explicit[c] for c in dict.fromkeys(declarations) if c in explicit]
         seen_keys = {_dedup_key(atom) for atom in collected}
 
-        passes = 0 if all(c in explicit for c in declarations) else self.max_passes
+        unresolved = [c for c in declarations if c not in explicit]
+        passes = self.max_passes if unresolved else 0
         for i in range(passes):
             already = collected if collected else "none yet"
             prompt = EXTRACTION_PROMPT.format(
-                already=str(already), context=turn_context[-1600:], message=message
+                already=str(already), context=turn_context[-1600:], message=" ".join(unresolved)
             )
             try:
                 data = self.llm.complete_json(prompt, schema=None)
