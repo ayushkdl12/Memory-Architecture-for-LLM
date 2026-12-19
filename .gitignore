@@ -22,3 +22,45 @@ data/locomo10.json
 
 # OS
 .DS_Store
+
+# Local agent workspaces, instructions and editor state
+.t3/
+.t3code/
+.t3-code/
+.agents/
+.codex/
+.claude/
+.opencode/
+.kilo/
+.kilocode/
+.cursor/
+.idea/
+.vscode/
+/docs/AGENT_HANDOFF.md
+
+# Local configuration and credentials (keep sanitized examples)
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Generated caches, runtime files and local model weights
+.venv/
+.ruff_cache/
+.mypy_cache/
+*.tsbuildinfo
+*.log
+*.sqlite
+*.sqlite3
+*.gguf
+*.safetensors
+~$*
+
+# Unpublished evaluation data and generated answer-key exports
+/evaluation/validation/
+/evaluation/**/local-runs/
+/evaluation/**/local-reports/
+/evaluation/**/private-traces/
+/evaluation/**/private/
+/evaluation/phase3b/runs/*_private_refs.json

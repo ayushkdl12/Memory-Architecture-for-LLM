@@ -167,7 +167,7 @@ def chat(body: ChatRequest) -> StreamingResponse:
             elif body.memory_mode == "architecture_v2":
                 # Memory Architecture V2: information preservation + temporal
                 # conflict resolution. Keeps V1 behaviour untouched behind a
-                # switch (Section 5 of memory-v2.md).
+                # switch.
                 from ..services.retention import (
                     archive_idle_sessions,
                     auto_archive,
