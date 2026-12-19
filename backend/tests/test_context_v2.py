@@ -14,7 +14,8 @@ def test_lookup_keeps_whole_value_and_correct_owner():
     mine = record("My workshop is Élan 012.")
     peer = record("My friend's workshop is Ridge 34.")
     block, kept = assemble_v2_context([peer, mine], "What is my workshop?")
-    assert block.endswith("Value: Élan 012") and "Ridge" not in block
+    assert block == ("Current record for the user\nProperty: workshop\n"
+                     "Value: Élan 012\nSource: My workshop is Élan 012.")
     assert [r["atom"] for r in kept] == [mine["atom"]]
     assert assemble_v2_context([mine], "What is my workshop?", byte_budget=10) == ("", [])
 
@@ -29,7 +30,7 @@ def test_no_focus_for_other_questions(question):
 def test_declaration_required():
     row = record("I prefer Copper 04 for my notebook.")
     query = "Which notebook do I prefer?"
-    assert assemble_v2_context([row], query)[0].endswith("Value: Copper 04")
+    assert "Property: preferred notebook\nValue: Copper 04\n" in assemble_v2_context([row], query)[0]
     assert "Value:" not in assemble_v2_context([row, row], query)[0]
     row["atom"].is_confirmed = False
     assert "unconfirmed" in assemble_v2_context([row], query)[0]

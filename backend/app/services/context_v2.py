@@ -15,17 +15,20 @@ def assemble_v2_context(items: list[dict], question: str, *, byte_budget: int | 
         atom = focused[0]["atom"]
         quote = atom.source_quote
         if (atom.is_confirmed and quote and quote == atom.content
-                and re.match(r"^(?:my |i (?:now )?prefer )", quote, re.I)
+                and re.match(r"^(?:my [\w -]+? is |i (?:now )?prefer )", quote, re.I)
                 and re.match(r"^(?:what|which|who)\b", question.strip(), re.I)
                 and "\n" not in quote and atom.value and atom.value in quote):
             slot = _explicit_slot(quote)
             if slot and all(slot[k] == getattr(atom, k)
                             for k in ("subject", "attribute", "memory_type", "value")):
+                # Keep the user's property wording, including preference qualifiers.
+                declaration = re.match(r"my ([\w -]+?) is ", quote, re.I)
+                label = declaration[1] if declaration else f"preferred {atom.attribute}"
                 block = (
-                    "The user provided this current information. "
-                    "Answer with the complete matching value, including any numbers.\n"
-                    f"User statement: {quote}\n"
-                    f"Value: {atom.value}"
+                    "Current record for the user\n"
+                    f"Property: {label}\n"
+                    f"Value: {atom.value}\n"
+                    f"Source: {quote}"
                 )
                 if (settings.context_max_atoms > 0 and len(block) <= settings.context_char_budget
                         and (byte_budget is None or len(block.encode()) <= byte_budget)):
