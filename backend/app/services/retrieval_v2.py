@@ -17,6 +17,7 @@ from ..models import MemoryAtom
 from ..vectorstore import VectorStore
 from .aggregation import AGGREGATE_QUERY, evidence
 from .llm import LLMService
+from .multi_session import evidence_order, stems, topics
 
 PRIORITY_RANK = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 TASK_KEYWORDS = ("task", "goal", "objective", "todo", "plan", "finish", "complete",
@@ -44,16 +45,20 @@ def _terms(text):
 
 def _rank(items, query, now, top_k):
     """Use query relevance across slots, recency within each versioned slot."""
-    terms = _terms(query)
-    documents = [_terms(r["atom"].content) for r in items]
+    aggregate = AGGREGATE_QUERY.search(query)
+
+    def tokens(text):
+        return stems(_terms(text)) if aggregate else _terms(text)
+
+    terms = stems(topics(_terms(query))) if aggregate else _terms(query)
+    documents = [tokens(r["atom"].content) for r in items]
     frequencies = Counter(word for doc in documents for word in doc)
     weights = {word: math.log1p(len(items) / frequencies[word])
                for word in terms if frequencies[word]}
     total = sum(weights[t] for t in sorted(weights)) or 1
-    aggregate = AGGREGATE_QUERY.search(query)
 
     def overlap(text):
-        return sum(weights[t] for t in sorted(terms & _terms(text))) / total
+        return sum(weights[t] for t in sorted(terms & tokens(text))) / total
 
     for item in items:
         text, bonus = item["atom"].content, 0
@@ -62,6 +67,8 @@ def _rank(items, query, now, top_k):
             item["excerpt"] = text
         match = overlap(text)
         item["relevance"] = 0.55 * match + 0.45 * max(0, item["score"])
+        if aggregate and match and item["atom"].is_confirmed:
+            item["relevance"] += 0.08 * match
         if match or bonus < 0:
             item["relevance"] += bonus
     ranked = sorted(items, key=lambda r: (
@@ -73,23 +80,7 @@ def _rank(items, query, now, top_k):
     ))
     if not aggregate:
         return ranked
-    # Reserve early evidence space for complementary parts of a comparison.
-    # Only promote candidates with an actual term match, never bypass rules.
-    remaining, selected, covered, sessions = ranked, [], set(), set()
-    while remaining and len(selected) < top_k:
-        def gain(item):
-            atom = item["atom"]
-            matched = terms & _terms(item["excerpt"])
-            novel = sum(weights[t] for t in sorted(matched - covered)) / total
-            different = bool(matched and atom.session_id not in sessions)
-            return (atom.memory_type == "RULE",
-                    item["relevance"] + 0.25 * novel + 0.08 * different)
-        best = max(remaining, key=gain)
-        remaining.remove(best)
-        selected.append(best)
-        covered.update(_terms(best["excerpt"]))
-        sessions.add(best["atom"].session_id)
-    return selected + remaining
+    return evidence_order(ranked, terms, weights, tokens, top_k)
 
 
 class RetrievalEngineV2:

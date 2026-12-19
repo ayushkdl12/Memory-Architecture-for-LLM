@@ -152,3 +152,46 @@ def test_aggregate_promotes_reports_and_keeps_corrections():
 def test_aggregate_operation(query, cue):
     from app.services.aggregation import AGGREGATE_QUERY, instruction
     assert AGGREGATE_QUERY.search(query) and cue in instruction(query)
+
+
+def test_aggregate_retrieves_distinct_activities_before_repeats():
+    from types import SimpleNamespace
+    from app.services.retrieval_v2 import _rank
+    now = datetime.now(timezone.utc)
+    rows = [dict(score=score, atom=SimpleNamespace(
+        content=text, session_id=sid, valid_from=now, is_confirmed=True,
+        memory_type="EVENT", priority="MEDIUM", subject="user"
+    )) for score, sid, text in [
+        (.99, 1, "I spent a total of $80 on paint."),
+        (.98, 1, "I spent a total of $80 on paint."),
+        (.98, 3, "I spent a total of $20 last month."),
+        (.34, 2, "I paid $25 for brushes."),
+    ]]
+    hits = _rank(rows, "How much did I spend in total on paint and brushes last month?", now, 2)
+    assert {r["atom"].session_id for r in hits[:2]} == {1, 2}
+
+
+def test_expense_arithmetic_is_bounded_and_grounded():
+    from types import SimpleNamespace
+    from app.services.multi_session import expense_check
+
+    def payment(text):
+        return dict(atom=SimpleNamespace(
+            content=text, source_quote=text, memory_type="EVENT", is_confirmed=True,
+            session_id=text, valid_from=datetime.now(timezone.utc), subject="user"
+        ))
+
+    first = payment("I paid €12.25 for a pottery class in May.")
+    second = payment("I spent €10.50 on a pottery class in June.")
+    question = "How much did I spend on a pottery class in total?"
+    rows = [first, second]
+    block, _ = assemble_v2_context(rows, question, byte_budget=768)
+    assert "12.25 + 10.50 = €22.75" in block
+    small, kept = assemble_v2_context(rows, question, byte_budget=len(block.encode())-1)
+    assert len(kept) == 2 and "€22.75" not in small
+    assert not expense_check(question, [first, first])
+    assert not expense_check(question, [first, payment("I paid $10 for a pottery class in June.")])
+    assert not expense_check(question, [first, payment("I paid €10 for a music class in June.")])
+    assert not expense_check(question + " Last month?", rows)
+    second["atom"].is_confirmed = False
+    assert not expense_check(question, rows)
