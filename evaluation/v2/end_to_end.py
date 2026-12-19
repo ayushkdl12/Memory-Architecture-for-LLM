@@ -8,13 +8,15 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 import random
 import subprocess
+import time
 from types import ModuleType
 from unittest.mock import patch
 from uuid import uuid4
 
 from .development import ROOT, EXTRACTION_OPTIONS, save
 from .full_history import ARMS, DATA, summarize
-from .longmem_replay import ReplayProvider, digest, prepare, read
+from .longmem_replay import digest, prepare, read
+from .compact_extraction import CachedModel, LIMITS
 
 BASE = "a58495a90c2791252a04c7f4bfc1f0607d1edccb"
 
@@ -57,20 +59,6 @@ def timeline(dates, sessions):
             prior.append(f"{role}: {text}")
 
 
-class CachedModel(ReplayProvider):
-    # The application intentionally catches model exceptions. Abort a run on
-    # transport failures instead of silently recording a degraded extraction.
-    failure = None
-
-    def complete_json(self, prompt, *, schema=None):
-        try:
-            return super().complete_json(prompt, schema=schema)
-        except Exception as exc:
-            if str(exc) != "Incomplete extraction":
-                self.failure = exc
-            raise
-
-
 def clock(when):
     class ReplayTime(datetime):
         @classmethod
@@ -91,7 +79,8 @@ def extract(turns, model, v1):
             raise RuntimeError("Extraction provider failure") from model.failure
         result.append((idx, when, text, atoms))
         if n % 25 == 0:
-            print("Extracted", n, "/", len(turns), flush=True)
+            print("Extracted", n, "/", len(turns), "calls", model.stats["calls"],
+                  "cutoffs", model.stats["cutoffs"], "recovered", model.stats["recovered"], flush=True)
     return result
 
 
@@ -128,6 +117,7 @@ def evaluate(name, old, model, turns, question, now):
     from app.services import retrieval
 
     v1 = name == "V1"
+    started_at = time.monotonic()
     events = extract(turns, model, v1)
     with SessionLocal() as db:  # per-arm rollback, no production writes
         uid, sessions = ingest(db, events, v1)
@@ -154,17 +144,17 @@ def evaluate(name, old, model, turns, question, now):
                       active=len(active), turns=len(events), stats=dict(model.stats),
                       extracted=sum(len(row[3]) for row in events))
     record["answer"] = e.answer(block, question)[0]
+    record["seconds"] = round(time.monotonic() - started_at, 2)
     return record
 
 
 def run_arm(name, old, llm, cache, turns, question, now):
-    import time
     from urllib.error import URLError
     import httpx
 
     for delay in (15, 60, 300, None):
         try:
-            return evaluate(name, old, CachedModel(llm, cache, cache), turns, question, now)
+            return evaluate(name, old, CachedModel(llm, cache), turns, question, now)
         except Exception as exc:
             cause = exc.__cause__ or exc
             if delay is None or not isinstance(cause, (httpx.HTTPError, URLError, TimeoutError)):
@@ -184,6 +174,8 @@ def report(pairs, seen):
         for row in records.values():
             stats.update(row["stats"])
     result["model"] = dict(stats)
+    result["arm_seconds"] = {a: round(sum(r[a].get("seconds", 0) for _, r in pairs), 2)
+                             for a in ARMS}
     result["user_turns"] = sum(r["V1"]["turns"] for _, r in pairs)
     return result
 
@@ -210,7 +202,7 @@ def main():
     cache = out / "requests"
     if cache.resolve() != cache:
         raise ValueError("Redirected output")
-    manifest = dict(commit=commit, previous=BASE, dataset=DATA, ids=ids, options=EXTRACTION_OPTIONS,
+    manifest = dict(commit=commit, previous=BASE, dataset=DATA, ids=ids, options=EXTRACTION_OPTIONS, limits=[list(x) for x in LIMITS],
                     models=baseline["models"], overlap=sorted(set(ids) & seen))
     if not args.report:
         out.mkdir(exist_ok=True)

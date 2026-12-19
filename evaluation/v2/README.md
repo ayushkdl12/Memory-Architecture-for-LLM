@@ -79,3 +79,29 @@ token exact match and whole-phrase inclusion. It counts failed baseline arms
 as zero and reports their number. Intervals use 10,000 paired bootstrap draws.
 These are adapted oracle-session diagnostics. Reserve disjoint questions and
 sessions for any transfer claim after inspecting failures.
+
+### Full-history end-to-end replay
+
+From the repository root on the evaluation desktop, run
+`python -u -m evaluation.v2.end_to_end`. Repeating the command resumes the
+same revision. Use one writer only. Run `python -m evaluation.v2.end_to_end --report`
+to recompute final scores from the saved predictions.
+
+The runner uses the pinned LongMemEval S release and the local model digests
+in the earlier run manifests. It replays all user turns with up to six preceding
+messages from the same session, then evaluates V1, V2 at a58495a and the
+current V2 ranker and renderer. The two V2 arms share identical extractor code.
+All arms use compact structured Ollama output. Each pass can return three
+facts in 512 tokens. A cutoff or malformed response gets a single retry for
+one fact in 1024 tokens. The supporting quote supplies the content field.
+An exhausted retry ends the pass and preserves earlier validated facts.
+Only complete responses are cached. Each revision gets a separate directory
+under local-runs. Keep those directories private.
+
+The progress file counts fully paired histories. Extraction calls include
+retries and exclude cache hits. Cutoffs count length stops, recovered counts
+valid retries (including empty lists), and discarded counts exhausted requests.
+Arm timings include cache reuse, so they measure elapsed replay work and
+cannot be used as independent cold-start latency benchmarks. Compare the
+three versions within this protocol. Historical unrestricted generations
+and the shared-index experiment are separate measurements.
