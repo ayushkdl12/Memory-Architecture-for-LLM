@@ -1,96 +1,37 @@
-import pytest
 from datetime import datetime, timezone
-from backend.app.services.context_v2 import assemble_v2_context
-from backend.app.models import MemoryAtom
+from types import SimpleNamespace
 
-def test_aggregate_context_chronological_order_with_dates():
-    # Setup atoms from different sessions and dates
-    atom1 = MemoryAtom(
-        content="I spent $10 on coffee",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 11, 1, tzinfo=timezone.utc),
-        session_id="s1",
-        is_confirmed=True
-    )
-    atom2 = MemoryAtom(
-        content="I spent $20 on lunch",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 10, 1, tzinfo=timezone.utc),
-        session_id="s2",
-        is_confirmed=True
-    )
+from app.services.context_v2 import assemble_v2_context
 
-    items = [
-        {"atom": atom1, "score": 0.9},
-        {"atom": atom2, "score": 0.8}
-    ]
 
-    # Query that triggers aggregate context
-    question = "How much did I spend in total?"
+def report(day, text="I bought a coffee", session="s1", second=0):
+    return {"atom": SimpleNamespace(
+        content=text, memory_type="EVENT", session_id=session, is_confirmed=True,
+        valid_from=datetime(2023, 11, day, second=second, tzinfo=timezone.utc),
+    ), "score": 0.9}
 
-    block, kept = assemble_v2_context(items, question)
 
-    # Check that it's in chronological order (atom2 then atom1)
-    # And includes dates.
-    assert "Session 1 (Oct 2023): I spent $20 on lunch" in block
-    assert "Session 2 (Nov 2023): I spent $10 on coffee" in block
-    assert block.find("Session 1") < block.find("Session 2")
-
-def test_aggregate_context_deduplication():
-    atom1 = MemoryAtom(
-        content="Same content",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 11, 1, tzinfo=timezone.utc),
-        session_id="s1",
-        is_confirmed=True
-    )
-    # Duplicate atom in same session
-    item1 = {"atom": atom1, "score": 0.9}
-    item2 = {"atom": atom1, "score": 0.8}
-
-    items = [item1, item2]
-    question = "What is the total?"
-
-    block, kept = assemble_v2_context(items, question)
-
-    # Should only appear once if content AND timestamp are same
-    assert block.count("Same content") == 1
-
-def test_aggregate_context_no_deduplication_different_dates():
-    # Same content, different dates should NOT be deduped for aggregate
-    atom1 = MemoryAtom(
-        content="I bought a coffee",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 11, 1, tzinfo=timezone.utc),
-        session_id="s1",
-        is_confirmed=True
-    )
-    atom2 = MemoryAtom(
-        content="I bought a coffee",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 11, 2, tzinfo=timezone.utc),
-        session_id="s1",
-        is_confirmed=True
-    )
-    items = [{"atom": atom1, "score": 0.9}, {"atom": atom2, "score": 0.8}]
-    question = "How many coffees?"
-
-    block, kept = assemble_v2_context(items, question)
+def test_report_dates_distinguish_events_and_ignore_replay_offsets():
+    rows = [report(2), report(1), report(1, second=1)]
+    block, kept = assemble_v2_context(rows, "How many coffees?")
+    assert kept == [rows[1], rows[0]]
     assert block.count("I bought a coffee") == 2
+    assert block.index("reported 2023-11-01") < block.index("reported 2023-11-02")
 
-def test_aggregate_context_consistency_single_item():
-    atom1 = MemoryAtom(
-        content="Single item",
-        memory_type="EVENT",
-        valid_from=datetime(2023, 11, 1, tzinfo=timezone.utc),
-        session_id="s1",
-        is_confirmed=True
-    )
-    items = [{"atom": atom1, "score": 0.9}]
-    # Even with one item, aggregate query should use report format now
-    question = "What is the total?"
 
-    block, kept = assemble_v2_context(items, question)
-    assert "User history" in block
-    assert "Session 1 (Nov 2023): Single item" in block
-    assert "Reply with just the result and unit" in block
+def test_optional_dates_never_evict_evidence():
+    rows = [report(2), report(1, "I bought a café latte", "s2")]
+    question = "How much did I spend in total?"
+    full, _ = assemble_v2_context(rows, question)
+    compact = full.replace(" (reported 2023-11-01)", "").replace(" (reported 2023-11-02)", "")
+    block, kept = assemble_v2_context(rows, question, byte_budget=len(compact.encode()))
+    assert block == compact
+    assert len(kept) == 2
+
+
+def test_single_aggregate_uses_selected_excerpt():
+    row = report(1, "I spent $10. What next?")
+    row["excerpt"] = "I spent $10."
+    block, _ = assemble_v2_context([row], "What is the total?")
+    assert "Session 1 (reported 2023-11-01): I spent $10." in block
+    assert "What next?" not in block

@@ -19,6 +19,13 @@ def stems(words):
     return {re.sub(r"(?<=\w{3})(?:ing|ed|e)$", "", word) for word in words}
 
 
+def report_key(atom, text):
+    """Treat repeats of one report on the same day as one piece of evidence."""
+    when = getattr(atom, "valid_from", None)
+    return (atom.session_id, atom.is_confirmed, atom.memory_type,
+            when.date() if when else None, text.casefold())
+
+
 def evidence_order(ranked, terms, weights, tokens, top_k):
     """Discount repeats before top-k and reward coverage of new topics and sessions."""
     remaining = list(ranked)
@@ -32,10 +39,9 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
             matched = terms & doc
             novel = sum(weights[t] for t in sorted(matched - covered)) / total
             different = bool(matched and atom.session_id and atom.session_id not in sessions)
-            repeated = (atom.session_id, row["excerpt"].casefold(), atom.is_confirmed) in quotes
-            # Diversity is a boost to this row's own evidence, not a flat subsidy:
-            # scale it by relevance so weak novel lines cannot overtake stronger matches.
-            strength = max(0.0, row["relevance"])
+            repeated = report_key(atom, row["excerpt"]) in quotes
+            # Limit the diversity bonus for weak matches and cap it for high scores.
+            strength = min(1.0, max(0.0, row["relevance"]))
             return (atom.memory_type == "RULE", not repeated,
                     row["relevance"] + strength * (0.30 * novel + 0.14 * different))
 
@@ -45,7 +51,7 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
         atom = best["atom"]
         covered.update(docs[id(best)])
         sessions.add(atom.session_id)
-        quotes.add((atom.session_id, best["excerpt"].casefold(), atom.is_confirmed))
+        quotes.add(report_key(atom, best["excerpt"]))
     return selected + remaining
 
 
