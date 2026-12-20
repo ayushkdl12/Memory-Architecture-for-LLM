@@ -63,6 +63,9 @@ def expense_check(question, rows):
         return ""
     if re.search(rf"\b(?:{_MONTHS})\b", question, re.I):
         return ""
+    # A conjunction or list can name more than one purchase target; never sum a subset.
+    if re.search(r"\b(?:and|or)\b|,", question, re.I):
+        return ""
     months, amounts = set(), []
     currency = topic = None
     for row in rows:
@@ -70,13 +73,20 @@ def expense_check(question, rows):
         if atom.memory_type == "RULE" or not re.search(r"[$€£]|\d|\b(?:paid|spent|cost|refund|discount|free|dollars?|euros?|pounds?)\b", atom.content, re.I):
             continue
         match = _PAYMENT.fullmatch(atom.content)
-        if (not match or not atom.is_confirmed or atom.memory_type != "EVENT"
-                or getattr(atom, "source_quote", None) != atom.content):
+        if not match:
             return ""
         symbol, value, item, month = match.groups()
         item = re.sub(r"^(?:a|an|the) ", "", item.casefold())
-        if (not re.fullmatch(r"[a-z]+(?: [a-z]+){0,4}", item)
-                or not re.search(r"\b" + re.escape(item) + r"s?\b", question, re.I)
+        if not re.fullmatch(r"[a-z]+(?: [a-z]+){0,4}", item):
+            return ""
+        # Unrelated purchase types are evidence, but not part of the requested sum.
+        if not re.search(r"\b" + re.escape(item) + r"s?\b", question, re.I):
+            # A related item could be another payment in the requested category.
+            if any(re.search(rf"\b{word}s?\b", question, re.I) for word in item.split()):
+                return ""
+            continue
+        if (not atom.is_confirmed or atom.memory_type != "EVENT"
+                or getattr(atom, "source_quote", None) != atom.content
                 or month.casefold() in months
                 or (currency and (symbol != currency or topic != item))):
             return ""

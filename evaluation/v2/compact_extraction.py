@@ -88,6 +88,25 @@ class CachedModel:
             self.failure = exc
             raise
 
+    def _post(self, body):
+        import time
+        import httpx
+
+        for attempt in range(2):
+            self.stats["calls"] += 1
+            try:
+                response = self.llm.http.post("/api/chat", timeout=240, json=body)
+                response.raise_for_status()
+                return response
+            except httpx.HTTPStatusError as exc:
+                if attempt or exc.response.status_code not in (500, 502, 503, 504):
+                    raise
+            except (httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError):
+                if attempt:
+                    raise
+            self.stats["provider_retries"] += 1
+            time.sleep(1)
+
     def _complete(self, prompt, v2):
         self.stats["requests"] += 1
         key = sha256(json.dumps([prompt, v2, LIMITS, EXTRACTION_OPTIONS,
@@ -118,9 +137,7 @@ class CachedModel:
             body = dict(model=self.llm.chat_model, stream=False, format=schema,
                         messages=[dict(role="user", content=instruction + prompt_body)],
                         options=dict(EXTRACTION_OPTIONS, num_predict=tokens))
-            self.stats["calls"] += 1
-            response = self.llm.http.post("/api/chat", timeout=240, json=body)
-            response.raise_for_status()
+            response = self._post(body)
             result = response.json()
             self.stats["generated_tokens"] += result.get("eval_count", 0)
             if result.get("done_reason") == "length":

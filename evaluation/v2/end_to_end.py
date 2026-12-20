@@ -119,7 +119,8 @@ def evaluate(name, old, model, turns, question, now):
 
     v1 = name == "V1"
     started_at = time.monotonic()
-    events = extract(turns, model, v1)
+    from .extraction_checkpoint import cached_extract
+    events = cached_extract(turns, model, v1, extract)
     with SessionLocal() as db:  # per-arm rollback, no production writes
         uid, sessions = ingest(db, events, v1)
         atom = e.MemoryAtom
