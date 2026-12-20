@@ -33,8 +33,11 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
             novel = sum(weights[t] for t in sorted(matched - covered)) / total
             different = bool(matched and atom.session_id and atom.session_id not in sessions)
             repeated = (atom.session_id, row["excerpt"].casefold(), atom.is_confirmed) in quotes
+            # Diversity is a boost to this row's own evidence, not a flat subsidy:
+            # scale it by relevance so weak novel lines cannot overtake stronger matches.
+            strength = max(0.0, row["relevance"])
             return (atom.memory_type == "RULE", not repeated,
-                    row["relevance"] + 0.30 * novel + 0.14 * different)
+                    row["relevance"] + strength * (0.30 * novel + 0.14 * different))
 
         best = max(remaining, key=gain)
         remaining.remove(best)

@@ -44,43 +44,79 @@ def _terms(text):
 
 
 def _rank(items, query, now, top_k):
-    """Use query relevance across slots, recency within each versioned slot."""
+    """Rank exact aggregate evidence while retaining morphological recall."""
     aggregate = AGGREGATE_QUERY.search(query)
 
-    def tokens(text):
-        return stems(_terms(text)) if aggregate else _terms(text)
+    if not aggregate:
+        terms = _terms(query)
+        documents = [_terms(row["atom"].content) for row in items]
+        frequencies = Counter(word for doc in documents for word in doc)
+        weights = {word: math.log1p(len(items) / frequencies[word])
+                   for word in terms if frequencies[word]}
+        total = sum(weights[t] for t in sorted(weights)) or 1
 
-    terms = stems(topics(_terms(query))) if aggregate else _terms(query)
-    documents = [tokens(r["atom"].content) for r in items]
+        def overlap(text):
+            return sum(weights[t] for t in sorted(terms & _terms(text))) / total
+
+        for item in items:
+            match = overlap(item["atom"].content)
+            item["relevance"] = 0.55 * match + 0.45 * max(0, item["score"])
+            if match:
+                item["relevance"] += 0
+        return sorted(items, key=lambda row: (
+            row["atom"].memory_type != "RULE",
+            -row["relevance"],
+            PRIORITY_RANK.get(row["atom"].priority, 9),
+            -_recency(row["atom"], now),
+            row["atom"].content,
+        ))
+
+    exact_terms = topics(_terms(query))
+    broad_terms = stems(exact_terms)
+
+    def exact_tokens(text):
+        return _terms(text)
+
+    def broad_tokens(text):
+        return stems(_terms(text))
+
+    # Keep exact query distinctions in the feature space, while using stemmed
+    # matches as a fallback so inflections still retrieve relevant evidence.
+    documents = [broad_tokens(row["atom"].content) for row in items]
     frequencies = Counter(word for doc in documents for word in doc)
     weights = {word: math.log1p(len(items) / frequencies[word])
-               for word in terms if frequencies[word]}
+               for word in broad_terms if frequencies[word]}
     total = sum(weights[t] for t in sorted(weights)) or 1
 
     def overlap(text):
-        return sum(weights[t] for t in sorted(terms & tokens(text))) / total
+        doc_exact = exact_tokens(text)
+        doc_broad = broad_tokens(text)
+        exact_matches = exact_terms & doc_exact
+        broad_matches = broad_terms & doc_broad
+        exact_weight = sum(weights.get(stems({t}).pop(), 0) for t in sorted(exact_matches))
+        broad_weight = sum(weights[t] for t in sorted(broad_matches))
+        # Reward original token identity, with stemmed overlap preserving recall.
+        return min(1.0, (0.65 * exact_weight + 0.35 * broad_weight) / total)
 
     for item in items:
         text, bonus = item["atom"].content, 0
-        if aggregate:
-            text, bonus = evidence(item["atom"], overlap)
-            item["excerpt"] = text
+        text, bonus = evidence(item["atom"], overlap)
+        item["excerpt"] = text
         match = overlap(text)
         item["relevance"] = 0.55 * match + 0.45 * max(0, item["score"])
-        if aggregate and match and item["atom"].is_confirmed:
+        if match and item["atom"].is_confirmed:
             item["relevance"] += 0.08 * match
         if match or bonus < 0:
             item["relevance"] += bonus
-    ranked = sorted(items, key=lambda r: (
-        r["atom"].memory_type != "RULE",
-        -r["relevance"],
-        PRIORITY_RANK.get(r["atom"].priority, 9),
-        -_recency(r["atom"], now),
-        r["atom"].content,
+
+    ranked = sorted(items, key=lambda row: (
+        row["atom"].memory_type != "RULE",
+        -row["relevance"],
+        PRIORITY_RANK.get(row["atom"].priority, 9),
+        -_recency(row["atom"], now),
+        row["atom"].content,
     ))
-    if not aggregate:
-        return ranked
-    return evidence_order(ranked, terms, weights, tokens, top_k)
+    return evidence_order(ranked, broad_terms, weights, broad_tokens, top_k)
 
 
 class RetrievalEngineV2:
