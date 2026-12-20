@@ -99,6 +99,16 @@ class CachedModel:
                 response.raise_for_status()
                 return response
             except httpx.HTTPStatusError as exc:
+                # A deterministic generation abort needs the smaller schema,
+                # not a transport retry with an identical prompt and seed.
+                if exc.response.status_code == 500:
+                    try:
+                        detail = exc.response.json()
+                    except ValueError:
+                        detail = None
+                    if (isinstance(detail, dict) and detail.get("error") ==
+                            "prediction aborted, token repeat limit reached"):
+                        return None
                 if attempt or exc.response.status_code not in (500, 502, 503, 504):
                     raise
             except (httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError):
@@ -117,6 +127,7 @@ class CachedModel:
             saved = json.loads(path.read_bytes())
             self.retry = saved["retry"]
             return saved["rows"]
+        repeated = False
         for limit, tokens in LIMITS:
             schema = schema_for(v2, limit)
             # Replace only the fixed output template, keeping all extraction rules
@@ -137,7 +148,17 @@ class CachedModel:
             body = dict(model=self.llm.chat_model, stream=False, format=schema,
                         messages=[dict(role="user", content=instruction + prompt_body)],
                         options=dict(EXTRACTION_OPTIONS, num_predict=tokens))
+            if repeated:
+                body["messages"][0]["content"] += (
+                    "\nReturn only one short, explicitly supported fact. Use a brief verbatim "
+                    "quote and a concise value. Do not repeat text. Return [] if uncertain."
+                )
             response = self._post(body)
+            if response is None:
+                repeated = True
+                self.stats["repeat_aborts"] += 1
+                self.stats["cutoffs"] += 1
+                continue
             result = response.json()
             self.stats["generated_tokens"] += result.get("eval_count", 0)
             if result.get("done_reason") == "length":
