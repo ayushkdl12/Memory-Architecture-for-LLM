@@ -35,3 +35,22 @@ def test_single_aggregate_uses_selected_excerpt():
     block, _ = assemble_v2_context([row], "What is the total?")
     assert "Session 1 (reported 2023-11-01): I spent $10." in block
     assert "What next?" not in block
+
+
+def test_identical_same_day_reports_keep_distinct_session_provenance():
+    rows = [report(1, session="s1"), report(1, session="s2")]
+    block, kept = assemble_v2_context(rows, "How many coffees?")
+    assert kept == rows
+    assert "Session 1" in block and "Session 2" in block
+
+
+def test_aggregate_instruction_and_utf8_boundary():
+    row = report(1, "I spent €12 on lunch.")
+    question = "How much did I spend in total?"
+    full, _ = assemble_v2_context([row], question)
+    header = full.splitlines()[0]
+    assert header.endswith("Reply with just the result and unit.")
+    compact = header + "\nSession 1: I spent €12 on lunch."
+    budget = len(compact.encode())
+    assert assemble_v2_context([row], question, byte_budget=budget) == (compact, [row])
+    assert assemble_v2_context([row], question, byte_budget=budget - 1) == ("", [])

@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from app.services.multi_session import evidence_order
@@ -61,3 +62,25 @@ def test_rules_keep_precedence_over_novel_evidence():
         row("s1", "always log hiking", 0.10, mtype="RULE"),
     ]
     assert order(rows, 1)[0]["excerpt"] == "always log hiking"
+
+
+def test_same_day_echo_yields_to_uncovered_topic_but_is_not_dropped():
+    rows = [
+        row("s1", "hiking trip", 0.90),
+        row("s2", "Hiking trip", 0.85),
+        row("s3", "swimming lesson", 0.50),
+    ]
+    for item in rows:
+        item["atom"].valid_from = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    assert order(rows, 2) == [rows[0], rows[2], rows[1]]
+    # A separate day provides independent evidence.
+    rows[1]["atom"].valid_from = rows[1]["atom"].valid_from.replace(day=2)
+    assert order(rows, 2)[:2] == rows[:2]
+
+
+def test_unrelated_row_does_not_displace_echo_when_topic_is_missing():
+    rows = [row("s1", "hiking trip", 0.9), row("s2", "hiking trip", 0.8),
+            row("s3", "gardening", 0.1)]
+    for item in rows:
+        item["atom"].valid_from = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    assert order(rows, 2)[:2] == rows[:2]

@@ -19,10 +19,11 @@ def stems(words):
     return {re.sub(r"(?<=\w{3})(?:ing|ed|e)$", "", word) for word in words}
 
 
-def report_key(atom, text):
-    """Treat repeats of one report on the same day as one piece of evidence."""
+def report_key(atom, text, *, for_coverage=False):
+    """Ignore session boundaries only for ranking identical, dated reports."""
     when = getattr(atom, "valid_from", None)
-    return (atom.session_id, atom.is_confirmed, atom.memory_type,
+    session = None if for_coverage and when else atom.session_id
+    return (session, atom.is_confirmed, atom.memory_type,
             when.date() if when else None, text.casefold())
 
 
@@ -30,6 +31,7 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
     """Discount repeats before top-k and reward coverage of new topics and sessions."""
     remaining = list(ranked)
     selected, covered, sessions, quotes = [], set(), set(), set()
+    coverage = set()
     total = sum(weights[t] for t in sorted(weights)) or 1
     docs = {id(row): tokens(row["excerpt"]) for row in remaining}
     while remaining and len(selected) < top_k:
@@ -46,12 +48,19 @@ def evidence_order(ranked, terms, weights, tokens, top_k):
                     row["relevance"] + strength * (0.30 * novel + 0.14 * different))
 
         best = max(remaining, key=gain)
+        # Only a complementary match may displace a repeated same-day report.
+        if (best["atom"].memory_type != "RULE"
+                and report_key(best["atom"], best["excerpt"], for_coverage=True) in coverage):
+            missing = terms - covered
+            alternatives = (r for r in remaining if missing & docs[id(r)])
+            best = max(alternatives, key=gain, default=best)
         remaining.remove(best)
         selected.append(best)
         atom = best["atom"]
         covered.update(docs[id(best)])
         sessions.add(atom.session_id)
         quotes.add(report_key(atom, best["excerpt"]))
+        coverage.add(report_key(atom, best["excerpt"], for_coverage=True))
     return selected + remaining
 
 

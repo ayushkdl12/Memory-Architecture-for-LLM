@@ -92,3 +92,13 @@ def test_v2_parse_expiry_relative():
     assert dt is not None
     from datetime import datetime, timezone
     assert dt > datetime.now(timezone.utc)
+
+
+def test_prior_context_cannot_supply_an_unsupported_value():
+    message = "The venue for the symposium is Paris."
+    row = dict(memory_type="FACT", subject="user", attribute="venue",
+               content=message, source_quote=message, priority="HIGH")
+    llm = Model([dict(row, value="Oslo"), dict(row, value="Paris")])
+    atoms = MemoryExtractorV2(llm, max_passes=1).extract(message, "Oslo was proposed.")
+    assert llm.calls == 1
+    assert [(a["value"], a["source_quote"]) for a in atoms] == [("Paris", message)]
