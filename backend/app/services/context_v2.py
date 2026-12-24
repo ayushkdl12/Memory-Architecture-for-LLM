@@ -64,16 +64,27 @@ def _report_context(items, question, byte_budget):
         return (len(candidate) <= settings.context_char_budget
                 and (byte_budget is None or len(candidate.encode()) <= byte_budget))
 
+    def order(row):
+        when = getattr(row["atom"], "valid_from", None)
+        return when is None, when
+
     def render(trial, dated=False):
-        lines, sessions = [header], {}
+        title = header
+        if order(trial[-1])[0]:
+            title = header.replace(" (oldest to newest)", "")
+        lines, sessions = [title], {}
         for row in trial:
             atom = row["atom"]
             session = sessions.setdefault(atom.session_id, len(sessions) + 1)
             flag = "" if atom.is_confirmed else " (unconfirmed)"
             label = "Rule" if atom.memory_type == "RULE" else f"Session {session}"
             text = row.get("excerpt", atom.content) if aggregate else atom.content
-            if dated and atom.memory_type != "RULE":
-                label += f" (reported {atom.valid_from.date()})"
+            if atom.memory_type != "RULE":
+                when = getattr(atom, "valid_from", None)
+                if when is None:
+                    label += " (undated)"
+                elif dated:
+                    label += f" (reported {when.date()})"
             lines.append(f"{label}{flag}: {text}")
         return "\n".join(lines)
 
@@ -86,7 +97,7 @@ def _report_context(items, question, byte_budget):
             continue
         if len(kept) >= settings.context_max_atoms:
             break
-        trial = sorted([*kept, item], key=lambda r: r["atom"].valid_from)
+        trial = sorted([*kept, item], key=order)
         candidate = render(trial)
         if fits(candidate):
             seen.add(key)

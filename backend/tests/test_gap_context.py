@@ -54,3 +54,23 @@ def test_aggregate_instruction_and_utf8_boundary():
     budget = len(compact.encode())
     assert assemble_v2_context([row], question, byte_budget=budget) == (compact, [row])
     assert assemble_v2_context([row], question, byte_budget=budget - 1) == ("", [])
+
+
+def test_undated_evidence_remains_distinct_from_the_latest_dated_report():
+    unknown = report(1, "I bought tea", session="s3")
+    unknown["atom"].valid_from = None
+    early, late = report(1), report(2)
+    block, kept = assemble_v2_context([unknown, late, early], "How many drinks?")
+    assert kept == [early, late, unknown]
+    assert block.count("reported 2023-11") == 2
+    assert block.endswith("Session 2 (undated): I bought tea")
+    assert "oldest to newest" not in block
+
+
+def test_missing_timestamp_does_not_require_a_date_to_fit():
+    row = report(1, "I bought café tickets")
+    del row["atom"].valid_from
+    question = "How many tickets?"
+    block, kept = assemble_v2_context([row], question)
+    assert kept == [row] and "(undated)" in block
+    assert assemble_v2_context([row], question, byte_budget=len(block.encode())) == (block, kept)
