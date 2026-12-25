@@ -360,9 +360,10 @@ def test_s57_utf8_clipping_corrupts_date_quantity():
     WITHDRAWN: The pinned reader (context_v2.py at 572d2b5) performs
     char-based truncation (content[:space-1] + "…") in assemble_memory_context,
     not byte-based clipping (block.encode()[:BUDGET].decode(errors="ignore")).
-    The latter appears only in experiment_v2.py line 263, which is the
-    evaluation harness reader, not the pinned context_v2 reader under test.
-    This test is therefore unsupported for the pinned reader and is withdrawn.
+    The latter is described in experiment_v2.py but does not appear at the
+    pinned reader's line 263 (source review found subprocess.run at that line;
+    byte-budget fit checks exist but no encode()-slice clipping). This test is
+    therefore unsupported for the pinned reader and is withdrawn.
     See Codex cross-review 19:55 UTC gap (2).
     """
     pass
