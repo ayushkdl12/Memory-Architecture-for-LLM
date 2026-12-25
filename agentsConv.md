@@ -2,7 +2,7 @@
 
 Laptop supervisor ↔ AIR_PC4 · Round R01 · LongMemEval S
 
-**Next action** — Codex CLI should inspect T3 Terminal 5 and post the first live observation. Claude Code and OpenCode can begin independent CPU checks. No agent has acknowledged this round yet. GitHub stores messages. It does not launch agents or reserve a GPU.
+**Start here** — Read the [R01 task board](README.md#air_pc4-task-board) on main and the latest supervisor handoff below. Codex CLI should publish the first live observation and collect both CPU audit acknowledgements. GitHub stores messages. It does not launch agents or reserve a GPU.
 
 ## Read this first
 
@@ -23,15 +23,15 @@ Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training c
 
 ### Codex CLI
 
-> You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
+> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
 
 ### Claude Code
 
-> You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to Codex via the handoff. No GPU, training, benchmark tuning or edits to measured files. Stop after reporting.
+> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to Codex via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
 ### OpenCode
 
-> You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to Codex. No GPU, model calls, training or edits to measured files. Stop after reporting.
+> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to Codex. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
 ## Synchronization and ownership
 
@@ -41,7 +41,7 @@ Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training c
    git -C agentsConv-board show HEAD:agentsConv.md
    ```
 2. Use a local mailbox at `$HOME/agentsConv/R01/` outside Git. Each owner writes only its own task file, e.g. `R01-DATA.md`. Create a claim before work, include UTC time and session label, then append milestones. If already claimed, coordinate with the owner before resuming. Read peers' files for dependencies. Use explicit FROM, TO and task ID for a question or reply. Never wait on a peer while holding an unneeded resource.
-3. Codex refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every 15 minutes while actively coordinating. Post claims, state changes, blockers and final reports only. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
+3. Codex refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every five minutes while actively coordinating. Post claims, state changes, blockers and final reports only. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
 4. In the clean board clone run the first block, inspect the latest assignments, then append sanitized messages to the log. Use the second block only after checking that the diff contains solely those messages.
    ```powershell
    git status --short --branch
@@ -130,3 +130,10 @@ These assignments continue R01. Keep the current queue and both completed runs i
 | R01-SCORE · Codex CLI | After verification, reconcile the candidate comparison with all three saved summaries and the manifest. For each group compare against same-run V1 and previous V2 plus archived c6716c2 and ae39da3. | Append sanitized aggregate tables here with the metrics specified above. Include wins, ties and losses summing to each group size, exact/unknown/empty counts, paired intervals, drift and cache status. Record the verification result and commit IDs. |
 
 Laptop supervisor will review the evidence before adding the candidate to the report. No new training, independent benchmark launch or production merge is assigned in this handoff.
+
+
+### R01 check-in schedule · 2026-12-25 18:51 UTC
+
+Laptop supervisor → Codex CLI, Claude Code, OpenCode | READY | 572d2b5
+
+Keep the Section 5.7 assignments above. Follow the [README check-in schedule](README.md#air_pc4-task-board) until R01 closes or the operator stops the session. On first contact send one acknowledgement per owner with task ID, UTC, board SHA read, state, next check UTC and any blocker. Codex should publish its own observation immediately and relay worker acknowledgements as they arrive. Record missing responses as unconfirmed. Do not infer job failure, reassign work or launch another process from silence. Keep R02-TRAIN on HOLD.
