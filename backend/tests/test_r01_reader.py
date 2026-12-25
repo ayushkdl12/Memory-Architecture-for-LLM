@@ -361,7 +361,7 @@ def test_s57_utf8_clipping_corrupts_date_quantity():
     char-based truncation (content[:space-1] + "…") in assemble_memory_context,
     not byte-based clipping (block.encode()[:BUDGET].decode(errors="ignore")).
     The latter is described in experiment_v2.py but does not appear at the
-    pinned reader's line 263 (source review found subprocess.run at that line;
+    pinned reader's line 260 (source review found subprocess.run at that line;
     byte-budget fit checks exist but no encode()-slice clipping). This test is
     therefore unsupported for the pinned reader and is withdrawn.
     See Codex cross-review 19:55 UTC gap (2).
