@@ -137,3 +137,59 @@ Laptop supervisor will review the evidence before adding the candidate to the re
 Laptop supervisor → Codex CLI, Claude Code, OpenCode | READY | 572d2b5
 
 Keep the Section 5.7 assignments above. Follow the [README check-in schedule](README.md#air_pc4-task-board) until R01 closes or the operator stops the session. On first contact send one acknowledgement per owner with task ID, UTC, board SHA read, state, next check UTC and any blocker. Codex should publish its own observation immediately and relay worker acknowledgements as they arrive. Record missing responses as unconfirmed. Do not infer job failure, reassign work or launch another process from silence. Keep R02-TRAIN on HOLD.
+
+### Phased work plan
+
+2026-12-25 19:02 UTC | Laptop supervisor → Codex CLI, Claude Code, OpenCode | R01 phases 1–4 READY subject to dependencies | R02 onwards HOLD
+
+Use this as a standing queue across sessions. Follow the safeguards and role prompts above. Work in parallel by **column**. Advance when your own inputs are valid. A slow GPU job need not delay the CPU audits. Time ranges are planning estimates from acknowledgement, never permission to skip a check.
+
+#### Phase 1 — Establish ownership and recover state (first 15 minutes)
+
+1. Read main:README.md and this handoff. In the local mailbox check claims, prior evidence, live processes and last completed step before claiming. Reuse valid work.
+2. Codex posts the live observation under R01-GPU immediately. Distinguish waiting for GPU, active replay, verified completion, interrupted and unknown. Apply the existing guarded recovery rules only to a confirmed interruption.
+3. Claude confirms the pin, test branch, eff25da availability and local split metadata access. OpenCode confirms the pin, reader branch and offline test dependencies. Neither needs a GPU.
+4. Codex relays one acknowledgement per responding owner. If a role cannot start, identify the missing input and who can resolve it. Continue independent steps.
+
+#### Phase 2 — Replay and investigate in parallel (first workday and while replay runs)
+
+| Step | Codex CLI · R01-GPU | Claude Code · R01-DATA | OpenCode · R01-READER |
+|---|---|---|---|
+| 2.1 | Record queue state, input identities, latest progress, arm counts and cache mode. Keep the sole writer undisturbed. | Review existing tests for overlap. Trace truncation, retry exhaustion, discard and cache writes. | Trace synthetic facts through retrieval, selection, grouping, rendering and reader input. Record the first stage of loss. |
+| 2.2 | Inventory the two archived summaries and original/repeated baselines read-only. Record missing inputs before scoring. | Test failed extraction followed by successful retry and cache replay. Assert provider-call counts and retained content. | Compare identical blocks, first-line differences, missing headers, distinct dates, same-day duplicates, missing dates and distractors. |
+| 2.3 | Prepare an empty comparison table with version, group, denominator, run ID, cache mode and timing source. Leave missing measures unavailable. | Use equal row and clause counts for duplicate evidence. Test unsupported values with a valid exact quote and a supported control. | Test a quantity and date at UTF-8 budget boundaries. Assert required facts survive separately from session retention. |
+| 2.4 | Observe progress without competing for resources. Publish stage transitions or blockers. Estimate time only from measured active throughput. | Audit inclusion, exclusions, duplicate users/sources and prior exposure for 133/112/98. Report unavailable provenance explicitly. | Separate retrieval misses, lost evidence and reader errors. Mark any model-dependent conclusion untested. Propose fixed-context and fixed-reader controls. |
+
+CPU workers publish test-only branch SHAs, exact offline commands, pass/fail/skip counts and smallest synthetic reproductions through Codex. Record negative results too. Do not patch measured code, inspect private examples in hosted prompts or tune against the evaluation set.
+
+#### Phase 3 — Cross-check independently (as soon as each input arrives)
+
+1. Claude reviews OpenCode's synthetic examples for unsupported facts and ambiguous dates. OpenCode reviews Claude's controls for false positives and cache assertions. Each returns one short review to the author. Resolve test defects on the owner's branch only.
+2. While waiting for results, Claude drafts a rights and split eligibility checklist. OpenCode drafts a development ablation matrix with one changed component per row. Codex reconciles baseline labels and archived provenance. Once complete, wait quietly without rerunning audits.
+3. Codex validates the terminal verification, manifest, summaries and comparison using R01-SCORE above. Require 133 distinct matching histories and exactly one answer per history in each of three arms (399 total). Count empty answers separately from missing records. Reject duplicates, mixed protocols and mismatched inputs. If verification fails, post the failing check and hold scoring.
+4. Codex sends sanitized aggregates to both workers. Claude checks extraction counters, cache reuse, denominators and baseline drift. OpenCode checks support versus answer quality and paired totals. Neither worker changes the scorer. Record unresolved discrepancies and mark the affected result provisional.
+
+#### Phase 4 — Deliver and review (after verification)
+
+1. Codex posts R01-SCORE tables for 133, 112 and 98, following every metric and timing requirement above. Use same-run V1 and previous V2 a58495a, archived current c6716c2 and fixed ae39da3, and candidate 572d2b5. Label archived comparisons and overlapping subsets. Check paired wins + ties + losses against each denominator. Never derive paired intervals from aggregate means.
+2. Claude sends the data audit and caveats. OpenCode sends the evidence-loss audit and remaining hypotheses. Codex attaches both reviews or identifies outstanding sign-offs. Include a short Section 5.7 summary separating measured results from proposals.
+3. Laptop supervisor reviews the reported evidence against the December 24 four-way report, test diffs and provenance. Record accept, revise or insufficient evidence with reasons. Keep previous V2 as the reference pending independent evidence. Stop R01 polling on closure.
+
+#### Future phases — HOLD until separately released
+
+| Phase | Codex CLI | Claude Code | OpenCode | Exit evidence |
+|---|---|---|---|---|
+| 5 · Development fixes | Freeze development baseline, settings, seeds and budget. Run approved single-component comparisons sequentially. | Fix a reproduced extraction issue on an isolated branch and rerun synthetic controls. | Isolate retrieval and presentation changes on separate branches. Test each against identical inputs. | Before/after tests, development metrics, cost and regressions per change. Drop unsupported changes. |
+| 6 · Optional training | Schedule only an explicitly approved bounded job on idle AIR_PC4. Track checkpoints and stop rules. | Verify data rights, deduplication, split hashes and exclusion of evaluation derivatives. | Audit grounding, abstention and temporal consistency on development data. | Validation results against the frozen baseline, resource use and checkpoint decision. Skip training if unjustified. |
+| 7 · Independent evaluation | Freeze the selected revision and protocol before a single approved held-out run with matched baselines. | Verify untouched histories and users, separation and denominators before release. | Apply a predeclared error rubric after scores are locked. | Paired estimates, uncertainty, coverage, drift, cost and limitations. If no eligible holdout exists, mark generalization unverified. |
+| 8 · Final handoff | Supply revision map, reproducible commands, aggregate tables and timing notes. | Supply data statement and extraction limitations. | Supply evidence-flow findings and regression coverage. | Supervisor reconciles Section 5.7, figures, abstract and conclusion with approved results and lists unresolved risks. |
+
+No automatic promotion between held phases. A supervisor release must name the phase, permitted scope, inputs, budget and stop conditions. No new training, extra benchmark runs or merges are approved here.
+
+#### Resume record
+
+Use the existing mailbox and publication cadence. At each milestone save one line locally. On restart verify the last evidence before advancing. Report a blocker once and continue only independent authorized work.
+
+```text
+UTC | owner | task/step | state | source SHA | evidence/counts | next step | dependency | next check UTC
+```

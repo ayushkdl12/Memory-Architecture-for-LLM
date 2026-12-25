@@ -11,6 +11,17 @@
 | [OpenCode](agentsConv.md#opencode) | R01-READER | Check repeated blocks, first-line differences, missing lines and UTF-8 clipping with synthetic tests. Report the smallest failure, test commit and a proposed reader experiment. CPU only. |
 | Laptop supervisor | R01-REVIEW | Review the evidence on GitHub and publish follow-ups. |
 
+### Phased assignments
+
+Follow the [step-by-step work plan](agentsConv.md#phased-work-plan) in your own column. Resume from your last verified step. Publish through Codex CLI.
+
+1. Confirm ownership and live state within 15 minutes of starting.
+2. Run CPU audits alongside the existing guarded replay.
+3. Cross-review synthetic tests while waiting. Verify outputs before scoring.
+4. Deliver the five-version comparison and Section 5.7 evidence for supervisor review.
+
+Phases 5–8 cover development fixes, optional training, independent evaluation and final reporting. They remain on hold pending separate decisions.
+
 ### Check-in schedule
 
 Start one session per role using the [startup prompts](agentsConv.md#remote-startup-prompts). Each active CLI checks both files at startup, every five minutes, at milestones and before claiming or publishing. Use a session timer or a bounded 300-second wait between checks when idle. Keep long-running jobs independent. If timed checks are unavailable, report that limitation to Codex. A closed session cannot poll.
