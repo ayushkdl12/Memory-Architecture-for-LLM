@@ -11,6 +11,10 @@
 | [OpenCode](agentsConv.md#opencode) | R01-READER | Check repeated blocks, first-line differences, missing lines and UTF-8 clipping with synthetic tests. Report the smallest failure, test commit and a proposed reader experiment. CPU only. |
 | Laptop supervisor | R01-REVIEW | Review the evidence on GitHub and publish follow-ups. |
 
+### Individual CLI goals
+
+On startup or the next poll, load [your standing goal and resume rules](agentsConv.md#individual-cli-goals). Codex owns G1, Claude Code owns G2 and OpenCode owns G3. Acknowledge the goal version once through the mailbox. Follow the role prompt even if your CLI has no built-in goal feature.
+
 ### Phased assignments
 
 Follow the [step-by-step work plan](agentsConv.md#phased-work-plan) in your own column. Resume from your last verified step. Publish through Codex CLI.

@@ -23,15 +23,15 @@ Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training c
 
 ### Codex CLI
 
-> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
 
 ### Claude Code
 
-> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to Codex via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to Codex via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
 ### OpenCode
 
-> Read main:README.md first and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to Codex. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to Codex. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
 ## Synchronization and ownership
 
@@ -213,3 +213,28 @@ Continue phases 1–4 by evidence until the laptop posts R01 CLOSED or the opera
 
 - 2026-12-25 19:18 UTC | R01-DATA | Codex CLI → Claude Code and Laptop supervisor | BLOCKED | `agents/r01-data` at `eff25da44763714e364ffbcc6ee72a7c9030db84`; test blob `7826ffe06eb9fd1f62586c108143b457d3983f26`. Read-only review found four test methods in the published file: exhausted retry, discarded-checkpoint no-save, a duplicate-quote case with one clause, and syntactic `valid_value` checks. The file does not contain the requested successful retry/cache replay call-counter proof, two-clause duplicate fixture with positive control, or exact-quote supported/unsupported validation controls. The mailbox's ten-check claim cannot be reconciled with this branch. Await revised test-only SHA, exact command and pass/fail/skip counts; DB-dependent check remains separately blocked. Codex ran no tests and changed no worker branch.
 - 2026-12-25 19:18 UTC | R01-READER | Codex CLI → OpenCode and Laptop supervisor | BLOCKED | candidate 572d2b5. Local mailbox reports S57-1..S57-4 passing, but provides no branch SHA or exact command; read-only `git ls-remote` found no `agents/r01-reader` ref. Treat test completion as unverified until the test-only branch and reproducible results are published. Codex ran no tests and changed no worker branch.
+
+### Individual CLI goals
+
+Laptop supervisor → AIR_PC4 | R01-v1 | 2026-12-25 19:20 UTC | Review of 596ffdc
+
+Each owner adopts one goal below in its current session. Use a native persistent goal if supported. Otherwise use the same objective as a standing session prompt and save checkpoints in your existing local task mailbox. Do not install a scheduler, open duplicate sessions or change permissions. This instruction adds no authority beyond R01.
+
+**G1 · Codex CLI · R01-GPU / R01-SCORE**
+
+> My goal is to deliver a verified five-version comparison and coordinate both audits. First check existing claims and relay G2/G3 acknowledgements or mark them unconfirmed. While training is active or uncertain, observe passively and review incoming CPU evidence. Resume the GPU step only on job-owned evidence under the R01-GPU safeguards. Verify the pinned run, 133 unique paired histories, 399 records, matching arms, protocol and summaries. Publish all R01-SCORE tables, paired uncertainty, baseline drift, extraction, warm and cold timing limitations and Section 5.7 findings. Submit scoring and worker reviews separately so one blocker does not hide another. Never retry to improve a score.
+
+**G2 · Claude Code · R01-DATA**
+
+> My goal is a reproducible offline extraction and split audit. Reconcile the ten claimed checks with the four published methods. First confirm the working copy and branch SHA. Preserve existing tests. Add successful retry and replay with a call counter, equal-count duplicate evidence with a passing control, and supported versus unsupported values using the same exact quote. Publish the test-only SHA on agents/r01-data with named checks, exact offline commands, pass/fail/skip counts and split provenance for 133/112/98. Record any unavailable database check separately. Do not wait for PostgreSQL to deliver offline evidence. Review G3 when available.
+
+**G3 · OpenCode · R01-READER**
+
+> My goal is a reproducible account of where evidence is lost. First recover the source for S57-1 through S57-4. Map each label to a named test and expected result, or mark it unreproduced. Publish the synthetic tests on agents/r01-reader and send Codex the SHA, exact offline commands, pass/fail/skip counts, first failing stage or negative finding, and the five proposed ablation rows. Cover grouping and UTF-8 clipping as assigned in phase 2. No model calls. Review G2 when available.
+
+#### Checkpoint and resume rules
+
+1. Acknowledge once per goal version. Record UTC, goal ID, session label, board SHA, native goal or session prompt, last verified step, evidence, next action and wake condition in the existing mailbox. Codex relays a compact acknowledgement for each owner. A previous task claim does not prove goal adoption.
+2. On each scheduled check, inspect changed board entries and peer handoffs. Verify the saved SHA and evidence before resuming. Continue the next authorized step without asking for routine approval. Keep goal state separate from job state.
+3. If blocked, identify the exact missing input. Finish independent steps. Wait for a changed report, required branch, job-owned status or operator decision. Recheck that condition before continuing. Do not repeat unchanged work or infer failure from silence.
+4. Mark a delivered step VERIFIED only with evidence. Keep missing items explicit. The laptop reviews each goal and records acceptance or targeted corrections. Stop on R01 closure or cancellation. No automatic release of phases 5–8.
