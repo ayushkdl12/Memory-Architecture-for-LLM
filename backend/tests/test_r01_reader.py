@@ -206,12 +206,91 @@ def test_retrieval_latest_value_slot_code_analysis():
 
 
 # ---------------------------------------------------------------------------
+# Synthetic controls (laptop supervisor review relay, 2026-12-25 21:51 UTC)
+#   S57-5: Identical dated reports — same content + same date share coverage key
+#          across sessions via report_key(for_coverage=True)
+#   S57-6: Swimming at 0.63 — at this relevance the cross-session complement
+#          (gain 0.7938) outranks the same-session repeat (gain 0.7844)
+# ---------------------------------------------------------------------------
+
+def test_s57_identical_dated_reports_share_coverage_key():
+    """Identical dated reports from different sessions share coverage key.
+
+    report_key(for_coverage=True) sets session=None for dated items, so two
+    identical dated reports from different sessions map to the same coverage
+    key and do not add duplicate coverage.
+    """
+    from app.services.multi_session import report_key
+
+    when = datetime(2026, 6, 15, tzinfo=timezone.utc)
+    text = "I paid $50 for groceries in June."
+
+    atom_s1 = SimpleNamespace(session_id="s1", memory_type="EVENT",
+                              is_confirmed=True, valid_from=when)
+    atom_s2 = SimpleNamespace(session_id="s2", memory_type="EVENT",
+                              is_confirmed=True, valid_from=when)
+
+    key_s1 = report_key(atom_s1, text, for_coverage=True)
+    key_s2 = report_key(atom_s2, text, for_coverage=True)
+
+    assert key_s1 == key_s2, "identical dated reports should share coverage key"
+    assert key_s1[0] is None, "for_coverage uses None session for dated items"
+    assert key_s1[3] == when.date(), "coverage key carries the report date"
+    # Without for_coverage, session_id distinguishes the two reports.
+    assert report_key(atom_s1, text) != report_key(atom_s2, text), \
+        "plain report_key distinguishes sessions for identical dated reports"
+
+
+def test_s57_swimming_at_063_outranks_same_session_repeat():
+    """At relevance 0.63, cross-session swimming outranks same-session hiking trail.
+
+    Gain rule: relevance + strength * (0.30 * novel + 0.14 * different).
+    Hiking trail (0.74, same session, no novel terms after hiking trip):
+      gain = 0.74 + 0.74 * (0.30 * 0.2 + 0.0) = 0.7844
+    Swimming lesson (0.63, new session, novel terms):
+      gain = 0.63 + 0.63 * (0.30 * 0.4 + 0.14 * 1.0) = 0.63 + 0.1638 = 0.7938
+    Swimming (0.7938) > hiking trail (0.7844): cross-session complement wins.
+    This contrasts with D3 where swimming at 0.62 loses (0.7812 < 0.7844).
+    """
+    from app.services.multi_session import evidence_order
+
+    rows = [
+        {"atom": SimpleNamespace(session_id="s1", memory_type="EVENT",
+                                 is_confirmed=True),
+         "excerpt": "hiking trip", "relevance": 0.80},
+        {"atom": SimpleNamespace(session_id="s1", memory_type="EVENT",
+                                 is_confirmed=True),
+         "excerpt": "hiking trail", "relevance": 0.74},
+        {"atom": SimpleNamespace(session_id="s2", memory_type="EVENT",
+                                 is_confirmed=True),
+         "excerpt": "swimming lesson", "relevance": 0.63},
+    ]
+    terms = {"hiking", "swimming", "trip", "trail", "lesson"}
+    weights = {t: 1.0 for t in terms}
+
+    def tokens(text):
+        return set(text.casefold().split())
+
+    selected = evidence_order(rows, terms, weights, tokens, top_k=2)
+    excerpts = [r["excerpt"] for r in selected]
+
+    swimming_idx = excerpts.index("swimming lesson")
+    hiking_trail_idx = excerpts.index("hiking trail")
+    assert swimming_idx < hiking_trail_idx, \
+        f"swimming at 0.63 should outrank hiking trail: {excerpts}"
+    # Retained fact check: rendered selection preserves the input text verbatim.
+    assert "swimming lesson" in excerpts, "swimming fact retained in output"
+    assert "hiking trip" in excerpts, "hiking fact retained in output"
+
+
+# ---------------------------------------------------------------------------
 # Section 5.7: Context grouping logic — synthetic checks
 #   S57-1: Identical blocks — duplicate content wastes budget in non-aggregate path
 #   S57-2: First-line-only differences — tight budget changes fit
 #   S57-3: Missing first line — block without header fits more items
-#   S57-4: UTF-8 clipping — WITHDRAWN (pinned reader uses char-based truncation,
-#        not byte clipping; see Codex cross-review 19:55 UTC gap (2))
+#   S57-4: UTF-8 clipping — REPLACED by exact-fit / one-byte-short multibyte
+#          packer checks (pinned reader uses char-based truncation, not byte
+#          clipping; see Codex cross-review 19:55 UTC gap (2))
 # ---------------------------------------------------------------------------
 
 def test_s57_identical_blocks_waste_budget(monkeypatch):
@@ -354,16 +433,97 @@ def test_s57_missing_first_line_fits_more_items(monkeypatch):
         f"without header, item {len(kept)+1} would fit ({remaining_without_header} >= {line_len})"
 
 
-def test_s57_utf8_clipping_corrupts_date_quantity():
-    """Byte-based clipping corrupts multi-byte characters in dates/quantities.
+def test_s57_exact_fit_multibyte_evidence(monkeypatch):
+    """Multibyte evidence whose UTF-8 bytes exactly meet the budget is kept.
 
-    WITHDRAWN: The pinned reader (context_v2.py at 572d2b5) performs
-    char-based truncation (content[:space-1] + "…") in assemble_memory_context,
-    not byte-based clipping (block.encode()[:BUDGET].decode(errors="ignore")).
-    The latter is described in experiment_v2.py but does not appear at the
-    pinned reader's line 260 (source review found subprocess.run at that line;
-    byte-budget fit checks exist but no encode()-slice clipping). This test is
-    therefore unsupported for the pinned reader and is withdrawn.
-    See Codex cross-review 19:55 UTC gap (2).
+    assemble_v2_context admits an item only when len(trial.encode()) <=
+    byte_budget. Content with multibyte characters (e.g. \u00e9 = 2 bytes)
+    that exactly fills the byte budget must be retained; one byte over must
+    be dropped. This tests the packer's byte-boundary fit check directly,
+    not any byte-slice clipping (absent from the pinned reader).
     """
-    pass
+    from app.services import context_v2
+    monkeypatch.setattr(context_v2.settings, "context_max_atoms", 6)
+
+    # Content with multibyte characters: \u00e9 and \u00fc are each 2 bytes.
+    content = "I stayed at H\u00f4tel in Z\u00fcric."
+    atom = SimpleNamespace(
+        session_id=uuid.uuid4(), is_confirmed=True,
+        memory_type="FACT", priority="LOW",
+        valid_from=datetime(2026, 12, 26, tzinfo=timezone.utc),
+        content=content, value=content, source_quote=None,
+    )
+    items = [{"atom": atom, "excerpt": content, "relevance": 0.9}]
+
+    # Determine the exact byte size of the packed block.
+    block, kept = context_v2.assemble_v2_context(items, "Where did I stay?",
+                                                 byte_budget=None)
+    exact_bytes = len(block.encode("utf-8"))
+
+    # Retained fact check: rendered text contains the original content.
+    assert content in block, "original multibyte content retained in rendered block"
+    assert len(kept) == 1, "item kept with no byte budget"
+
+    # Exact-fit: byte budget equal to the block's byte size keeps the item.
+    block_fit, kept_fit = context_v2.assemble_v2_context(items, "Where did I stay?",
+                                                         byte_budget=exact_bytes)
+    assert len(kept_fit) == 1, "exact byte budget should keep the item"
+    assert content in block_fit, "content retained at exact-fit budget"
+
+    # One-byte-short: budget one byte under drops the item entirely.
+    block_short, kept_short = context_v2.assemble_v2_context(items, "Where did I stay?",
+                                                             byte_budget=exact_bytes - 1)
+    assert len(kept_short) == 0, "one byte short should drop the item"
+    assert block_short == "", "no partial evidence preserved when over budget"
+
+
+def test_s57_one_byte_short_multibyte_evidence(monkeypatch):
+    """Multibyte evidence one byte over the budget is dropped by the packer.
+
+    Verifies the boundary: content that fits at N bytes is admitted, but the
+    same content plus one additional byte is rejected. This is a packer-level
+    check against assemble_v2_context's len(trial.encode()) <= byte_budget rule.
+    """
+    from app.services import context_v2
+    monkeypatch.setattr(context_v2.settings, "context_max_atoms", 6)
+
+    base = "I bought \u00e5pples."  # \u00e5 = 2 bytes
+    extra = "x"  # one ASCII byte
+    content_fit = base
+    content_over = base + extra
+
+    atom_fit = SimpleNamespace(
+        session_id=uuid.uuid4(), is_confirmed=True,
+        memory_type="FACT", priority="LOW",
+        valid_from=datetime(2026, 12, 26, tzinfo=timezone.utc),
+        content=content_fit, value=content_fit, source_quote=None,
+    )
+    atom_over = SimpleNamespace(
+        session_id=uuid.uuid4(), is_confirmed=True,
+        memory_type="FACT", priority="LOW",
+        valid_from=datetime(2026, 12, 26, tzinfo=timezone.utc),
+        content=content_over, value=content_over, source_quote=None,
+    )
+
+    # Find exact byte size for the fitting item.
+    items_fit = [{"atom": atom_fit, "excerpt": content_fit, "relevance": 0.9}]
+    block_fit, _ = context_v2.assemble_v2_context(items_fit, "What did I buy?",
+                                                  byte_budget=None)
+    exact_bytes = len(block_fit.encode("utf-8"))
+
+    # Fitting item admitted at exact budget.
+    _, kept_fit = context_v2.assemble_v2_context(items_fit, "What did I buy?",
+                                                 byte_budget=exact_bytes)
+    assert len(kept_fit) == 1, "fitting multibyte item admitted at exact budget"
+    assert content_fit in block_fit, "rendered text agrees with input fact"
+
+    # Same item plus one byte must be dropped.
+    items_over = [{"atom": atom_over, "excerpt": content_over, "relevance": 0.9}]
+    block_over, _ = context_v2.assemble_v2_context(items_over, "What did I buy?",
+                                                   byte_budget=None)
+    over_bytes = len(block_over.encode("utf-8"))
+    assert over_bytes == exact_bytes + 1, "one extra character adds one byte"
+
+    _, kept_over = context_v2.assemble_v2_context(items_over, "What did I buy?",
+                                                  byte_budget=exact_bytes)
+    assert len(kept_over) == 0, "one-byte-over item dropped by packer"
