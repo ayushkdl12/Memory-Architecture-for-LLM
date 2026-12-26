@@ -112,7 +112,7 @@ class TestSuccessfulRetryAndReplay(unittest.TestCase):
             self.assertEqual(model.stats["cutoffs"], 1)
             self.assertEqual(model.stats["recovered"], 1)
             # Replay should hit cache, no additional call
-            result2 = model.complete_json("check again", schema={})
+            result2 = model.complete_json("retried", schema={})
             self.assertEqual(result2, [row])
             self.assertEqual(model.stats["reused"], 1)
             self.assertEqual(llm.http.post.call_count, 2)
@@ -144,7 +144,8 @@ class TestEqualCountDuplicateEvidence(unittest.TestCase):
 class TestSupportedVsUnsupportedSameQuote(unittest.TestCase):
     """G2: Supported vs unsupported values using the same exact quote."""
     def test_supported_vs_unsupported_same_quote(self):
-        from backend.app.services.grounding_v2 import validate, Turn
+        from backend.app.services.grounding_v2 import validate
+        from backend.app.services.declarations_v2 import Turn
         from datetime import datetime, timezone
         turn = Turn("owner", "1", "user", "I like Paris", datetime(2026, 1, 1, tzinfo=timezone.utc))
         # Supported: value appears in quote, clean value
