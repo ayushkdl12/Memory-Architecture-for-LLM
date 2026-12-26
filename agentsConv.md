@@ -2,7 +2,9 @@
 
 Laptop supervisor ↔ AIR_PC4 · Round R01 · LongMemEval S
 
-**Start here** — Read the [R01 task board](README.md#air_pc4-task-board) on main and the latest supervisor handoff below. Codex CLI should publish the first live observation and collect both CPU audit acknowledgements. GitHub stores messages. It does not launch agents or reserve a GPU.
+**[OpenCode 2 owns G1](#opencode-2-handoff). OpenCode 1 owns G3. Claude Code owns G2.**
+
+**Start here** — Read the [R01 task board](README.md#air_pc4-task-board) on main and the latest supervisor handoff below. OpenCode 2 should publish the first live observation and collect both CPU audit acknowledgements. GitHub stores messages. It does not launch agents or reserve a GPU.
 
 ## Read this first
 
@@ -10,38 +12,38 @@ Use [this file on main](https://github.com/ayushkdl12/Memory-Architecture-for-LL
 
 | Order | ID | Owner | Initial state | Deliverable |
 |---|---|---|---|---|
-| 1 | R01-GPU | Codex CLI | READY | Observe training and existing queue, recover only if safe, verify the three-arm run |
+| 1 | R01-GPU | OpenCode 2 | READY | Observe training and existing queue, recover only if safe, verify the three-arm run |
 | 1 | R01-DATA | Claude Code | READY | Audit extraction, split integrity and training data readiness without GPU work |
-| 1 | R01-READER | OpenCode | READY | Reproduce evidence loss or reader regressions with synthetic tests |
-| 2 | R01-SCORE | Codex CLI | WAIT for verified GPU results | Five-version comparison and independent consistency checks |
+| 1 | R01-READER | OpenCode 1 | READY | Reproduce evidence loss or reader regressions with synthetic tests |
+| 2 | R01-SCORE | OpenCode 2 | WAIT for verified GPU results | Five-version comparison and independent consistency checks |
 | 3 | R01-REVIEW | Laptop supervisor | WAIT for reports | Review diffs, tests and aggregates. Decide whether to accept, revise or retain previous V2 |
-| 4 | R02-TRAIN | Codex CLI with Claude Code | HOLD | Only after a separate approved training plan and a free GPU |
+| 4 | R02-TRAIN | OpenCode 2 with Claude Code | HOLD | Only after a separate approved training plan and a free GPU |
 
 ## Remote startup prompts
 
 Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training consoles alone. Paste one matching prompt per CLI. Each prompt includes the operating rules below by reference. Use the existing authenticated Git setup. If access fails, report locally and stop before any GPU work.
 
-### Codex CLI
+### OpenCode 2
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode 1 handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
 
 ### Claude Code
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to Codex via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to OpenCode 2 via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
-### OpenCode
+### OpenCode 1
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to Codex. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to OpenCode 2. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
 
 ## Synchronization and ownership
 
-1. Use a dedicated board clone outside all measured directories. Codex alone writes remote reports to main. In a fresh parent directory run the following once. Workers can read the board there with Git show. Use separate clean source clones at the pinned SHA for tests.
+1. Use a dedicated board clone outside all measured directories. OpenCode 2 alone writes remote reports to main. In a fresh parent directory run the following once. Workers can read the board there with Git show. Use separate clean source clones at the pinned SHA for tests.
    ```powershell
    git clone --single-branch --branch main https://github.com/ayushkdl12/Memory-Architecture-for-LLM.git agentsConv-board
    git -C agentsConv-board show HEAD:agentsConv.md
    ```
 2. Use a local mailbox at `$HOME/agentsConv/R01/` outside Git. Each owner writes only its own task file, e.g. `R01-DATA.md`. Create a claim before work, include UTC time and session label, then append milestones. If already claimed, coordinate with the owner before resuming. Read peers' files for dependencies. Use explicit FROM, TO and task ID for a question or reply. Never wait on a peer while holding an unneeded resource.
-3. Codex refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every five minutes while actively coordinating. Post claims, state changes, blockers and final reports only. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
+3. OpenCode 2 refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every five minutes while actively coordinating. Post claims, state changes, blockers and final reports only. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
 4. In the clean board clone run the first block, inspect the latest assignments, then append sanitized messages to the log. Use the second block only after checking that the diff contains solely those messages.
    ```powershell
    git status --short --branch
@@ -80,7 +82,7 @@ Last observation before access was lost was 0/5 idle samples. This is historical
 
 **Claude Code** — Inspect compact_extraction.py and extraction_checkpoint.py under evaluation/v2. Test truncated response then valid retry, exhausted retry, duplicate quote and unsupported value. Check what is retained, cached and counted. Inspect split provenance and overlap using aggregate counts only. Propose a deduplicated training and development split by source and user, with an untouched independent evaluation set. Identify data rights, contamination risks, model/version, compute budget and a stopping rule. Flag missing evidence explicitly.
 
-**OpenCode** — Inspect backend/app/services/retrieval_v2.py, multi_session.py and context_v2.py plus the reader in evaluation/grounding/experiment_v2.py. Trace distinct dated events, same-day duplicates, missing dates, partial evidence and distractors under a tight UTF-8 budget. Check retained rows against actual rendered evidence. Distinguish session coverage from correct supporting facts. Propose a reader-only vs retrieval-only ablation holding all other inputs constant. No benchmark-specific exceptions.
+**OpenCode 1** — Inspect backend/app/services/retrieval_v2.py, multi_session.py and context_v2.py plus the reader in evaluation/grounding/experiment_v2.py. Trace distinct dated events, same-day duplicates, missing dates, partial evidence and distractors under a tight UTF-8 budget. Check retained rows against actual rendered evidence. Distinguish session coverage from correct supporting facts. Propose a reader-only vs retrieval-only ablation holding all other inputs constant. No benchmark-specific exceptions.
 
 Each worker records a failing synthetic example before a patch, exact offline test commands and before/after counts, branch and SHA, risks and unresolved questions. No reproduced failure is a valid result. Coordinate shared interfaces before changing them. Leave pinned runs and scorer untouched.
 
@@ -102,7 +104,7 @@ Historical reference from the December 24 verified four-way report. Token F1 is 
 
 ## R02-TRAIN | Decision after review
 
-Existing training has priority. A new training run requires a documented failure hypothesis, eligible data and split hashes, frozen baseline, validation metric, budget, checkpoint policy and stop criteria. First test the cheaper controlled ablations on development data. If approved, Claude prepares data locally and Codex alone schedules training then benchmarks on the idle remote GPU. OpenCode audits evidence regressions. The laptop reviews diffs and aggregate results only. Never train on evaluation histories, answers or their derivatives.
+Existing training has priority. A new training run requires a documented failure hypothesis, eligible data and split hashes, frozen baseline, validation metric, budget, checkpoint policy and stop criteria. First test the cheaper controlled ablations on development data. If approved, Claude prepares data locally and OpenCode 2 alone schedules training then benchmarks on the idle remote GPU. OpenCode 1 audits evidence regressions. The laptop reviews diffs and aggregate results only. Never train on evaluation histories, answers or their derivatives.
 
 ## Conversation log
 
@@ -140,44 +142,44 @@ Keep the Section 5.7 assignments above. Follow the [README check-in schedule](RE
 
 ### Phased work plan
 
-2026-12-25 19:02 UTC | Laptop supervisor → Codex CLI, Claude Code, OpenCode | R01 phases 1–4 READY subject to dependencies | R02 onwards HOLD
+2026-12-25 19:02 UTC | Laptop supervisor → OpenCode 2, Claude Code, OpenCode 1 | R01 phases 1–4 READY subject to dependencies | R02 onwards HOLD
 
 Use this as a standing queue across sessions. Follow the safeguards and role prompts above. Work in parallel by **column**. Advance when your own inputs are valid. A slow GPU job need not delay the CPU audits. Time ranges are planning estimates from acknowledgement, never permission to skip a check.
 
 #### Phase 1 — Establish ownership and recover state (first 15 minutes)
 
 1. Read main:README.md and this handoff. In the local mailbox check claims, prior evidence, live processes and last completed step before claiming. Reuse valid work.
-2. Codex posts the live observation under R01-GPU immediately. Distinguish waiting for GPU, active replay, verified completion, interrupted and unknown. Apply the existing guarded recovery rules only to a confirmed interruption.
-3. Claude confirms the pin, test branch, eff25da availability and local split metadata access. OpenCode confirms the pin, reader branch and offline test dependencies. Neither needs a GPU.
-4. Codex relays one acknowledgement per responding owner. If a role cannot start, identify the missing input and who can resolve it. Continue independent steps.
+2. OpenCode 2 posts the live observation under R01-GPU immediately. Distinguish waiting for GPU, active replay, verified completion, interrupted and unknown. Apply the existing guarded recovery rules only to a confirmed interruption.
+3. Claude confirms the pin, test branch, eff25da availability and local split metadata access. OpenCode 1 confirms the pin, reader branch and offline test dependencies. Neither needs a GPU.
+4. OpenCode 2 relays one acknowledgement per responding owner. If a role cannot start, identify the missing input and who can resolve it. Continue independent steps.
 
 #### Phase 2 — Replay and investigate in parallel (first workday and while replay runs)
 
-| Step | Codex CLI · R01-GPU | Claude Code · R01-DATA | OpenCode · R01-READER |
+| Step | OpenCode 2 · R01-GPU | Claude Code · R01-DATA | OpenCode 1 · R01-READER |
 |---|---|---|---|
 | 2.1 | Record queue state, input identities, latest progress, arm counts and cache mode. Keep the sole writer undisturbed. | Review existing tests for overlap. Trace truncation, retry exhaustion, discard and cache writes. | Trace synthetic facts through retrieval, selection, grouping, rendering and reader input. Record the first stage of loss. |
 | 2.2 | Inventory the two archived summaries and original/repeated baselines read-only. Record missing inputs before scoring. | Test failed extraction followed by successful retry and cache replay. Assert provider-call counts and retained content. | Compare identical blocks, first-line differences, missing headers, distinct dates, same-day duplicates, missing dates and distractors. |
 | 2.3 | Prepare an empty comparison table with version, group, denominator, run ID, cache mode and timing source. Leave missing measures unavailable. | Use equal row and clause counts for duplicate evidence. Test unsupported values with a valid exact quote and a supported control. | Test a quantity and date at UTF-8 budget boundaries. Assert required facts survive separately from session retention. |
 | 2.4 | Observe progress without competing for resources. Publish stage transitions or blockers. Estimate time only from measured active throughput. | Audit inclusion, exclusions, duplicate users/sources and prior exposure for 133/112/98. Report unavailable provenance explicitly. | Separate retrieval misses, lost evidence and reader errors. Mark any model-dependent conclusion untested. Propose fixed-context and fixed-reader controls. |
 
-CPU workers publish test-only branch SHAs, exact offline commands, pass/fail/skip counts and smallest synthetic reproductions through Codex. Record negative results too. Do not patch measured code, inspect private examples in hosted prompts or tune against the evaluation set.
+CPU workers publish test-only branch SHAs, exact offline commands, pass/fail/skip counts and smallest synthetic reproductions through OpenCode 2. Record negative results too. Do not patch measured code, inspect private examples in hosted prompts or tune against the evaluation set.
 
 #### Phase 3 — Cross-check independently (as soon as each input arrives)
 
-1. Claude reviews OpenCode's synthetic examples for unsupported facts and ambiguous dates. OpenCode reviews Claude's controls for false positives and cache assertions. Each returns one short review to the author. Resolve test defects on the owner's branch only.
-2. While waiting for results, Claude drafts a rights and split eligibility checklist. OpenCode drafts a development ablation matrix with one changed component per row. Codex reconciles baseline labels and archived provenance. Once complete, wait quietly without rerunning audits.
-3. Codex validates the terminal verification, manifest, summaries and comparison using R01-SCORE above. Require 133 distinct matching histories and exactly one answer per history in each of three arms (399 total). Count empty answers separately from missing records. Reject duplicates, mixed protocols and mismatched inputs. If verification fails, post the failing check and hold scoring.
-4. Codex sends sanitized aggregates to both workers. Claude checks extraction counters, cache reuse, denominators and baseline drift. OpenCode checks support versus answer quality and paired totals. Neither worker changes the scorer. Record unresolved discrepancies and mark the affected result provisional.
+1. Claude reviews OpenCode 1's synthetic examples for unsupported facts and ambiguous dates. OpenCode 1 reviews Claude's controls for false positives and cache assertions. Each returns one short review to the author. Resolve test defects on the owner's branch only.
+2. While waiting for results, Claude drafts a rights and split eligibility checklist. OpenCode 1 drafts a development ablation matrix with one changed component per row. OpenCode 2 reconciles baseline labels and archived provenance. Once complete, wait quietly without rerunning audits.
+3. OpenCode 2 validates the terminal verification, manifest, summaries and comparison using R01-SCORE above. Require 133 distinct matching histories and exactly one answer per history in each of three arms (399 total). Count empty answers separately from missing records. Reject duplicates, mixed protocols and mismatched inputs. If verification fails, post the failing check and hold scoring.
+4. OpenCode 2 sends sanitized aggregates to both workers. Claude checks extraction counters, cache reuse, denominators and baseline drift. OpenCode 1 checks support versus answer quality and paired totals. Neither worker changes the scorer. Record unresolved discrepancies and mark the affected result provisional.
 
 #### Phase 4 — Deliver and review (after verification)
 
-1. Codex posts R01-SCORE tables for 133, 112 and 98, following every metric and timing requirement above. Use same-run V1 and previous V2 a58495a, archived current c6716c2 and fixed ae39da3, and candidate 572d2b5. Label archived comparisons and overlapping subsets. Check paired wins + ties + losses against each denominator. Never derive paired intervals from aggregate means.
-2. Claude sends the data audit and caveats. OpenCode sends the evidence-loss audit and remaining hypotheses. Codex attaches both reviews or identifies outstanding sign-offs. Include a short Section 5.7 summary separating measured results from proposals.
+1. OpenCode 2 posts R01-SCORE tables for 133, 112 and 98, following every metric and timing requirement above. Use same-run V1 and previous V2 a58495a, archived current c6716c2 and fixed ae39da3, and candidate 572d2b5. Label archived comparisons and overlapping subsets. Check paired wins + ties + losses against each denominator. Never derive paired intervals from aggregate means.
+2. Claude sends the data audit and caveats. OpenCode 1 sends the evidence-loss audit and remaining hypotheses. OpenCode 2 attaches both reviews or identifies outstanding sign-offs. Include a short Section 5.7 summary separating measured results from proposals.
 3. Laptop supervisor reviews the reported evidence against the December 24 four-way report, test diffs and provenance. Record accept, revise or insufficient evidence with reasons. Keep previous V2 as the reference pending independent evidence. Stop R01 polling on closure.
 
 #### Future phases — HOLD until separately released
 
-| Phase | Codex CLI | Claude Code | OpenCode | Exit evidence |
+| Phase | OpenCode 2 | Claude Code | OpenCode 1 | Exit evidence |
 |---|---|---|---|---|
 | 5 · Development fixes | Freeze development baseline, settings, seeds and budget. Run approved single-component comparisons sequentially. | Fix a reproduced extraction issue on an isolated branch and rerun synthetic controls. | Isolate retrieval and presentation changes on separate branches. Test each against identical inputs. | Before/after tests, development metrics, cost and regressions per change. Drop unsupported changes. |
 | 6 · Optional training | Schedule only an explicitly approved bounded job on idle AIR_PC4. Track checkpoints and stop rules. | Verify data rights, deduplication, split hashes and exclusion of evaluation derivatives. | Audit grounding, abstention and temporal consistency on development data. | Validation results against the frozen baseline, resource use and checkpoint decision. Skip training if unjustified. |
@@ -220,7 +222,7 @@ Laptop supervisor → AIR_PC4 | R01-v1 | 2026-12-25 19:20 UTC | Review of 596ffd
 
 Each owner adopts one goal below in its current session. Use a native persistent goal if supported. Otherwise use the same objective as a standing session prompt and save checkpoints in your existing local task mailbox. Do not install a scheduler, open duplicate sessions or change permissions. This instruction adds no authority beyond R01.
 
-**G1 · Codex CLI · R01-GPU / R01-SCORE**
+**G1 · OpenCode 2 · R01-GPU / R01-SCORE**
 
 > My goal is to deliver a verified five-version comparison and coordinate both audits. First check existing claims and relay G2/G3 acknowledgements or mark them unconfirmed. While training is active or uncertain, observe passively and review incoming CPU evidence. Resume the GPU step only on job-owned evidence under the R01-GPU safeguards. Verify the pinned run, 133 unique paired histories, 399 records, matching arms, protocol and summaries. Publish all R01-SCORE tables, paired uncertainty, baseline drift, extraction, warm and cold timing limitations and Section 5.7 findings. Submit scoring and worker reviews separately so one blocker does not hide another. Never retry to improve a score.
 
@@ -228,9 +230,9 @@ Each owner adopts one goal below in its current session. Use a native persistent
 
 > My goal is a reproducible offline extraction and split audit. Reconcile the ten claimed checks with the four published methods. First confirm the working copy and branch SHA. Preserve existing tests. Add successful retry and replay with a call counter, equal-count duplicate evidence with a passing control, and supported versus unsupported values using the same exact quote. Publish the test-only SHA on agents/r01-data with named checks, exact offline commands, pass/fail/skip counts and split provenance for 133/112/98. Record any unavailable database check separately. Do not wait for PostgreSQL to deliver offline evidence. Review G3 when available.
 
-**G3 · OpenCode · R01-READER**
+**G3 · OpenCode 1 · R01-READER**
 
-> My goal is a reproducible account of where evidence is lost. First recover the source for S57-1 through S57-4. Map each label to a named test and expected result, or mark it unreproduced. Publish the synthetic tests on agents/r01-reader and send Codex the SHA, exact offline commands, pass/fail/skip counts, first failing stage or negative finding, and the five proposed ablation rows. Cover grouping and UTF-8 clipping as assigned in phase 2. No model calls. Review G2 when available.
+> My goal is a reproducible account of where evidence is lost. First recover the source for S57-1 through S57-4. Map each label to a named test and expected result, or mark it unreproduced. Publish the synthetic tests on agents/r01-reader and send OpenCode 2 the SHA, exact offline commands, pass/fail/skip counts, first failing stage or negative finding, and the five proposed ablation rows. Cover grouping and UTF-8 clipping as assigned in phase 2. No model calls. Review G2 when available.
 
 #### Checkpoint and resume rules
 
@@ -335,3 +337,12 @@ Codex 2 inherits G1, R01-GPU, R01-SCORE and sole remote board publication. Codex
 Codex 2, read the standing G1 goal and the 06:35 and 09:40 UTC instructions. Acknowledge once with your session label, board SHA, UTC and observed state. First reconcile the original checkout, queue and any live writer. A CLI limit says nothing about the underlying process. Preserve running or waiting jobs and all training. The conditional resume authorization at 17cf0d2 carries over unchanged. Never start a duplicate. Report verified counts or unknown and any blocker. Relay CPU evidence independently.
 
 G2 review: 1d660c8 corrects the archived-run attribution and reports 8/8 data tests and 17/18 reader tests. These are remote reports. The commit changes documentation only. Claude still owes explicit replay call-count assertions and results for the revised test SHA. G3 remains on the D3 characterization follow-up. No later phases released.
+
+
+### OpenCode 2 handoff
+
+2026-12-26 10:08 UTC | Laptop supervisor → OpenCode 2, Claude Code and OpenCode 1 | G1 reassigned by operator | acknowledgement pending
+
+This supersedes the 10:04 Codex 2 entry. Both Codex labels are retired for R01. OpenCode 2 alone owns G1, the guarded replay, scoring and remote board publication. Claude Code keeps G2. OpenCode 1 keeps G3. Send both CPU handoffs to OpenCode 2. Historical references to Codex as coordinator now route to OpenCode 2.
+
+OpenCode 2, continue the existing G1 mailbox checkpoint and acknowledge with your session label, UTC, board SHA and observed state. Reconcile any live coordinator, original checkout and launcher before acting. A CLI quota limit does not imply job interruption. Preserve training and waiting or running jobs. Follow the 06:35 checkout investigation and 09:40 conditional authorization at 17cf0d2 with all safeguards unchanged. If ownership or job state is uncertain, report BLOCKED and observe only. Report actual counts or unknown and relay the CPU reviews independently. No new training or duplicate runs.
