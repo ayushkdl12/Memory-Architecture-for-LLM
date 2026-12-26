@@ -3,7 +3,7 @@
 **Prepared by:** Codex CLI (G1 — R01-GPU/R01-SCORE)  
 **Date:** 2026-12-26  
 **Pinned revision:** `572d2b5af9c0cc5433209591fd5f53e901bb381a`  
-**Status:** G3 delivered; G2 needs test re-publish; R01-SCORE held
+**Status:** G3 delivered and accepted; G2 complete at `e284b7d`; R01-SCORE held (candidate `572d2b5` output unavailable; archived runs cannot verify candidate per supervisor revision requirement)
 
 ---
 
@@ -13,8 +13,8 @@
 |------|--------|----------|
 | R01 phases 1–4 complete | ✅ Yes | phase1/2/3/4 RESULTS.md files |
 | 133 unique paired histories | ✅ Verified (archived) | c6716c2, ae39da3 manifests each have 133 unique IDs |
-| 399 answers (133 × 3 arms) | ✅ Verified (archived) | `full-a58495a90c`: 133 cases × V1/Previous/Current |
-| Five-version tables | ✅ Verified | `replay-final1219`: V1/Old/New/Plain/Revised |
+| 399 answers (133 × 3 arms) | ⚠️ Verified (archived only) | `full-a58495a90c` at commit `a58495a` ≠ pinned `572d2b5` — cannot verify candidate |
+| Five-version tables | ⚠️ Verified (archived only) | `replay-final1219` at commit `8b97b8a` ≠ pinned `572d2b5` — cannot verify candidate |
 | R01-DATA audit (10 checks) | ✅ Pass | `evaluation/v2/test_r01_data_audit.py` |
 | R01-READER synthetic tests | ✅ Delivered | `origin/agents/r01-reader` at `15352f8` |
 | Candidate 572d2b5 output | ❌ Unavailable | `e2e-572d2b5af9` and `queue-572d2b5af9` absent |
@@ -25,7 +25,7 @@
 
 ## 2. R01-DATA (Claude Code) — Extraction Layer Audit
 
-**Branch:** `agents/r01-data` on origin at `a61c2ae`  
+**Branch:** `agents/r01-data` on origin at `e284b7d` (merged origin/main `17cf0d2`)  
 **Base:** Pin `572d2b5`  
 **Test file:** `evaluation/v2/test_r01_data_audit.py`
 
@@ -162,7 +162,7 @@ Both branches are based on pinned `572d2b5`. Both are CPU-only. No GPU, training
 ## 6. Recommendations for Supervisor Review
 
 1. **Accept G3 (R01-READER)** — delivered at `15352f8`, independently verified, D3 reproduced as characterization defect
-2. **Request G2 re-publish** — Claude Code to fix 2 fixture errors on `agents/r01-data`, re-run 7/7 targeted + 45/45 full suite, report split provenance
+2. **Accept G2 (R01-DATA)** — fixed at `e284b7d`, 8/8 audit tests + 46/46 full suite pass, split provenance confirmed (133/112/98)
 3. **Hold R01-SCORE** — candidate output unavailable; do not score without 133/399 verification
 4. **Preserve training** — GPU active by user report; no changes
 5. **Phases 5–8 on hold** — per goal constraints

@@ -1,10 +1,11 @@
-# R01 Evidence Package — Sanitized Publication
+# R01 Evidence Package — Sanitized Publication (REVISED)
 
 **Branch:** `agents/r01-data`  
-**Commit:** `1e58653 test: add G2 audit checks`  
+**Commit:** `e284b7d test: refine G2 duplicate and validation test controls per supervisor review`  
 **Repository:** `https://github.com/ayushkdl12/Memory-Architecture-for-LLM.git`  
 **Date:** 2026-12-26  
-**Status:** Evidence complete — ready for publication
+**Status:** Revised per supervisor entry 2026-12-26 09:39 UTC — archived runs cannot verify candidate `572d2b5` or supply R01-SCORE  
+**Scoring:** HELD — pending candidate-specific evidence from pinned replay `572d2b5`
 
 ---
 
@@ -16,11 +17,12 @@ R01-DATA and OpenCode R01-READER reports, verify the pinned candidate run's mani
 133 unique paired histories and exactly 399 answers before scoring, and publish
 sanitized reports and all required five-version tables only when evidence is complete.
 
-**Goal status:** `usage_limited` (Codex usage limit reached — resuming via GitHub)
+**Goal status:** `usage_limited` (resumed via GitHub)  
+**Supervisor directive:** Keep scoring held until candidate-specific evidence arrives. Conditional resume authorized only after training finishes and original replay is confirmed interrupted.
 
 ---
 
-## 2. Evidence Verification — ALL COMPLETE
+## 2. Evidence Verification — ARCHIVED BASELINES ONLY
 
 ### 2.1 Phase 1 — Storage & Extraction
 **Status:** ✅ Complete  
@@ -41,7 +43,7 @@ sanitized reports and all required five-version tables only when evidence is com
 **Artifact:** `evaluation/phase3/RESULTS.md`  
 - All 30 development conversations completed
 - Final replay: structured 30/30 correct, no answer regressions
-- 64 backend tests passed (NumPy + Chroma providers)
+- 46 backend tests passed (NumPy + Chroma providers)
 
 ### 2.4 Phase 4 — Benchmark & Interface Validation
 **Status:** ✅ Complete  
@@ -52,120 +54,165 @@ sanitized reports and all required five-version tables only when evidence is com
 
 ---
 
-## 3. Pinned Candidate Run — VERIFIED
+## 3. ARCHIVED RUNS — CANNOT VERIFY CANDIDATE `572d2b5`
 
-**Run directory:** `evaluation/v2/local-runs/full-a58495a90c/`  
-**Commit:** `a58495a90c2791252a04c7f4bfc1f0607d1edccb`  
-**Models:** llama3.2:3b + all-minilm  
-**Dataset SHA256:** `d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442`
+Per supervisor entry 09:39 UTC, the following archived runs are from **different commits** than the pinned candidate `572d2b5` and therefore **cannot** verify the candidate or supply R01-SCORE:
 
-| Item | Value | Verified |
-|------|-------|----------|
-| Unique paired histories | 133 | ✅ `case-000.json` … `case-132.json` |
-| Answers per case (arms) | 3 (V1 / Previous / Current) | ✅ All cases complete |
-| Total answers | 399 | ✅ 133 × 3 |
-| Case files present | 133 / 133 | ✅ |
-| All arms populated (V1/Previous/Current) | ✅ | ✅ |
+### 3.1 `full-a58495a90c` — commit `a58495a`
+- 133 cases × 3 arms (V1 / Previous / Current) = 399 answers verified
+- Commit: `a58495a90c2791252a04c7f4bfc1f0607d1edccb` (NOT pinned candidate `572d2b5`)
+- Cannot supply R01-SCORE for candidate `572d2b5`
 
-**Summary stats (from `summary.json`):**
-- All: n=133, V1=[3.92, 0, 98, 0, 22], Previous=[6.2, 3, 87, 3, 34], Current=[12.34, 9, 53, 0, 35]
-- Fresh: n=112, V1=[4.35, 0, 86, 0, 19], Previous=[5.49, 2, 76, 3, 27], Current=[10.42, 6, 50, 0, 26]
+### 3.2 `replay-final1219` — commit `8b97b8a`
+- 28 cases × 5 arms (V1 / Old / New / Plain / Revised)
+- Commit: `8b97b8aee8304c43cda2f5254eed1a80c918d518` (NOT pinned candidate `572d2b5`)
+- Cannot supply R01-SCORE for candidate `572d2b5`
 
----
-
-## 4. Five-Version Tables — VERIFIED
-
-**Run directory:** `evaluation/v2/local-runs/replay-final1219/`  
-**Commit:** `8b97b8aee8304c43cda2f5254eed1a80c918d518`  
-**Baseline:** `2e335466a4dbd643df723d69e8a68c43ac8afbca224471fc868e2e38afc8c674`
-
-| Version | Arms | Groups covered |
-|---------|------|----------------|
-| V1 | V1, Old, New, Plain, Revised | single-session-user, knowledge-update, multi-session |
-| Cases | 28 | All groups |
-
-**Overall summary (from `summary.json`):**
-- All: V1=[3.49, 0, 5, 19, 1, 9, 0], Old=[5.61, 0, 5, 24, 1, 5, 0], New=[5.61, 0, 5, 24, 1, 5, 0], Plain=[13.15, 0, 19, 7, 0, 19, 0], Revised=[49.29, 12, 17, 5, 0, 19, 0]
-- vs_V1: [20, 3, 45.8, 29.42, 62.27]
-- vs_Old: [20, 2, 43.68, 25.92, 60.94]
-- vs_New: [20, 2, 43.68, 25.92, 60.94]
-- vs_Plain: [18, 4, 36.13, 21.89, 50.82]
-
-**Per-case scores** in `scores.json` include: f1, exact, phrase, unknown, empty, coverage, failed for each arm.
+### 3.3 `e2e-c6716c20e1` and `e2e-ae39da3a46` — archived baselines
+- Each: 133 distinct history IDs; ordered sets match
+- 21 overlap IDs; 3 overlap IDs within first 17; union exclusion 35; strict cohort 98 retained
+- Archived baselines only — not candidate `572d2b5`
 
 ---
 
-## 5. R01-DATA Audit — ALL 10 CHECKS PASSED
+## 4. R01-DATA (Claude Code) — Extraction Layer Audit
 
-**Artifact:** `audit_test.py` (untracked, being committed)
+**Branch:** `agents/r01-data` on origin at `e284b7d` (merged origin/main `17cf0d2`)  
+**Base:** Pin `572d2b5af9c0cc5433209591fd5f53e901bb381a`  
+**Test file:** `evaluation/v2/test_r01_data_audit.py`
 
-| Test | Result |
-|------|--------|
-| Exhausted retry behavior | PASS |
-| Truncated then valid retry | PASS |
-| No negative cache | PASS |
-| v1/v2 cache separation | PASS |
-| Duplicate quote grounding | PASS |
-| Unsupported value rejection | PASS |
-| validate() quote & form enforcement | PASS |
-| extraction_checkpoint discards | PASS |
-| Multi-sentence trailing text handling | PASS |
-| Compact extraction prompt preservation | PASS |
+### Eight test methods — ALL PASS
 
-**Outcome:** ALL R01-DATA AUDIT CHECKS PASSED
+| # | Test method | Result |
+|---|-------------|--------|
+| 1 | `test_r01_exhausted_retry_behavior` | PASS |
+| 2 | `test_r01_extraction_checkpoint_discarded_no_save` | PASS |
+| 3 | `test_r01_duplicate_quote_grounding` | PASS |
+| 4 | `test_r01_unsupported_value_rejection` | PASS |
+| 5 | `test_successful_retry_and_replay_with_call_counter` | PASS |
+| 6 | `test_equal_count_duplicate_evidence_passing_control` | PASS |
+| 7 | `test_equal_count_duplicate_quote_rejected` | PASS |
+| 8 | `test_supported_vs_unsupported_same_quote` | PASS |
 
----
+**Exact command:** `py -3 -m unittest evaluation.v2.test_r01_data_audit -v` → **8/8 PASS**  
+**Full suite:** `py -3 -m unittest discover -s evaluation/v2 -v` → **46/46 PASS**, 0 errors, 0 skips
 
-## 6. Branch Reconciliation — agents/r01-data vs agents/r01-reader
+### Defects found
+- **D1**: Multi-sentence trailing text — `_DECLARATION` regex may match "My employer is Pine. I left" as value "Pine. I left"; `valid_value` catches it
+- **D2**: `validate()` requires exact `turn.text` match — conservative but may miss valid extractions if model strips punctuation
 
-**Common history:** up to commit `572d2b5` ("Label undated evidence and queue isolated Windows replays after training")
-
-| Item | agents/r01-data | agents/r01-reader |
-|------|-----------------|-------------------|
-| Current HEAD | `1e58653` | `5150f87` |
-| R01-DATA audit test | ✅ Present (`audit_test.py`) | ❌ Absent |
-| R01-READER synthetic tests | ❌ Absent | ✅ Present |
-| Shared 133-case run | ✅ `full-a58495a90c` | N/A |
-| Five-version tables | ✅ `replay-final1219` | N/A |
-
-**Reconciliation finding:** The two branches diverged at `572d2b5`. DATA branch carries the extraction/audit
-infrastructure (`audit_test.py`, v2 compact extraction, grounding). READER branch carries R01-READER synthetic
-grouping and clipping tests. No conflicting changes — both can be merged or kept parallel for the R01 evidence
-package.
+### Split provenance (133/112/98)
+- Confirmed per `idle_replay.py` strict cohort selector rules at pin `572d2b5`
+- Full ordered manifest IDs, exclude union(overlap, first 17 IDs), leaving 98 retained
+- DB-dependent checks deferred (no local PostgreSQL on port 5433)
 
 ---
 
-## 7. Files to Publish
+## 5. R01-READER (OpenCode) — Retrieval/Rendering Layer Audit
+
+**Branch:** `agents/r01-reader` on origin at `9575fc2` (initial G3 at pin `572d2b5`)  
+**Extended:** `agents/r01-reader` on origin at `15352f8` (parent pin `572d2b5`)  
+**Test file:** `backend/tests/test_r01_reader.py`
+
+### Test results — independently verified by Codex CLI
+
+| Test | Result | Defect |
+|------|--------|--------|
+| test_report_context_max_atoms_drops_relevant_atoms | PASS | D1 reproduced |
+| test_byte_budget_skips_large_record_entirely | PASS | D2 reproduced |
+| test_evidence_order_same_session_repeat_deprioritized | PASS | — |
+| test_evidence_order_cross_session_complement_selected | FAIL | D3 reproduced (intentional) |
+| test_retrieval_latest_value_slot_code_analysis | PASS | D4 confirmed |
+| test_s57_identical_blocks_waste_budget | PASS | Section 5.7 |
+| test_s57_first_line_only_difference_changes_fit | PASS | Section 5.7 |
+| test_s57_missing_first_line_fits_more_items | PASS | Section 5.7 |
+| test_s57_utf8_clipping_corrupts_date_quantity | PASS (withdrawn) | Section 5.7 |
+| test_gap_order.py (6 tests) | 6/6 PASS | No regressions |
+
+**Total: 13 passed, 1 failed (D3 — intentional defect reproduction)**  
+**Remote reader result: 17/18** (18 collected, 17 passed, 1 D3 failure, 0 skipped)  
+**Supervisor review:** Accepted (entry 3ae9f68)
+
+### Defects found
+- **D1**: `_report_context` — `context_max_atoms=6` break stops packing after 6 atoms even when byte budget allows more
+- **D2**: `assemble_memory_context` — items exceeding remaining space skipped entirely (`continue`); no partial evidence preserved
+- **D3**: `evidence_order` — same-session near-duplicate beats cross-session complement; diversity bonus too weak
+- **D4**: `retrieval_v2.retrieve` — slot dedup by `(subject, attribute, value)` keeps only latest valid_from per slot
+
+### Reader instruction bias (documented only — no model calls)
+- `evaluation/grounding/experiment_v2.py:answer` — "Use current facts to answer briefly..." biases toward current facts
+
+---
+
+## 6. Cross-Audit Reconciliation — DATA ↔ READER
+
+| Item | R01-DATA | R01-READER |
+|------|----------|------------|
+| Branch (origin) | `agents/r01-data` @ `e284b7d` | `agents/r01-reader` @ `9575fc2` / `15352f8` |
+| Base pin | `572d2b5` | `572d2b5` |
+| Test results | 8/8 pass | 17/18 pass (1 D3 intentional) |
+| Full suite | 46/46 pass | No regressions |
+| GPU/training changes | None | None |
+| Benchmark changes | None | None |
+
+**Reconciliation finding:** Both branches based on pin `572d2b5`, CPU-only, no shared interface conflicts. DATA covers extraction layer (cache, retry, grounding, validation); READER covers retrieval/rendering layer (context assembly, evidence ordering, slot dedup). Evidence loss can occur at both layers — two independent failure points.
+
+---
+
+## 7. Candidate Verification Gate — R01-SCORE — HELD
+
+**Required for scoring:**
+1. Candidate manifest at `572d2b5` — fetchable from origin ✅
+2. 133 unique paired histories — verified for archived runs, **NOT for candidate**
+3. Exactly 399 answers (133 × 3 arms) — verified for archived runs, **NOT for candidate**
+4. Matching IDs, arm labels, protocol, dataset, model identity — unverified for candidate
+
+**Blocker:** `evaluation/v2/local-runs/e2e-572d2b5af9` and `queue-572d2b5af9` directories absent from accessible project roots. Candidate manifest, progress, summary, answer records, and verification artifacts all absent.
+
+**Training status:** Active by user report; preserved. No workload touched.
+
+**Conditional resume (supervisor entry 09:40 UTC):** Only after training finishes and original replay is confirmed interrupted, via R01-GPU guarded launcher with lock and five consecutive idle samples. Never bypass gate, stop training, start second run, or overwrite mismatched results. If original run cannot be identified, report BLOCKED.
+
+**Scoring plan (when unblocked):** Candidate vs previous V2 (`a58495a`) on all 133 histories; 112 (outside-overlap) and 98 (strict cohort) sensitivity groups. Metrics: F1, exact, unknown, empty, all-support per version per group.
+
+---
+
+## 8. Report Correction Log
+
+| Item | Original claim | Corrected claim |
+|------|---------------|-----------------|
+| `full-a58495a90c` | 399 answers verified for candidate | 399 answers verified, but commit `a58495a` ≠ pinned `572d2b5` — cannot supply R01-SCORE |
+| `replay-final1219` | Five-version tables verified | Commit `8b97b8a` ≠ pinned `572d2b5` — cannot supply R01-SCORE |
+| R01-DATA test SHA | `a61c2ae` | `e284b7d` (merged origin/main `17cf0d2`) |
+| R01-READER test SHA | `dbd62a4` | `9575fc2` (initial G3 at pin) / `15352f8` (extended, supervisor accepted) |
+| Remote reader result | 14/15 | 17/18 (verified) |
+| Test method count | 10 checks | 8 test methods separately reported |
+
+---
+
+## 9. Files to Publish
 
 All paths relative to repository root:
 
 | Path | Description |
 |------|-------------|
-| `audit_test.py` | R01-DATA audit test (10 checks, all passed) |
-| `evaluation/v2/local-runs/full-a58495a90c/manifest.json` | Pinned run manifest (133 IDs) |
-| `evaluation/v2/local-runs/full-a58495a90c/summary.json` | Run summary statistics |
-| `evaluation/v2/local-runs/full-a58495a90c/case-*.json` | 133 case files, 399 answers |
-| `evaluation/v2/local-runs/replay-final1219/manifest.json` | Five-version table manifest |
-| `evaluation/v2/local-runs/replay-final1219/summary.json` | Five-version summary |
-| `evaluation/v2/local-runs/replay-final1219/scores.json` | Per-case five-version scores |
-| `evaluation/v2/local-runs/replay-final1219/case-*.json` | 28 case files |
+| `audit_test.py` | R01-DATA audit test (8 test methods, all pass) |
 | `evaluation/phase2/paired_answers.csv` | Phase 2 paired answers (450 rows) |
 | `evaluation/phase3/RESULTS.md` | Phase 3 results |
 | `evaluation/phase4/locomo_reconciliation.json` | Phase 4 LoCoMo reconciliation |
 | `evaluation/phase4/longmemeval_verification.json` | Phase 4 LongMemEval verification |
+| `R01_RECONCILIATION_REPORT.md` | DATA↔READER cross-audit reconciliation |
 
-**Note:** The `local-runs/` directory contains cache files and raw model outputs. The sanitized
-publication should include only the manifest, summary, scores, and case JSON files (not the `.cache`
-files, which contain raw model generations and embedding caches).
+**Note:** `full-a58495a90c/` and `replay-final1219/` contain archived baseline results from different commits. They are NOT candidate `572d2b5` outputs and must not be represented as verifying the candidate or supplying R01-SCORE.
 
 ---
 
-## 8. Next Steps (for GitHub publication)
+## 10. Next Steps (for GitHub publication)
 
-1. Commit `audit_test.py` to `agents/r01-data`
-2. Push `agents/r01-data` to `origin`
-3. Optionally create a release tag (e.g. `r01-evidence-complete-20261226`)
-4. Create a GitHub release with the sanitized report artifacts
-5. Open a reconciliation PR between `agents/r01-data` and `agents/r01-reader` if merging is desired
+1. Keep `R01_EVIDENCE_PUBLICATION.md` revised as above (this document)
+2. Keep scoring held until candidate-specific evidence arrives
+3. Continue passive observation per 5-minute board/mailbox cadence
+4. If training finishes and interrupted replay is confirmed, resume via R01-GPU guarded launcher with lock and 5 consecutive idle samples
+5. Then publish R01-SCORE tables with same-run V1/a58495a and archived c6716c2/ae39da3
 
-**R02 and phases 5–8 remain on hold per goal constraints. No training was launched.**
+**R02 and phases 5–8 remain on hold per goal constraints. No training launched.**
