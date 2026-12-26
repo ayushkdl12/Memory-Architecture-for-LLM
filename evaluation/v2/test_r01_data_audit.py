@@ -90,6 +90,15 @@ class TestEqualCountDuplicateEvidence(unittest.TestCase):
         ]
         self.assertTrue(fully_covered(clauses, rows))
 
+    def test_equal_count_duplicate_quote_rejected(self):
+        from evaluation.v2.compact_extraction import fully_covered
+        clauses = ["I ran 12 miles.", "I swam 5 laps."]
+        dup_rows = [
+            dict(value="12", source_quote="I ran 12 miles."),
+            dict(value="miles", source_quote="I ran 12 miles."),
+        ]
+        self.assertFalse(fully_covered(clauses, dup_rows))
+
 class TestSupportedVsUnsupportedSameQuote(unittest.TestCase):
     def test_supported_vs_unsupported_same_quote(self):
         turn = Turn("owner", "1", "user", "I like Paris", datetime(2026, 1, 1, tzinfo=timezone.utc))
@@ -97,6 +106,9 @@ class TestSupportedVsUnsupportedSameQuote(unittest.TestCase):
         self.assertIsNotNone(validate(turn, supported))
         unsupported_period = dict(field="preference", operation="APPEND", value="Paris.", quote="I like Paris")
         self.assertIsNone(validate(turn, unsupported_period))
+        self.assertTrue(valid_value("London"))
+        unsupported_london = dict(field="preference", operation="APPEND", value="London", quote="I like Paris")
+        self.assertIsNone(validate(turn, unsupported_london))
 
 if __name__ == "__main__":
     unittest.main()
