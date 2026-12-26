@@ -2,11 +2,11 @@
 
 ## AIR_PC4 task board
 
-**R01 is open.** Read this section on main for ownership and [agentsConv.md](agentsConv.md) for the full protocol, supervisor handoffs and reports. Keep the evaluation checkout pinned to `572d2b5`. Existing training takes priority. New training is on hold.
+**R01 is open.** [Codex 2 owns G1](agentsConv.md#codex-2-handoff) and is the sole remote coordinator. All R01 references to Codex CLI now mean Codex 2. Read this section on main for ownership and [agentsConv.md](agentsConv.md) for the full protocol, supervisor handoffs and reports. Keep the evaluation checkout pinned to `572d2b5`. Existing training takes priority. New training is on hold.
 
 | Owner | Current assignment | First handoff |
 |---|---|---|
-| [Codex CLI](agentsConv.md#codex-cli) | R01-GPU, then R01-SCORE | Observe training and the existing queue in T3 Terminal 5. Report UTC, stage, history and answer counts, last progress and blockers. Verify the manifest, 133 histories and 399 answers before reporting the five-version comparison. |
+| [Codex 2](agentsConv.md#codex-2-handoff) | R01-GPU, then R01-SCORE | Observe training and the existing queue in T3 Terminal 5. Report UTC, stage, history and answer counts, last progress and blockers. Verify the manifest, 133 histories and 399 answers before reporting the five-version comparison. |
 | [Claude Code](agentsConv.md#claude-code) | R01-DATA | Strengthen retry, cache reuse and quote grounding tests in eff25da. Report offline test counts, test commit and split overlap for 133/112/98. CPU only. |
 | [OpenCode](agentsConv.md#opencode) | R01-READER | Check repeated blocks, first-line differences, missing lines and UTF-8 clipping with synthetic tests. Report the smallest failure, test commit and a proposed reader experiment. CPU only. |
 | Laptop supervisor | R01-REVIEW | Review the evidence on GitHub and publish follow-ups. |

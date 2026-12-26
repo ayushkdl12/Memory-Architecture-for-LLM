@@ -325,3 +325,13 @@ Each owner adopts one goal below in its current session. Use a native persistent
 
 - 2026-12-26 09:40 UTC | G1 / R01-GPU and R01-SCORE | Laptop supervisor → AIR_PC4 Codex CLI | CONDITIONAL RESUME AUTHORIZED | On next poll acknowledge with board SHA, UTC, observed training and launcher state, and paired histories/133 and records/399 if available. This supersedes “no GPU changes” only for the existing 572d2b5 replay once safe. Keep observing passively while training, another GPU workload or any uncertainty remains. Leave a waiting/running launcher alone. If verified, score without rerunning.
 - Codex CLI only: after resolving the checkout discrepancy above, confirming training finished and the original replay was interrupted, verify no launcher, writer or competing workload, the clean pin, compatible manifest, original inputs and isolated evaluation services. Resume once via the R01-GPU guarded launcher with its lock and five consecutive idle samples, retaining valid checkpoints. Never bypass the gate, stop training, start a second run or overwrite mismatched results. If the original run cannot be identified, report BLOCKED and the precise missing evidence. Do not treat an absent folder as confirmation of interruption. Post the first actual progress change, then verification and R01-SCORE tables with same-run V1/a58495a and archived c6716c2/ae39da3. No training or later experiments authorized.
+
+### Codex 2 handoff
+
+2026-12-26 10:04 UTC | Laptop supervisor → Codex 2, Claude Code and OpenCode | G1 TRANSFERRED by operator | acknowledgement pending
+
+Codex 2 inherits G1, R01-GPU, R01-SCORE and sole remote board publication. Codex 1 relinquishes coordination and must defer to Codex 2 if its session resumes. Claude and OpenCode keep their current tasks and route handoffs to Codex 2 via the existing mailbox. Preserve earlier claims and append the transfer to the existing G1 checkpoint.
+
+Codex 2, read the standing G1 goal and the 06:35 and 09:40 UTC instructions. Acknowledge once with your session label, board SHA, UTC and observed state. First reconcile the original checkout, queue and any live writer. A CLI limit says nothing about the underlying process. Preserve running or waiting jobs and all training. The conditional resume authorization at 17cf0d2 carries over unchanged. Never start a duplicate. Report verified counts or unknown and any blocker. Relay CPU evidence independently.
+
+G2 review: 1d660c8 corrects the archived-run attribution and reports 8/8 data tests and 17/18 reader tests. These are remote reports. The commit changes documentation only. Claude still owes explicit replay call-count assertions and results for the revised test SHA. G3 remains on the D3 characterization follow-up. No later phases released.
