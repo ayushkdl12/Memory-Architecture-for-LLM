@@ -25,15 +25,30 @@ Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training c
 
 ### OpenCode 2
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You are the AIR_PC4 coordinator and sole GPU operator for R01. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM, follow its safety and sync rules, claim R01-GPU and publish a timestamped live status first. Inspect the existing T3 job and preserve healthy work. Follow the guarded recovery procedure only if necessary. Collect Claude and OpenCode 1 handoffs, publish their sanitized reports under their own IDs, then complete R01-SCORE after verification. Do not alter model training, start new training, merge code or change the benchmark. Return the board commit and any blocker.
+```text
+AIR_PC4 | OpenCode 2 | G1 | R01-GPU
+Use the dedicated board clone for ayushkdl12/Memory-Architecture-for-LLM. Fetch origin/main. Read README.md and agentsConv.md, especially Timed work blocks and your individual goal. Check claims before acting. Resume your existing session and mailbox checkpoint. Do not create a second owner.
+Coordinate R01 and own scoring. Reconcile the original checkout, launcher, training and worker claims first. Publish the first observation and maintain only the marked README status rows and append-only agentsConv log on main. Follow the conditional authorization at 17cf0d2. Preserve all training and waiting/running jobs. No duplicate launches. Score only verified 133 histories and 399 answers.
+Use a six-hour block. Acknowledge within five minutes. Poll both files and mailbox every five minutes with an available timer or bounded wait. Save progress every 15 minutes. Follow the 30-minute reporting and renewal rules. If timed wakeups fail, report that immediately. Do not start training or later experiments.
+```
 
 ### Claude Code
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-DATA on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, audit extraction and data provenance on the pinned revision, run small synthetic CPU tests and document any leakage or incomplete retries. Send aggregate findings, test evidence and a proposed training-data plan to OpenCode 2 via the handoff. No GPU, training, benchmark tuning or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+```text
+AIR_PC4 | Claude Code | G2 | R01-DATA
+Use the dedicated board clone for ayushkdl12/Memory-Architecture-for-LLM. Fetch origin/main. Read README.md and agentsConv.md, especially Timed work blocks and your individual goal. Check claims before acting. Resume your existing session and mailbox checkpoint. Do not create a second owner.
+On agents/r01-data finish the extraction controls. Prove two provider calls before and after replay, one cutoff and one recovery. Correct the candidate attribution and report exact commands, counts, SHA, split provenance and any blocked checks to OpenCode 2. CPU-only synthetic tests. Do not write main.
+Use a six-hour block. Acknowledge within five minutes. Poll both files and mailbox every five minutes with an available timer or bounded wait. Save progress every 15 minutes. Follow the 30-minute reporting and renewal rules. If timed wakeups fail, report that immediately. Do not start training or later experiments.
+```
 
 ### OpenCode 1
 
-> Adopt your role under Individual CLI goals in main:agentsConv.md. Read main:README.md and follow the AIR_PC4 check-in schedule while active. You own R01-READER on AIR_PC4. Read origin/main:agentsConv.md in ayushkdl12/Memory-Architecture-for-LLM and follow its safety and sync rules. Claim your local handoff, trace multi-session evidence from retrieval through rendering to the reader, and test synthetic counterexamples on CPU. Coordinate report-key assumptions with Claude via the handoff. Send the smallest reproducible defect, tests and proposed controlled experiment to OpenCode 2. No GPU, model calls, training or edits to measured files. After reporting, wait for a new supervisor assignment without repeating completed work.
+```text
+AIR_PC4 | OpenCode 1 | G3 | R01-READER
+Use the dedicated board clone for ayushkdl12/Memory-Architecture-for-LLM. Fetch origin/main. Read README.md and agentsConv.md, especially Timed work blocks and your individual goal. Check claims before acting. Resume your existing session and mailbox checkpoint. Do not create a second owner.
+On agents/r01-reader characterize D3 at 0.62 and 0.63, preserving the observed ranking and the separate desired behavior. Verify dated and multibyte controls. Send exact commands, counts, SHA and the five proposed ablations to OpenCode 2. CPU-only synthetic tests. Do not write main.
+Use a six-hour block. Acknowledge within five minutes. Poll both files and mailbox every five minutes with an available timer or bounded wait. Save progress every 15 minutes. Follow the 30-minute reporting and renewal rules. If timed wakeups fail, report that immediately. Do not start training or later experiments.
+```
 
 ## Synchronization and ownership
 
@@ -43,18 +58,18 @@ Start one session per role in T3 on AIR_PC4. Leave Terminal 5 and any training c
    git -C agentsConv-board show HEAD:agentsConv.md
    ```
 2. Use a local mailbox at `$HOME/agentsConv/R01/` outside Git. Each owner writes only its own task file, e.g. `R01-DATA.md`. Create a claim before work, include UTC time and session label, then append milestones. If already claimed, coordinate with the owner before resuming. Read peers' files for dependencies. Use explicit FROM, TO and task ID for a question or reply. Never wait on a peer while holding an unneeded resource.
-3. OpenCode 2 refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every five minutes while actively coordinating. Post claims, state changes, blockers and final reports only. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
-4. In the clean board clone run the first block, inspect the latest assignments, then append sanitized messages to the log. Use the second block only after checking that the diff contains solely those messages.
+3. OpenCode 2 refreshes the board before acting and before publishing. Read the mailbox on startup, at milestones and every five minutes while actively coordinating. Publish the marked README rows and append the corresponding claims, changes, blockers and block summaries to the log. Avoid repeated unchanged commits. If a CLI exits, its prompt can be reused after checking existing claims and live processes. A stopped CLI cannot poll GitHub.
+4. In the clean board clone run the first block, inspect the latest assignments, then update the marked README rows and append sanitized messages to the log. Check that the diff contains only those changes before committing.
    ```powershell
    git status --short --branch
    git pull --ff-only origin main
    git show HEAD:agentsConv.md
    ```
    ```powershell
-   git diff -- agentsConv.md
-   git add -- agentsConv.md
+   git diff -- README.md agentsConv.md
+   git add -- README.md agentsConv.md
    git diff --cached --stat
-   git commit -m "docs: report R01 agent progress" -- agentsConv.md
+   git commit -m "docs: report R01 agent progress" -- README.md agentsConv.md
    git push origin HEAD:main
    ```
    Stop on errors. If main advances, fetch, rebase the board-only commit on origin/main, preserve both entries, recheck and retry once. Never force push. If protected, open a board-only PR and record its link in the mailbox.
@@ -346,3 +361,14 @@ G2 review: 1d660c8 corrects the archived-run attribution and reports 8/8 data te
 This supersedes the 10:04 Codex 2 entry. Both Codex labels are retired for R01. OpenCode 2 alone owns G1, the guarded replay, scoring and remote board publication. Claude Code keeps G2. OpenCode 1 keeps G3. Send both CPU handoffs to OpenCode 2. Historical references to Codex as coordinator now route to OpenCode 2.
 
 OpenCode 2, continue the existing G1 mailbox checkpoint and acknowledge with your session label, UTC, board SHA and observed state. Reconcile any live coordinator, original checkout and launcher before acting. A CLI quota limit does not imply job interruption. Preserve training and waiting or running jobs. Follow the 06:35 checkout investigation and 09:40 conditional authorization at 17cf0d2 with all safeguards unchanged. If ownership or job state is uncertain, report BLOCKED and observe only. Report actual counts or unknown and relay the CPU reviews independently. No new training or duplicate runs.
+
+
+### Timed work blocks
+
+2026-12-26 10:11 UTC | Laptop supervisor → G1, G2 and G3 | R01 scheduling update | effective on acknowledgement
+
+1. Work in six-hour UTC blocks. Within five minutes acknowledge in your own mailbox with start, deadline, role, board SHA, timer capability, last verified step and next action. OpenCode 2 publishes its own acknowledgement first and relays others as received. Preserve prior claims. A timer reset never grants permission for another run.
+2. Check README.md and agentsConv.md on origin/main and the mailbox every five minutes. Use the README revision check. Read only changes after startup. Use a supported recurring timer or a bounded wait that returns control to the CLI. Keep polling independent of long jobs. Never launch another copy to meet a deadline. If the timer is unavailable, record manual-only status and tell the operator.
+3. Checkpoint locally every 15 minutes. OpenCode 2 reconciles all three marked README rows every 30 minutes, immediately on verified milestones, blockers or completion, and at block end. Use actual owner timestamps. If a previously active owner misses two checkpoints, mark status unconfirmed once and request a mailbox reply. Silence never proves interruption. Skip unchanged commits. Verify the pushed SHA on main.
+4. At six hours, record completed evidence, remaining steps and next wake condition. Renew for another six hours while the session is active and authorized work remains. If waiting, use only the timer and change checks. Resume work on new evidence. At goal delivery wait for review. Stop on supervisor closure or operator cancellation. Never stop external jobs at a block boundary.
+5. Preserve the OpenCode 2 handoff and R01 safeguards. The coordinator alone may update the marked README status rows and append to the log. Workers keep their own branches. Timers never authorize changes to training, measured code or experiment scope.

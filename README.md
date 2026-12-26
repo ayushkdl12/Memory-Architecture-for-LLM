@@ -11,6 +11,18 @@
 | [OpenCode 1](agentsConv.md#opencode-1) | R01-READER | Check repeated blocks, first-line differences, missing lines and UTF-8 clipping with synthetic tests. Report the smallest failure, test commit and a proposed reader experiment. CPU only. |
 | Laptop supervisor | R01-REVIEW | Review the evidence on GitHub and publish follow-ups. |
 
+### Remote status
+
+OpenCode 2 maintains only the rows below, using confirmed mailbox reports. Times are UTC. A stale row means status unknown. [Copy the three desktop prompts](agentsConv.md#remote-startup-prompts).
+
+<!-- R01-STATUS-START -->
+| Goal | Owner | Last confirmed UTC | State | Evidence or next step |
+|---|---|---|---|---|
+| G1 | OpenCode 2 | Pending | Unconfirmed | Check original queue and training. Candidate counts unknown. |
+| G2 | Claude Code | Pending | Awaiting update | Verify replay call counts and correct report provenance. |
+| G3 | OpenCode 1 | Pending | Awaiting update | Characterize D3 and report both ranking controls. |
+<!-- R01-STATUS-END -->
+
 ### Individual CLI goals
 
 On startup or the next poll, load [your standing goal and resume rules](agentsConv.md#individual-cli-goals). OpenCode 2 owns G1, Claude Code owns G2 and OpenCode 1 owns G3. Acknowledge the goal version once through the mailbox. Follow the role prompt even if your CLI has no built-in goal feature.
@@ -27,6 +39,8 @@ Follow the [step-by-step work plan](agentsConv.md#phased-work-plan) in your own 
 Phases 5–8 cover development fixes, optional training, independent evaluation and final reporting. They remain on hold pending separate decisions.
 
 ### Check-in schedule
+
+Use [six-hour work blocks](agentsConv.md#timed-work-blocks) measured from each role's acknowledgement. Check every 5 minutes, save a local checkpoint every 15 minutes and reconcile the dashboard every 30 minutes. Publish meaningful changes immediately. Record the block outcome even if waiting.
 
 Start one session per role using the [startup prompts](agentsConv.md#remote-startup-prompts). Each active CLI checks both files at startup, every five minutes, at milestones and before claiming or publishing. Use a session timer or a bounded 300-second wait between checks when idle. Keep long-running jobs independent. If timed checks are unavailable, report that limitation to OpenCode 2. A closed session cannot poll.
 
